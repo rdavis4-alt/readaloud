@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Read-Aloud · Four Ways to Hold On</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root[data-theme="dark"]{
+    --bg:#0E1622; --surface-solid:#182437; --surface-2:#1D2A40; --surface-3:#22324C;
+    --line:#2B3C57; --text:#E9EFFA; --text-dim:#90A4C4;
+    --accent:#F5A623; --accent-2:#3ED9A0; --danger:#FF7A7A; --info:#6CB6FF;
+    --hl:rgba(245,166,35,.22); --shadow:0 18px 40px -20px rgba(0,0,0,.65);
+  }
+  :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface-solid:#FFFFFF; --surface-2:#F5F7FB; --surface-3:#EBF0F7;
+    --line:#DCE3EE; --text:#152238; --text-dim:#5C6C88;
+    --accent:#C9740C; --accent-2:#0E8F63; --danger:#D6434B; --info:#1F6FC9;
+    --hl:rgba(201,116,12,.18); --shadow:0 18px 40px -22px rgba(30,50,90,.28);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif; line-height:1.55;}
+  .sg{font-family:'Space Grotesk',sans-serif;}
+  .top{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.7rem 1rem; border-bottom:1px solid var(--line); background:var(--surface-2);}
+  .top h1{margin:0; font-family:'Space Grotesk',sans-serif; font-size:1.05rem;}
+  .top .eyebrow{font-size:.75rem; color:var(--text-dim); font-family:'Space Grotesk',sans-serif; letter-spacing:.04em; text-transform:uppercase;}
+  .btn{font-family:'Space Grotesk',sans-serif; font-weight:700; border:none; border-radius:.5rem; padding:.55rem 1.1rem; background:var(--accent); color:#1a1205; cursor:pointer; font-size:.92rem;}
+  .btn.ghost{background:var(--surface-solid); color:var(--text); border:1px solid var(--line);}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+  .speak-btn{border:1px solid var(--line); background:var(--surface-solid); border-radius:50%; width:2rem; height:2rem; cursor:pointer; font-size:.9rem; flex-shrink:0;}
+  .speak-btn.speaking{border-color:var(--accent);}
+
+  /* ATLAS-style split: passage left, questions right; stacked on narrow screens */
+  .split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); height:calc(100vh - 58px); min-height:520px;}
+  .pane{overflow-y:auto; padding:1.1rem 1.3rem 2rem;}
+  .passage{border-right:4px solid var(--line);}
+  .passage h2{font-family:'Space Grotesk',sans-serif; font-size:1.15rem; margin:0 0 .6rem; display:flex; align-items:center; gap:.5rem;}
+  .passage p{margin:.0 0 .8rem; font-size:.97rem;}
+  .fig{margin:.4rem 0 1rem; padding:.7rem; border:1px solid var(--line); border-radius:.6rem; background:var(--surface-2);}
+  .fig-title{font-weight:700; font-size:.88rem; margin:0 0 .4rem;}
+  .fig svg{max-width:100%; height:auto; display:block; margin:0 auto;}
+  table.data{border-collapse:collapse; width:100%; font-size:.9rem; background:var(--surface-solid);}
+  table.data th, table.data td{border:1px solid var(--line); padding:.35rem .5rem; text-align:left;}
+  table.data th{background:var(--surface-3); font-family:'Space Grotesk',sans-serif; font-size:.82rem;}
+
+  .tabs{display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.9rem;}
+  .tab{min-width:2.3rem; padding:.35rem .5rem; border:1px solid var(--line); border-radius:.4rem; background:var(--surface-solid); color:var(--text); font-family:'Space Grotesk',sans-serif; font-weight:700; cursor:pointer;}
+  .tab.on{background:var(--info); border-color:var(--info); color:#fff;}
+  .tab.done:not(.on){border-color:var(--info); box-shadow:inset 0 -3px 0 var(--info);}
+  .tab.right{background:var(--accent-2); border-color:var(--accent-2); color:#fff;}
+  .tab.wrong{background:var(--danger); border-color:var(--danger); color:#fff;}
+  .qcard{border:1px solid var(--line); border-radius:.7rem; padding:1rem 1.1rem; background:var(--surface-solid); box-shadow:var(--shadow);}
+  .qnum{display:inline-block; background:var(--info); color:#fff; font-family:'Space Grotesk',sans-serif; font-weight:700; border-radius:.35rem; padding:.05rem .55rem; margin-bottom:.5rem;}
+  .qtext{display:flex; gap:.5rem; align-items:flex-start; font-weight:600; margin:0 0 .8rem;}
+  .option{display:flex; align-items:center; gap:.65rem; padding:.55rem .7rem; border:1px solid var(--line); border-radius:.5rem; margin-bottom:.45rem; cursor:pointer; font-size:.93rem; background:var(--surface-solid);}
+  .option:hover{border-color:var(--accent);} .option.picked{border-color:var(--accent); background:var(--surface-2);}
+  .option input{accent-color:var(--accent); width:1rem; height:1rem; flex-shrink:0;}
+  .olab{font-family:'Space Grotesk',sans-serif; font-weight:700;}
+  table.check{border-collapse:collapse; width:100%; font-size:.93rem;}
+  table.check th, table.check td{border:1px solid var(--line); padding:.45rem .55rem; text-align:center;}
+  table.check td:first-child, table.check th:first-child{text-align:left;}
+  table.check th{background:var(--surface-3); font-family:'Space Grotesk',sans-serif; font-size:.84rem;}
+  table.check input{accent-color:var(--accent); width:1.1rem; height:1.1rem; cursor:pointer;}
+  .hot svg{max-width:100%; height:auto; display:block; margin:0 auto;}
+  .hot .spot{cursor:pointer; outline:none;} .hot .spot rect{fill:transparent; stroke:transparent; stroke-width:2.5;}
+  .hot .spot:hover rect{stroke:var(--accent); stroke-dasharray:5 4;}
+  .hot .spot.on rect{fill:var(--hl); stroke:var(--accent); stroke-dasharray:none;}
+  .hot .spot:focus-visible{outline:none;} .hot .spot:focus-visible rect{stroke:var(--accent);}
+  .nav{display:flex; gap:.5rem; margin-top:1rem; flex-wrap:wrap; align-items:center;}
+  .nav .msg{font-size:.85rem; color:var(--text-dim);}
+  .fb{margin-top:.8rem; padding:.6rem .8rem; border-radius:.5rem; font-size:.9rem; border-left:4px solid;}
+  .fb.right{border-color:var(--accent-2); background:color-mix(in srgb, var(--accent-2) 10%, var(--surface-solid));}
+  .fb.wrong{border-color:var(--danger); background:color-mix(in srgb, var(--danger) 9%, var(--surface-solid));}
+  .option.key{border-color:var(--accent-2); box-shadow:inset 4px 0 0 var(--accent-2);}
+  .option.miss{border-color:var(--danger);}
+  .result{text-align:center; padding:1rem 0 .4rem;}
+  .result .big{font-family:'Space Grotesk',sans-serif; font-size:2.4rem; font-weight:700; margin:0;}
+  .result p{margin:.2rem 0 .8rem; color:var(--text-dim);}
+  .theme-t{font-size:.8rem;}
+  @media (max-width:760px){
+    .split{display:block; height:auto;}
+    .pane{overflow:visible; padding:1rem;}
+    .passage{border-right:none; border-bottom:4px solid var(--line);}
+  }
+  @media print{ .top button, .speak-btn, .nav{display:none;} .split{display:block; height:auto;} .pane{overflow:visible;} }
+  /* ---- read-aloud additions ---- */
+  :root[data-theme="light"]{ --cur:#FFE55C; --ind:#D6E8FF; --ind-t:#0B4A99; --ast:#FFD9B0; --ast-t:#8A3E00; }
+  :root[data-theme="dark"]{ --cur:#8A7400; --ind:#1C3A63; --ind-t:#BFDBFF; --ast:#6B3A0E; --ast-t:#FFD2A6; }
+  .split{height:calc(100vh - 112px);}
+  .bar2{display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .9rem; padding:.45rem 1rem; border-bottom:1px solid var(--line); background:var(--surface-solid); font-size:.85rem;}
+  .bar2 .grp{display:flex; align-items:center; gap:.35rem; flex-wrap:wrap;}
+  #levels button{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.8rem; padding:.3rem .6rem; border:1px solid var(--line); border-radius:.4rem; background:var(--surface-2); color:var(--text); cursor:pointer;}
+  #levels button[aria-pressed="true"]{background:var(--info); border-color:var(--info); color:#fff;}
+  #bar{width:9rem; height:.6rem; background:var(--surface-3); border-radius:1rem; overflow:hidden;}
+  #bar i{display:block; height:100%; width:0; background:var(--accent-2); transition:width .3s;}
+  .star{font-size:1.25rem; color:var(--line); transition:color .3s, transform .3s;}
+  .star.on{color:#F5B400; transform:scale(1.12);}
+  #micStatus{font-weight:600;}
+  .btn.small{padding:.3rem .6rem; font-size:.8rem;}
+  .hide{display:none !important;}
+  .w{border-radius:.25rem; cursor:pointer; box-decoration-break:clone; -webkit-box-decoration-break:clone; transition:background-color .15s;}
+  .w:hover{text-decoration:underline dotted;}
+  .w.term{font-weight:600;}
+  .w.opt{color:var(--text-dim); cursor:default;}
+  .w.s-read, .w.s-bridge{background:var(--ind); color:var(--ind-t);}
+  .w.s-bridge{text-decoration:underline dotted;}
+  .w.s-assist{background:var(--ast); color:var(--ast-t);}
+  .w.s-manual{background:var(--ast); color:var(--ast-t); text-decoration:line-through;}
+  .w.cur{background:var(--cur); color:#1a1205; box-shadow:0 0 0 2px var(--cur);}
+  .w.helped.cur{box-shadow:0 0 0 2px var(--ast-t);}
+  .legend{display:flex; flex-wrap:wrap; gap:.6rem; font-size:.78rem; color:var(--text-dim); margin:.2rem 0 .8rem;}
+  .legend span span{padding:0 .3rem; border-radius:.2rem;}
+  .note{font-size:.82rem; color:var(--text-dim); margin:.2rem 0 .6rem;}
+  .lock{border:2px dashed var(--line); border-radius:.7rem; padding:1.4rem; text-align:center; color:var(--text-dim);}
+  .lock .big{font-size:2rem;}
+  #doneMsg{border-left:4px solid var(--accent-2); background:color-mix(in srgb, var(--accent-2) 10%, var(--surface-solid)); padding:.6rem .8rem; border-radius:.4rem; margin-bottom:.8rem; font-weight:600;}
+  #skipBtn{position:sticky; bottom:.5rem; margin-top:.5rem;}
+  details.panel{margin-top:1rem; border:1px solid var(--line); border-radius:.6rem; background:var(--surface-2); font-size:.85rem;}
+  details.panel summary{cursor:pointer; padding:.5rem .8rem; font-family:'Space Grotesk',sans-serif; font-weight:700;}
+  details.panel .in{padding:.2rem .8rem .8rem;}
+  #settings label{display:flex; align-items:center; gap:.5rem; margin:.35rem 0; flex-wrap:wrap;}
+  #settings input[type=range]{flex:1; min-width:8rem;}
+  #devState table th{width:45%;}
+  #devLog, #devJson{max-height:14rem; overflow:auto; background:var(--surface-solid); border:1px solid var(--line); border-radius:.4rem; padding:.5rem; font-size:.75rem; white-space:pre-wrap; margin:.4rem 0;}
+  #simText{width:100%; min-height:3.2rem; font:inherit; padding:.4rem; border:1px solid var(--line); border-radius:.4rem; background:var(--surface-solid); color:var(--text);}
+  .row{display:flex; gap:.35rem; flex-wrap:wrap; margin:.35rem 0;}
+  #modal{position:fixed; inset:0; background:rgba(10,15,25,.55); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px;}
+  #modal .box{background:var(--surface-solid); color:var(--text); border-radius:.8rem; padding:1.1rem 1.3rem; max-width:30rem; box-shadow:var(--shadow);}
+  #modal h3{margin:0 0 .5rem; font-family:'Space Grotesk',sans-serif;}
+  @media (max-width:760px){ .split{height:auto;} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div><div class="eyebrow">PS1-2 · Lesson 4 · Read-Aloud (prototype)</div><h1 id="title"></h1></div>
+  <div class="grp" style="display:flex;gap:.4rem"><button class="btn ghost small" id="resetBtn" type="button">↺ Reset</button><button class="btn ghost small theme-t" id="themeBtn" type="button">◐ Theme</button></div>
+</header>
+<div class="bar2" role="toolbar" aria-label="Reading controls">
+  <div class="grp"><span class="sg">Reading level:</span><span id="levels"></span></div>
+  <div class="grp"><button class="btn small" id="micBtn" type="button">🎤 Start reading</button><span id="micStatus" aria-live="polite">⚪ Mic off</span></div>
+  <div class="grp"><div id="bar" aria-hidden="true"><i></i></div><span id="pctTxt" aria-live="polite"></span>
+    <span id="stars" aria-label="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span></span><span id="lvlTxt" class="note" style="margin:0"></span></div>
+</div>
+<main class="split">
+  <section class="pane passage" aria-label="Reading passage">
+    <div class="note" id="localNote"></div>
+    <div class="legend"><span><span style="background:var(--cur)">yellow</span> read this word next</span><span><span style="background:var(--ind)">blue</span> you read it</span><span><span style="background:var(--ast)">orange</span> read with help</span><span>Tap any word to hear it.</span></div>
+    <div id="passage"></div>
+    <button class="btn hide" id="skipBtn" type="button">Skip ▸</button>
+  </section>
+  <section class="pane" aria-label="Questions">
+    <p class="note" id="target"></p>
+    <div id="doneMsg" class="hide"></div>
+    <div id="qLock" class="lock"><div class="big">🔒</div><p><b>Read the whole passage out loud to open the questions.</b><br>Pick any reading level. Every level has the same science and the same questions, and the level never changes your score.</p></div>
+    <div id="qBody" class="hide"><div class="tabs" id="tabs"></div><div id="qArea"></div></div>
+    <details class="panel"><summary>⚙ Reading settings</summary><div class="in" id="settings"></div></details>
+    <details class="panel" id="dev"><summary>🛠 Teacher &amp; testing panel</summary><div class="in">
+      <div class="row"><button class="btn ghost small" id="override" type="button">🔓 Teacher override: unlock questions</button></div>
+      <h4 class="sg" style="margin:.6rem 0 .2rem">Simulated speech (uses the same matching engine as the mic)</h4>
+      <textarea id="simText" aria-label="Simulated speech text" placeholder="Type what a student says…"></textarea>
+      <div class="row"><button class="btn ghost small" id="simNext" type="button">Fill next 12 words</button><button class="btn ghost small" id="simFinal" type="button">Send as final</button><button class="btn ghost small" id="simInterim" type="button">Send as interim</button><button class="btn ghost small" id="simWords" type="button">Send word by word</button><button class="btn ghost small" id="simDup" type="button">Send interim+final duplicates</button></div>
+      <h4 class="sg" style="margin:.6rem 0 .2rem">Status</h4><div id="devState"></div>
+      <h4 class="sg" style="margin:.6rem 0 .2rem">Matching decisions</h4><pre id="devLog"></pre>
+      <h4 class="sg" style="margin:.6rem 0 .2rem">Session results (memory only)</h4><div class="row"><button class="btn small" id="copyJson" type="button">Copy results JSON</button></div><pre id="devJson"></pre>
+    </div></details>
+  </section>
+</main>
+<div id="modal" class="hide" role="dialog" aria-modal="true"><div class="box"><div id="modalBody"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="modalNo" type="button">Cancel</button><button class="btn" id="modalYes" type="button">OK</button></div></div></div>
+<script>
+/* =====================================================================
+   LESSON CONTENT — the only part that changes from lesson to lesson.
+   ---------------------------------------------------------------------
+   levels[]: four versions of the SAME reading. Each level is a list of
+   blocks: a paragraph string (read aloud) or {fig:'KEY'} (shown, not read).
+   Markup inside a paragraph:
+     {text}  = shown but NOT required to be read (symbols, formulas)
+   terms[]: words shown in bold in every level (matched by normalized form).
+   figures: KEY -> function(hot) returning HTML/SVG (hot = clickable spots).
+   questions: same for every level (reading level never changes the
+   science). Types: hot, choice, multi (pick N), check (grid).
+   ===================================================================== */
+const LESSON = {
+  id: 'PS1-2_L4_READALOUD',
+  unit: 'PS1-2',
+  title: 'Four Ways to Hold On',
+  target: 'I can tell whether a bond is ionic, covalent, metallic, or a hydrogen bond.',
+  terms: ['ionic','covalent','metallic','hydrogen bond','hydrogen bonds','sea of electrons','conduct'],
+  levels: [
+    { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+      'You know two kinds of bonds. In an ionic bond, a metal gives away electrons. A nonmetal takes them. In a covalent bond, two nonmetals share electrons. There are two more ways that particles hold on to each other.',
+      'Think about a copper wire. It is made of only metal atoms. Metal atoms give away their outer electrons. But no nonmetal is there to take them. So the electrons move freely around all the atoms. Scientists call this a sea of electrons. It is a metallic bond. It holds the metal atoms together. The moving electrons also let metals conduct electricity. Conduct means to let electricity flow through.',
+      'A hydrogen bond is different. It is a pull between two molecules. It is not a bond inside one molecule. Look at water. Inside one water molecule, oxygen and hydrogen share electrons. Those are covalent bonds. Oxygen pulls the shared electrons closer. So the oxygen end is slightly negative. Each hydrogen is slightly positive. The positive hydrogen of one water molecule pulls toward the negative oxygen of the next molecule. That pull is a hydrogen bond. See Figure 1. It only happens when hydrogen is bonded to nitrogen, oxygen, or fluorine.',
+      {fig:'FIG1'},
+      'Hydrogen bonds are weaker than covalent bonds. But they are important. To boil a liquid, its molecules must pull apart. Table 1 shows small molecules with and without hydrogen bonds.',
+      {fig:'TABLE1'} ]},
+    { name:'Level 2', note:'About 5th-grade reading', blocks:[
+      'You have already learned about two kinds of bonds. In an ionic bond, a metal gives away electrons and a nonmetal steals them. In a covalent bond, two nonmetals share a pair of electrons. Scientists describe two more ways that particles can hold on to each other.',
+      'A copper wire or a sheet of aluminum foil is made of only metal atoms. Metal atoms give away their outer electrons easily, but there is no nonmetal to take them. Instead, the outer electrons move freely around all of the atoms, like a sea of electrons. This is called a metallic bond, and it holds the metal atoms together. The moving electrons are also the reason metals conduct electricity so well.',
+      'Hydrogen bonds work differently. A hydrogen bond is an attraction between two molecules, not a bond inside one molecule. Inside a water molecule, oxygen and hydrogen share electrons in covalent bonds. However, oxygen pulls the shared electrons closer to itself. This makes the oxygen end slightly negative and each hydrogen slightly positive. The slightly positive hydrogen of one water molecule is attracted to the slightly negative oxygen of a nearby molecule, as shown in Figure 1. This only happens when hydrogen is bonded to nitrogen, oxygen, or fluorine.',
+      {fig:'FIG1'},
+      'Hydrogen bonds are much weaker than covalent bonds, but they still matter. When a liquid boils, its molecules have to pull apart from each other. Table 1 compares small molecules that have hydrogen bonds with small molecules that do not.',
+      {fig:'TABLE1'} ]},
+    { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+      'You have learned two kinds of bonds. In an ionic bond, a metal gives electrons away and a nonmetal steals them. In a covalent bond, two nonmetals share a pair of electrons. Chemists name two more ways that particles hold on to each other.',
+      'A piece of copper wire or aluminum foil contains only metal atoms. Metal atoms give away their outer electrons easily, but there is no nonmetal to steal them. Instead, the outer electrons move freely among all the atoms, like a sea of electrons. This metallic bond holds the atoms together. The moving electrons are also why metals conduct electricity.',
+      'Hydrogen bonds are different. Hydrogen bonds are attractions between molecules, not inside one. Inside a water molecule, oxygen and hydrogen share electrons in covalent bonds. But oxygen pulls the shared electrons closer to itself, so the oxygen end {(O)} is slightly negative and each hydrogen {(H)} is slightly positive. The slightly positive hydrogen of one water molecule is attracted to the slightly negative oxygen of a nearby molecule (Figure 1). This only happens when hydrogen is bonded to nitrogen, oxygen, or fluorine {(N, O, or F)}.',
+      {fig:'FIG1'},
+      'Hydrogen bonds are much weaker than covalent bonds, but they still matter. To boil a liquid, its molecules must pull apart. Table 1 compares small molecules with and without hydrogen bonds.',
+      {fig:'TABLE1'} ]},
+    { name:'Level 4', note:'College-level reading', blocks:[
+      'Two categories of chemical bonding have already been introduced. In an ionic bond, a metal relinquishes its valence electrons to a nonmetal, producing oppositely charged ions that attract one another. In a covalent bond, two nonmetals share one or more pairs of electrons. Chemists recognize two additional mechanisms by which particles cohere.',
+      'A copper wire or a sheet of aluminum foil consists exclusively of metal atoms. Because metals release their outer electrons readily, yet no nonmetal is present to accept them, those electrons become delocalized: they migrate freely throughout the entire array of atoms, forming what is often described as a sea of electrons. This metallic bond holds the metal atoms together, and the mobility of the delocalized electrons accounts for the ability of metals to conduct electricity.',
+      'Hydrogen bonds operate on a fundamentally different scale. Rather than joining atoms within a single molecule, a hydrogen bond is an attraction between neighboring molecules. Within a water molecule, oxygen and hydrogen share electrons through covalent bonds; however, oxygen draws the shared electrons disproportionately toward itself. Consequently, the oxygen end acquires a slight negative charge, while each hydrogen acquires a slight positive charge. The partially positive hydrogen of one water molecule is therefore attracted to the partially negative oxygen of an adjacent molecule, as illustrated in Figure 1. This interaction occurs only when hydrogen is covalently bonded to nitrogen, oxygen, or fluorine.',
+      {fig:'FIG1'},
+      'Although hydrogen bonds are considerably weaker than covalent bonds, their cumulative effect is substantial. For a liquid to boil, its molecules must separate from one another, so any attraction between them raises the energy required. Table 1 contrasts several small molecules that form hydrogen bonds with comparable molecules that do not.',
+      {fig:'TABLE1'} ]}
+  ],
+  questions: [
+    { type:'hot', fig:'FIG1', q:'Click the <b>hydrogen bond</b> in <b>Figure 1</b>.', ans:'hb',
+      why:'The hydrogen bond is the dotted line BETWEEN the two molecules: the slightly positive H of one is attracted to the slightly negative O of the other. The solid lines inside each molecule are covalent bonds.' },
+    { type:'choice', q:'Use <b>Table 1</b>. Water (H₂O) and hydrogen sulfide (H₂S) have the same shape, but water boils at a much higher temperature. Which statement explains why?', ans:'a', opts:[
+      ['a','Water molecules form hydrogen bonds with each other, so they are harder to pull apart.'],
+      ['b','Hydrogen sulfide molecules form hydrogen bonds with each other, so they are harder to pull apart.'],
+      ['c','Water molecules form metallic bonds with each other, so they are harder to pull apart.'],
+      ['d','Water molecules form hydrogen bonds with each other, so they are easier to pull apart.'] ],
+      why:'In water, H is bonded to O, so water molecules form hydrogen bonds. In H₂S, H is bonded to S, so there are none. Holding on more tightly means a higher boiling point.' },
+    { type:'check', rowHead:'What is holding on?', q:'Choose the type of bond for each example.', cols:['Ionic','Covalent','Metallic','Hydrogen'],
+      rows:[ ['Atoms in a copper wire (Cu)',[0,0,1,0]], ['Table salt (NaCl)',[1,0,0,0]], ['The O and an H inside one water molecule',[0,1,0,0]], ['Two water molecules next to each other',[0,0,0,1]] ],
+      why:'Metal atoms only: metallic. Metal + nonmetal: ionic. Two nonmetals inside a molecule: covalent. Between molecules (H to O): hydrogen bond.' },
+    /* The original asked for two sentences "from the passage". The four levels word them differently,
+       so the stem now says "statements"; the options, answers and scoring are unchanged. */
+    { type:'multi', pick:2, q:'A student says, “A hydrogen bond is the bond that holds the H and O together inside a water molecule.” Select <b>two</b> statements from the reading that show the student is wrong.', ans:['b','c'], opts:[
+      ['a','Metal atoms give away their outer electrons easily, but there is no nonmetal to steal them.'],
+      ['b','Hydrogen bonds are attractions between molecules, not inside one.'],
+      ['c','Inside a water molecule, oxygen and hydrogen share electrons in covalent bonds.'],
+      ['d','To boil a liquid, its molecules must pull apart.'],
+      ['e','This only happens when H is bonded to N, O, or F.'] ],
+      why:'The bond inside the molecule is covalent (shared electrons). A hydrogen bond is the weaker pull between two separate molecules.' }
+  ]
+};
+
+/* Figure 1: two water molecules (unchanged from the Lesson 4 reading). */
+function fig1(hot){
+  const at=(x,y,s,big)=>`<circle cx="${x}" cy="${y}" r="${big?26:17}" fill="${big?'var(--danger)':'var(--info)'}"/><text x="${x}" y="${y+(big?8:6)}" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="${big?24:18}" fill="#fff">${s}</text>`;
+  const ln=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>`;
+  const lab=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Inter, Arial" font-weight="700" font-size="16" fill="var(--text)">${t}</text>`;
+  const L = {O:[-170,0], H1:[-220,48], H2:[-102,28]}, R = {O:[30,24], H1:[78,-22], H2:[88,62]};
+  let s = ln(...L.O,...L.H1) + ln(...L.O,...L.H2) + ln(...R.O,...R.H1) + ln(...R.O,...R.H2);
+  s += `<line x1="-84" y1="28" x2="2" y2="25" stroke="var(--text)" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/>`;
+  s += at(...L.O,'O',1) + at(...L.H1,'H') + at(...L.H2,'H') + at(...R.O,'O',1) + at(...R.H1,'H') + at(...R.H2,'H');
+  s += lab(-170,-36,'δ−') + lab(-102,0,'δ+') + lab(-222,86,'δ+') + lab(26,-12,'δ−') + lab(104,-34,'δ+') + lab(112,84,'δ+');
+  const spot=(v,label,x,y,w,h)=>`<g class="spot" data-v="${v}" tabindex="0" role="button" aria-label="${label}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/></g>`;
+  const spots = spot('cov1','solid line inside the left molecule',-158,-6,46,40) + spot('hb','dotted line between the two molecules',-78,6,72,40) + spot('cov2','solid line inside the right molecule',36,-14,40,44);
+  return `<svg viewBox="-260 -70 400 170" width="400" height="170" role="img" aria-label="Two water molecules. A dotted line joins a hydrogen of the left molecule to the oxygen of the right molecule. Oxygen atoms are marked slightly negative and hydrogen atoms slightly positive.">${s}${hot?spots:''}</svg>`;
+}
+const FIGS = {
+  FIG1: hot => hot ? fig1(true) : `<div class="fig"><p class="fig-title">Figure 1. Two water molecules</p>${fig1(false)}<p class="fig-cap">Each water molecule has 2 solid lines. δ+ means slightly positive; δ− means slightly negative.</p></div>`,
+  TABLE1: () => `<div class="fig"><p class="fig-title">Table 1. Boiling points of five small molecules</p>
+<table class="data"><tr><th>Substance</th><th>H bonded to</th><th>Hydrogen bonds?</th><th>Boiling point (°C)</th></tr>
+<tr><td>Water (H₂O)</td><td>O</td><td>Yes</td><td>100</td></tr><tr><td>Hydrogen fluoride (HF)</td><td>F</td><td>Yes</td><td>20</td></tr>
+<tr><td>Ammonia (NH₃)</td><td>N</td><td>Yes</td><td>−33</td></tr><tr><td>Hydrogen sulfide (H₂S)</td><td>S</td><td>No</td><td>−60</td></tr>
+<tr><td>Methane (CH₄)</td><td>C</td><td>No</td><td>−162</td></tr></table></div>`
+};
+
+/* =====================================================================
+   WORD ALIGNMENT ENGINE (pure: no DOM, no microphone, no lesson content)
+   ---------------------------------------------------------------------
+   The microphone and the simulated-speech box both feed text into
+   Aligner.alignSegment(). Nothing else decides which words were read.
+
+   How it works
+   • The passage is split into tokens. Each token has a display form and
+     a normalized form (lowercase, no punctuation, number words → digits,
+     subscripts → digits, contraction variants).
+   • Speech arrives in "segments" (one recognition result that grows from
+     interim to final). Each segment is re-aligned from the cursor where
+     it started, every time it changes. Re-aligning the same text gives
+     the same answer, so interim + final copies can never double-count.
+   • For each spoken word, look for a match at the cursor, then up to
+     LOOKAHEAD words ahead. A jump ahead is only accepted if it is safe:
+     the skipped words are short function words, OR the match is a long
+     word that matches strongly, OR the next spoken word also matches the
+     next expected word (an "anchor"). Otherwise the spoken word is
+     ignored. This stops unrelated talk from racing the cursor forward.
+   • Words passed over by a safe jump are "bridged": most often the
+     recognizer dropped a small word. They count as read, and are
+     reported separately (never as pronunciation errors).
+   • A spoken word that repeats the word just read is ignored (repeats,
+     self-corrections).
+   • Fuzzy match: short words must match exactly (or as a homophone);
+     longer words allow small spelling differences (edit distance) or a
+     matching sound key, because the recognizer may mishear, not the
+     student.
+   • Joined matches: "H 2 O" → h2o, "eighth grade" → eighthgrade, and
+     "cannot" ↔ "can not" in either direction.
+   ===================================================================== */
+const Aligner = (() => {
+  const NUM = { zero:'0', one:'1', two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7', eight:'8', nine:'9', ten:'10',
+    eleven:'11', twelve:'12', thirteen:'13', fourteen:'14', fifteen:'15', sixteen:'16', seventeen:'17', eighteen:'18', nineteen:'19', twenty:'20',
+    hundred:'100', first:'1st', second:'2nd', third:'3rd' };
+  const SUB = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9' };
+  const HOMO = [ ['to','too','2'], ['for','4','fore'], ['there','their','theyre'], ['its','it'], ['a','uh','the'], ['an','and','in'], ['are','our','r'],
+    ['one','won','1'], ['by','buy','bye'], ['new','knew'], ['no','know'], ['so','sew'], ['which','witch'], ['then','than'], ['of','have'], ['or','our','are'] ];
+  const homoKey = {}; HOMO.forEach((g, i) => g.forEach(w => { (homoKey[w] = homoKey[w] || []).push(i); }));
+  const FUNCTION_WORDS = new Set('a an the of to in on at by for and or but is are was be it its as so that this these those with from into than then'.split(' '));
+
+  // ---- normalization (applied to BOTH the passage and the speech) ----
+  function norm(w) {
+    let s = String(w).toLowerCase().replace(/[₀-₉]/g, c => SUB[c]).replace(/[’‘`]/g, "'");
+    s = s.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+    s = s.replace(/'/g, '');
+    if (NUM[s]) s = NUM[s];
+    return s;
+  }
+  function variants(raw) {           // extra accepted forms for one passage word
+    const r = String(raw).toLowerCase().replace(/[’‘`]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+    const v = new Set();
+    if (/n't$/.test(r)) v.add(r.replace(/n't$/, 'not').replace(/'/g, ''));
+    if (/'s$/.test(r)) v.add(r.replace(/'s$/, 'is'));
+    if (/'re$/.test(r)) v.add(r.replace(/'re$/, 'are'));
+    if (/'ll$/.test(r)) v.add(r.replace(/'ll$/, 'will'));
+    if (/'ve$/.test(r)) v.add(r.replace(/'ve$/, 'have'));
+    if (/'m$/.test(r)) v.add(r.replace(/'m$/, 'am'));
+    if (r === 'cannot') v.add('cant');
+    if (r.includes('-')) v.add(r.replace(/-/g, ''));
+    return [...v].map(norm);
+  }
+  // ---- passage → tokens. {text} marks shown-but-optional words ----
+  function tokenize(paragraph) {
+    const out = []; let optional = false;
+    paragraph.split(/(\{|\})/).forEach(part => {
+      if (part === '{') { optional = true; return; }
+      if (part === '}') { optional = false; return; }
+      part.split(/\s+/).filter(Boolean).forEach(display => {
+        const n = norm(display.replace(/-/g, ''));
+        out.push({ display, norm: n, alts: variants(display), optional: optional || !n });
+      });
+    });
+    return out;
+  }
+  // ---- speech text → normalized word list ----
+  function speechWords(text) {
+    return String(text).replace(/-/g, ' ').split(/\s+/).map(norm).filter(Boolean);
+  }
+
+  // ---- similarity ----
+  function lev(a, b) {
+    if (a === b) return 0; const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) { const cur = [i];
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur; }
+    return prev[n];
+  }
+  function soundKey(w) {             // a small sound-alike key (not a full phonetic algorithm)
+    return w.replace(/ph/g, 'f').replace(/ck|q/g, 'k').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/x/g, 'ks')
+      .replace(/z/g, 's').replace(/(.)(?=\1)/g, '').replace(/(?!^)[aeiouyhw]/g, '').replace(/(.)(?=\1)/g, '');
+  }
+  // score 0..1 for an expected token vs one spoken word
+  function score(tok, w, cfg) {
+    const forms = [tok.norm, ...tok.alts];
+    if (forms.includes(w)) return 1;
+    const e = tok.norm;
+    if (homoKey[e] && homoKey[w] && homoKey[e].some(g => homoKey[w].includes(g))) return 0.95;
+    if (e.length <= 3 || w.length <= 2) return 0;
+    const ratio = 1 - lev(e, w) / Math.max(e.length, w.length);
+    if (ratio >= cfg.tolerance) return ratio;
+    if (e.length >= 5 && soundKey(e) === soundKey(w)) return Math.max(ratio, cfg.tolerance);
+    if (e.length >= 6 && (w.startsWith(e.slice(0, Math.ceil(e.length * 0.7))) || e.startsWith(w) && w.length >= e.length * 0.75)) return cfg.tolerance;
+    return 0;
+  }
+  // try expected token j against spoken words starting at i. Returns {s:score, used:spoken words, exp:expected words}
+  function matchAt(T, j, W, i, cfg) {
+    const one = score(T[j], W[i], cfg);
+    let best = one ? { s: one, used: 1, exp: 1 } : null;
+    for (let k = 2; k <= 3 && i + k <= W.length; k++) {        // "h 2 o" → h2o, "eighth grade" → eighthgrade
+      const joined = W.slice(i, i + k).join('');
+      const s = [T[j].norm, ...T[j].alts].includes(joined) ? 1 : 0;
+      if (s && (!best || s > best.s)) best = { s, used: k, exp: 1 };
+    }
+    if (j + 1 < T.length && !T[j + 1].optional) {              // "cannot" said for "can not"
+      if (T[j].norm + T[j + 1].norm === W[i] && (!best || best.s < 1)) best = { s: 1, used: 1, exp: 2 };
+    }
+    return best;
+  }
+  const nextReq = (T, j) => { while (j < T.length && T[j].optional) j++; return j; };
+
+  /* Align spoken words W against tokens T starting at cursor `start`.
+     Returns { cursor, events:[{type:'match'|'bridge'|'ignore'|'repeat', idx?, word?, why}] } */
+  function alignSegment(T, W, start, cfg) {
+    let p = nextReq(T, start); const ev = [];
+    for (let i = 0; i < W.length; i++) {
+      if (p >= T.length) { ev.push({ type: 'ignore', word: W[i], why: 'passage finished' }); continue; }
+      // repeat of the word just read (and not also the expected word)
+      let prevIdx = p - 1; while (prevIdx >= 0 && T[prevIdx].optional) prevIdx--;
+      const atCur = matchAt(T, p, W, i, cfg);
+      if (!atCur && prevIdx >= 0 && score(T[prevIdx], W[i], cfg) >= 0.95) { ev.push({ type: 'repeat', word: W[i], idx: prevIdx, why: 'repeated the last word' }); continue; }
+      if (atCur) {
+        for (let e = 0; e < atCur.exp; e++) ev.push({ type: 'match', idx: nextReq(T, p + e), word: W.slice(i, i + atCur.used).join(' '), s: atCur.s });
+        p = nextReq(T, p + atCur.exp); i += atCur.used - 1; continue;
+      }
+      // look ahead
+      let found = null, j = p, skipped = [];
+      for (let k = 1; k <= cfg.lookahead; k++) {
+        skipped.push(j); j = nextReq(T, j + 1); if (j >= T.length) break;
+        const m = matchAt(T, j, W, i, cfg); if (!m) continue;
+        const allShort = skipped.every(x => FUNCTION_WORDS.has(T[x].norm) || T[x].norm.length <= 2);
+        const strong = T[j].norm.length >= 5 && m.s >= cfg.strongMatch;
+        const nj = nextReq(T, j + m.exp), wi = i + m.used;
+        const anchored = wi < W.length && nj < T.length && !!matchAt(T, nj, W, wi, cfg);
+        if ((allShort && T[j].norm.length >= 3) || strong || anchored) { found = { j, m, why: allShort ? 'skipped small word(s)' : strong ? 'strong match ahead' : 'next word also matches' }; break; }
+      }
+      if (!found && cfg.resyncWindow > cfg.lookahead && i + 2 < W.length) {
+        // resync: the reader is further ahead than the look-ahead window (the recognizer dropped
+        // several words). Only jump if THREE spoken words in a row match three passage words in a row.
+        let jj = j;
+        for (let k = cfg.lookahead + 1; k <= cfg.resyncWindow && jj < T.length; k++) {
+          skipped.push(jj); jj = nextReq(T, jj + 1); if (jj >= T.length) break;
+          const a1 = matchAt(T, jj, W, i, cfg); if (!a1 || a1.exp !== 1) continue;
+          const j2 = nextReq(T, jj + 1), j3 = nextReq(T, j2 + 1);
+          const a2 = j2 < T.length && matchAt(T, j2, W, i + a1.used, cfg), a3 = a2 && j3 < T.length && i + a1.used + a2.used < W.length && matchAt(T, j3, W, i + a1.used + a2.used, cfg);
+          if (a2 && a3 && a1.s >= 0.9 && a2.s >= 0.9 && a3.s >= 0.9) { found = { j: jj, m: a1, why: 'resync: 3 words in a row matched further ahead' }; break; }
+        }
+      }
+      if (!found) { ev.push({ type: 'ignore', word: W[i], why: 'no safe match near the cursor' }); continue; }
+      skipped.forEach(x => ev.push({ type: 'bridge', idx: x, why: found.why }));
+      for (let e = 0; e < found.m.exp; e++) ev.push({ type: 'match', idx: nextReq(T, found.j + e), word: W.slice(i, i + found.m.used).join(' '), s: found.m.s });
+      p = nextReq(T, found.j + found.m.exp); i += found.m.used - 1;
+    }
+    return { cursor: p, events: ev };
+  }
+  return { norm, tokenize, speechWords, score, alignSegment, nextReq, lev, soundKey };
+})();
+
+/* =====================================================================
+   SETTINGS (one place for every tunable number)
+   ===================================================================== */
+const CONFIG = {
+  LANG: 'en-US',
+  ASSIST_DELAY_MS: 5000,        // stuck this long on one word → say it
+  AUTO_ASSIST: true,
+  QUIET_MS: 1400,               // ...but only after this long with no speech results (recognition latency)
+  TTS_RATE: 0.85,
+  RESUME_AFTER_TTS_MS: 350,     // gap between the voice ending and the mic coming back
+  MANUAL_AFTER_ASSISTS: 2,      // "Skip this word" appears after this many helps on one word...
+  MANUAL_AFTER_MS: 12000,       // ...or after this long stuck on one word
+  ALIGN: { tolerance: 0.72, lookahead: 4, strongMatch: 0.85, resyncWindow: 14 },
+  RETRY: { maxInRow: 8, baseMs: 300, maxMs: 3000 },
+  STARS: [1/3, 2/3, 1],         // completion needed for star 1, 2, 3
+  COMPLETE_AT: 1.0,             // fraction of required words needed to unlock the questions
+  SCHEMA: 'ps12-readaloud-results/0.1'
+};
+
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const DEV = { log: [], errors: [], restarts: 0, lastHeard: '', lastFinal: '' };
+function devLog(kind, msg) { DEV.log.unshift(`${new Date().toLocaleTimeString()} · ${kind} · ${msg}`); DEV.log.length = Math.min(DEV.log.length, 60); UI.dev(); }
+
+/* =====================================================================
+   READING SESSION: tokens, word states, cursor, analytics (no DOM)
+   Word states: '' unread · 'read' independent · 'bridge' passed over by a
+   safe jump (counted as read) · 'assist' read after help · 'manual' skipped
+   with the button · 'opt' optional symbol
+   ===================================================================== */
+const Session = {
+  reset(level) {
+    const blocks = LESSON.levels[level].blocks;
+    this.level = level; this.tokens = []; this.blocks = [];
+    blocks.forEach(b => {
+      if (typeof b === 'string') { const t = Aligner.tokenize(b); this.blocks.push({ start: this.tokens.length, n: t.length }); this.tokens.push(...t); }
+      else this.blocks.push({ fig: b.fig });
+    });
+    this.state = this.tokens.map(t => t.optional ? 'opt' : '');
+    this.cursor = Aligner.nextReq(this.tokens, 0);
+    this.required = this.tokens.filter(t => !t.optional).length;
+    this.assistCount = this.tokens.map(() => 0);    // help given on each word
+    this.assistPending = new Set();                  // helped, not yet read
+    this.assistRequests = 0; this.override = false; this.complete = false; this.readDone = false;
+    this.startedAt = null; this.completedAt = null; this.readingMs = 0; this.lastProgressAt = Date.now();
+    this.segStart = new Map();                       // recognition segment key -> cursor when it began
+    this.segDone = new Set(); this.score = null; this.answered = false;
+  },
+  counts() {
+    const c = { read: 0, bridge: 0, assist: 0, manual: 0 };
+    this.state.forEach(s => { if (c[s] !== undefined) c[s]++; });
+    c.done = c.read + c.bridge + c.assist + c.manual; return c;
+  },
+  /* every piece of speech — microphone or simulated — comes through here */
+  ingest(segKey, text, isFinal, source) {
+    if (this.complete) return;
+    if (this.segDone.has(segKey)) { devLog('dup', `ignored repeat of finished segment "${text}"`); return; }
+    if (!this.segStart.has(segKey)) this.segStart.set(segKey, this.cursor);
+    const W = Aligner.speechWords(text);
+    const res = Aligner.alignSegment(this.tokens, W, this.segStart.get(segKey), CONFIG.ALIGN);
+    let changed = false;
+    res.events.forEach(e => {
+      if ((e.type === 'match' || e.type === 'bridge') && this.state[e.idx] === '') {
+        const helped = this.assistPending.has(e.idx);
+        this.state[e.idx] = helped ? 'assist' : (e.type === 'match' ? 'read' : 'bridge');
+        this.assistPending.delete(e.idx); changed = true;
+        devLog(e.type, `"${this.tokens[e.idx].display}" ← ${e.type === 'match' ? `"${e.word}"${e.s < 1 ? ` (close match ${Math.round(e.s * 100)}%)` : ''}` : e.why}${helped ? ' · after help' : ''}`);
+      }
+      if (e.type === 'ignore' && isFinal) devLog('ignore', `"${e.word}": ${e.why}`);
+      if (e.type === 'repeat' && isFinal) devLog('repeat', `"${e.word}": ${e.why}`);
+    });
+    if (res.cursor > this.cursor) { this.cursor = res.cursor; changed = true; }
+    if (isFinal) { this.segDone.add(segKey); this.segStart.delete(segKey); }
+    if (changed) this.progressed(source);
+    return res;
+  },
+  progressed(source) {
+    if (!this.startedAt) this.startedAt = Date.now();
+    if (!Assist.armed && source !== 'manual') { Assist.armed = true; devLog('help', 'first word read: automatic help is on'); UI.mic(); }
+    this.lastProgressAt = Date.now(); this.cursor = Aligner.nextReq(this.tokens, this.cursor);
+    UI.words(); UI.progress();
+    if (this.counts().done / this.required >= CONFIG.COMPLETE_AT && this.cursor >= this.tokens.length) Unlock.finish('read');
+  },
+  manualAdvance() {
+    const i = this.cursor; if (i >= this.tokens.length) return;
+    this.state[i] = 'manual'; this.assistPending.delete(i); this.cursor = Aligner.nextReq(this.tokens, i + 1);
+    this.segStart.forEach((v, k) => this.segStart.set(k, this.cursor));   // open segments continue from here
+    devLog('manual', `skipped "${this.tokens[i].display}" with the button`); this.progressed('manual');
+  },
+  results() {
+    const c = this.counts(), mins = (this.readingMs || ((this.completedAt || Date.now()) - (this.startedAt || Date.now()))) / 60000;
+    const needed = [...new Set(this.tokens.filter((t, i) => this.assistCount[i] > 0 || this.state[i] === 'manual').map(t => Aligner.norm(t.display)))];
+    return {
+      schemaVersion: CONFIG.SCHEMA,
+      lessonId: LESSON.id,
+      readingLevel: this.level + 1,
+      readingComplete: this.readDone,
+      questionsUnlocked: this.complete,
+      totalWords: this.required,
+      independentWords: c.read + c.bridge,
+      directlyRecognizedWords: c.read,
+      bridgedWords: c.bridge,
+      assistedWords: c.assist,
+      manuallyAdvancedWords: c.manual,
+      independentPct: this.required ? Math.round((c.read + c.bridge) / this.required * 1000) / 10 : 0,
+      completionPct: this.required ? Math.round(c.done / this.required * 1000) / 10 : 0,
+      readingDurationSec: this.startedAt ? Math.round(mins * 60) : 0,
+      wordsPerMinute: this.startedAt && mins > 0 ? Math.round(c.done / mins) : null,
+      wordsNeedingAssistance: needed,
+      assistanceRequests: this.assistRequests,
+      assessmentComplete: this.answered,
+      assessmentScore: this.score,
+      overrideUsed: this.override
+    };
+  }
+};
+
+/* =====================================================================
+   SPEECH RECOGNITION (Web Speech API). Never falls back silently:
+   on-device first; cloud only after the person agrees.
+   ===================================================================== */
+const Rec = {
+  SR: window.SpeechRecognition || window.webkitSpeechRecognition || null,
+  mode: null,            // 'local' | 'cloud' | null
+  localStatus: 'unknown',
+  want: false, paused: false, rec: null, session: 0, inRow: 0, perm: 'unknown',
+  /* Checking for on-device recognition can crash the tab on some Chromium builds (it did in our headless
+     test browser). So: check only when the student presses Start, and remember (this tab only) if the
+     last check never finished, so a reload skips it instead of crashing again. */
+  async probePerm() {
+    try { this.framed = window.self !== window.top; } catch (e) { this.framed = true; }
+    try { const pol = document.permissionsPolicy || document.featurePolicy; this.frameBlocks = pol ? !pol.allowsFeature('microphone') : false; } catch (e) { this.frameBlocks = false; }
+    if (this.frameBlocks) devLog('mic', 'this page is inside a frame that does not allow the microphone');
+    if (!this.SR) { this.localStatus = 'unsupported'; return; }
+    let flag = null; try { flag = sessionStorage.getItem('ra_probe'); sessionStorage.removeItem('ra_probe'); } catch (e) {}
+    if (flag === 'pending') { this.localStatus = 'skipped (the check crashed last time)'; devLog('local', 'skipped the on-device check: it did not finish last time'); }
+    else if (typeof this.SR.available !== 'function') this.localStatus = 'not offered by this browser';
+    try { const p = await navigator.permissions.query({ name: 'microphone' }); this.perm = p.state; p.onchange = () => { this.perm = p.state; UI.dev(); }; } catch (e) {}
+  },
+  async probeLocal() {
+    if (this.localStatus !== 'unknown') return;
+    try { sessionStorage.setItem('ra_probe', 'pending'); } catch (e) {}
+    try { this.localStatus = await this.SR.available({ langs: [CONFIG.LANG], processLocally: true }); }
+    catch (e) { this.localStatus = 'error: ' + e.message; }
+    try { sessionStorage.removeItem('ra_probe'); } catch (e) {}
+    devLog('local', 'on-device check: ' + this.localStatus); UI.mic();
+  },
+  async installLocal() {
+    try { devLog('local', 'asking Chrome to download the on-device speech pack…');
+      const ok = await this.SR.install({ langs: [CONFIG.LANG], processLocally: true });
+      this.localStatus = ok ? 'available' : 'install failed'; devLog('local', ok ? 'on-device pack installed' : 'install failed');
+    } catch (e) { this.localStatus = 'install error: ' + e.message; DEV.errors.push(e.message); }
+    UI.mic();
+  },
+  /* Ask for the microphone ONCE per Start press and hand that same audio track to every recognizer.
+     Without this, each restart (after the help voice, or when Chrome ends a session) can make Chrome ask
+     for permission again, especially for a file opened from the computer. Echo cancellation also helps
+     keep the help voice out of the mic. */
+  async start(mode) {
+    UI.blockedWhy = null; this.mode = mode; this.want = true; this.paused = false; this.inRow = 0;
+    Assist.armed = false;   // no automatic help (or Skip button) until the student reads a word after pressing Start/Resume
+    this.track = null; this.trackMode = 'browser mic';
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        this.track = this.stream.getAudioTracks()[0]; this.trackMode = 'shared audio track';
+        this.track.onended = () => { devLog('mic', 'the microphone was disconnected'); this.track = null; };
+      } catch (e) {
+        devLog('mic', 'could not open the microphone: ' + e.name);
+        if (e.name === 'NotAllowedError' || e.name === 'SecurityError') { this.want = false; UI.mic('error', 'not-allowed'); UI.blocked(this.framed ? 'frame' : 'chrome'); return; }
+        if (e.name === 'NotFoundError') { this.want = false; UI.mic('error', 'no microphone found'); return; }
+      }
+    }
+    if (!this.want) return;
+    this.spawn();
+  },
+  spawn() {
+    if (!this.want || this.paused) return;
+    const r = new this.SR(); this.rec = r; const sid = ++this.session;
+    r.lang = CONFIG.LANG; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    if (this.mode === 'local') r.processLocally = true;          // never set to false silently; cloud only when chosen
+    r.onstart = () => { UI.mic('listening'); devLog('mic', `listening (${this.mode === 'local' ? 'on-device' : 'cloud'})`); };
+    r.onresult = e => {
+      this.inRow = 0; DEV.heardAt = Date.now();
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i], text = res[0].transcript;
+        DEV.lastHeard = text; if (res.isFinal) DEV.lastFinal = text;
+        Session.ingest(`mic${sid}:${i}`, text, res.isFinal, 'mic');
+      }
+      UI.dev();
+    };
+    r.onspeechstart = () => { DEV.heardAt = Date.now(); };
+    r.onerror = e => {
+      if (e.error === 'aborted' && (this.paused || !this.want)) return;
+      if (e.error === 'no-speech') { devLog('mic', 'no speech heard (normal during pauses)'); return; }
+      DEV.errors.unshift(`${new Date().toLocaleTimeString()} ${e.error}${e.message ? ': ' + e.message : ''}`); devLog('error', e.error);
+      if (['not-allowed', 'service-not-allowed', 'language-not-supported', 'audio-capture'].includes(e.error)) {
+        this.want = false; UI.mic('error', e.error);
+        if (e.error === 'not-allowed') UI.blocked(this.framed ? 'frame' : 'chrome');
+      } else if (e.error === 'network') { UI.mic('error', 'network'); }
+    };
+    r.onend = () => {
+      if (sid !== this.session) return;
+      if (!this.want || this.paused) { if (UI.micState !== 'error') UI.mic(this.paused ? 'paused' : 'off'); return; }
+      this.inRow++; DEV.restarts++;
+      if (this.inRow > CONFIG.RETRY.maxInRow) { this.want = false; UI.mic('error', 'stopped restarting'); devLog('mic', 'gave up after repeated stops'); return; }
+      const wait = Math.min(CONFIG.RETRY.maxMs, CONFIG.RETRY.baseMs * this.inRow);
+      devLog('restart', `recognition ended; restarting in ${wait} ms (#${DEV.restarts})`); UI.mic('restarting');
+      setTimeout(() => this.spawn(), wait);
+    };
+    try {
+      if (this.track && this.track.readyState === 'live' && this.trackOK !== false) {
+        try { r.start(this.track); this.trackOK = true; }
+        catch (e) { this.trackOK = false; this.trackMode = 'browser mic (track not supported)'; devLog('mic', 'this Chrome cannot take a shared track; using its own mic capture'); r.start(); }
+      } else r.start();
+    } catch (e) { DEV.errors.unshift(e.message); devLog('error', e.message); }
+  },
+  pause() { this.paused = true; try { this.rec && this.rec.abort(); } catch (e) {} UI.mic('paused'); },
+  resume() { if (!this.want) return; this.paused = false; this.inRow = 0; this.spawn(); },
+  stop() { this.want = false; this.paused = false; try { this.rec && this.rec.abort(); } catch (e) {} try { this.stream && this.stream.getTracks().forEach(t => t.stop()); } catch (e) {} this.stream = null; this.track = null; UI.mic('off'); }
+};
+
+/* =====================================================================
+   PRONUNCIATION HELP (browser text-to-speech). The mic is paused while
+   the voice speaks so it never "hears" itself.
+   ===================================================================== */
+const Assist = {
+  voice: null, speaking: false,
+  loadVoices() { const vs = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en/i.test(v.lang)); if (!vs.length) return;
+    const pref = [/^Google UK English Female/i, /Sonia.*Natural|Libby.*Natural/i, /^Samantha/i, /^Google US English/i, /Aria.*Natural|Jenny.*Natural/i];
+    this.voice = vs.slice().sort((a, b) => { const s = v => { const i = pref.findIndex(r => r.test(v.name)); return i < 0 ? 9 : i; }; return s(a) - s(b); })[0]; },
+  say(idx, why) {
+    if (!window.speechSynthesis) { devLog('tts', 'no text-to-speech on this browser'); return; }
+    const tok = Session.tokens[idx]; const word = tok.display.replace(/^[^\w₀-₉]+|[^\w₀-₉]+$/g, '').replace(/([A-Z][a-z]?)[₂]/g, '$1 2');
+    Session.assistRequests++;
+    if (idx === Session.cursor && Session.state[idx] === '') { Session.assistCount[idx]++; Session.assistPending.add(idx); }
+    const wasListening = Rec.want && !Rec.paused; if (wasListening) Rec.pause();
+    speechSynthesis.cancel(); this.speaking = true; DEV.tts = `speaking "${word}" (${why})`; UI.dev(); UI.words();
+    const u = new SpeechSynthesisUtterance(word); if (this.voice) u.voice = this.voice; u.rate = CONFIG.TTS_RATE;
+    const done = () => { this.speaking = false; DEV.tts = 'idle'; Session.lastProgressAt = Date.now();
+      if (wasListening) setTimeout(() => Rec.resume(), CONFIG.RESUME_AFTER_TTS_MS); UI.dev(); UI.progress(); };
+    u.onend = done; u.onerror = done; speechSynthesis.speak(u);
+    devLog('help', `said "${word}" (${why})`);
+  },
+  tick() {   // runs 4x a second
+    if (!this.armed || Session.complete || this.speaking || !Rec.want || Rec.paused || Session.cursor >= Session.tokens.length) { UI.skipBtn(); return; }
+    const now = Date.now(), stuck = now - Session.lastProgressAt, quiet = now - (DEV.heardAt || 0);
+    if (CONFIG.AUTO_ASSIST && stuck >= CONFIG.ASSIST_DELAY_MS && quiet >= CONFIG.QUIET_MS) this.say(Session.cursor, 'automatic help after ' + Math.round(stuck / 1000) + ' s');
+    UI.skipBtn();
+  }
+};
+
+/* =====================================================================
+   UNLOCKING THE QUESTIONS
+   ===================================================================== */
+const Unlock = {
+  finish(how) {
+    if (Session.complete) return;
+    Session.complete = true; Session.completedAt = Date.now(); if (how === 'read') Session.readDone = true;
+    if (how === 'override') Session.override = true;
+    Rec.stop(); UI.progress(); UI.words();
+    $('#qLock').classList.add('hide'); $('#qBody').classList.remove('hide'); $('#doneMsg').classList.remove('hide');
+    $('#doneMsg').innerHTML = how === 'override' ? '🔓 Questions unlocked by the teacher/testing override.' : '⭐⭐⭐ You read the whole passage! The questions are open. Keep the reading open to look back at it.';
+    devLog('unlock', how === 'override' ? 'teacher/testing override' : 'passage complete'); Q.render();
+  }
+};
+
+/* future: SubmitAdapter.send(Session.results()) will hand the object to the existing pipeline. Phase 1: nothing is sent. */
+const SubmitAdapter = { enabled: false, send() { return false; } };
+
+/* =====================================================================
+   QUESTIONS (same engine as the PS1-2 readings: hot, choice, multi, check)
+   ===================================================================== */
+const Q = {
+  st: { i: 0, ans: LESSON.questions.map(() => null), checked: false },
+  isRight(q, a) { if (a == null) return false;
+    if (q.type === 'multi') return a.length === q.ans.length && q.ans.every(x => a.includes(x));
+    if (q.type === 'check') return q.rows.every((r, i) => r[1].every((v, j) => !!v === !!a[i][j]));
+    return a === q.ans; },
+  answered(q, a) { return q.type === 'multi' ? a && a.length === q.pick : q.type === 'check' ? !!a : a != null; },
+  tabs() { const st = this.st;
+    $('#tabs').innerHTML = LESSON.questions.map((q, i) => `<button type="button" class="tab ${i === st.i ? 'on' : ''} ${this.answered(q, st.ans[i]) ? 'done' : ''} ${st.checked ? (this.isRight(q, st.ans[i]) ? 'right' : 'wrong') : ''}" data-i="${i}">${i + 1}</button>`).join('')
+      + (st.checked ? '<button type="button" class="tab" data-i="r">★</button>' : ''); },
+  render() {
+    const st = this.st; this.tabs();
+    if (st.i === 'r') return this.result();
+    const q = LESSON.questions[st.i], a = st.ans[st.i], n = LESSON.questions.length, lock = st.checked; let body = '';
+    if (q.type === 'choice' || q.type === 'multi') { const t = q.type === 'multi' ? 'checkbox' : 'radio', sel = q.type === 'multi' ? (a || []) : [a];
+      body = q.opts.map(([v, txt], k) => { const key = [].concat(q.ans).includes(v), mine = sel.includes(v);
+        return `<label class="option ${mine ? 'picked' : ''} ${lock && key ? 'key' : ''} ${lock && mine && !key ? 'miss' : ''}"><input type="${t}" name="q" value="${v}" ${mine ? 'checked' : ''} ${lock ? 'disabled' : ''}><span class="olab">${String.fromCharCode(65 + k)}.</span> <span>${txt}</span></label>`; }).join('');
+    } else if (q.type === 'check') { const cur = a || q.rows.map(r => r[1].map(() => 0));
+      body = `<table class="check"><tr><th>${q.rowHead || ''}</th>${q.cols.map(c => `<th>${c}</th>`).join('')}</tr>${q.rows.map((r, i) => `<tr><td>${r[0]}</td>${q.cols.map((c, j) => {
+        const ok = !!r[1][j] === !!cur[i][j]; return `<td style="${lock ? `background:color-mix(in srgb, var(${ok ? '--accent-2' : '--danger'}) 12%, transparent)` : ''}"><input type="checkbox" data-r="${i}" data-c="${j}" ${cur[i][j] ? 'checked' : ''} ${lock ? 'disabled' : ''} aria-label="${r[0]} ${c}">${lock && r[1][j] ? ' ✓' : ''}</td>`; }).join('')}</tr>`).join('')}</table>`;
+    } else if (q.type === 'hot') body = `<div class="hot">${FIGS[q.fig](true)}</div>`;
+    const fb = lock ? `<div class="fb ${this.isRight(q, a) ? 'right' : 'wrong'}"><b>${this.isRight(q, a) ? 'Correct!' : 'Not quite.'}</b> ${q.why}</div>` : '';
+    $('#qArea').innerHTML = `<div class="qcard"><span class="qnum">${st.i + 1}</span><p class="qtext">${q.q}</p>${body}${fb}
+      <div class="nav"><button class="btn ghost" type="button" id="prev" ${st.i === 0 ? 'disabled' : ''}>◀ Back</button>
+      ${st.i < n - 1 ? '<button class="btn ghost" type="button" id="next">Next ▶</button>' : ''}
+      ${!lock && st.i === n - 1 ? '<button class="btn" type="button" id="checkAll">Check my answers</button>' : ''}
+      ${lock && st.i === n - 1 ? '<button class="btn" type="button" id="toResult">See my score</button>' : ''}<span class="msg" id="msg"></span></div></div>`;
+    if (q.type === 'hot') { const hl = () => $$('#qArea .spot').forEach(s => s.classList.toggle('on', s.dataset.v === st.ans[st.i]));
+      if (lock) $$('#qArea .spot').forEach(s => { if (s.dataset.v === q.ans) s.querySelector('rect').style.stroke = 'var(--accent-2)'; });
+      hl(); if (!lock) $$('#qArea .spot').forEach(s => { const pick = () => { st.ans[st.i] = s.dataset.v; hl(); this.tabs(); };
+        s.addEventListener('click', pick); s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }); }); }
+    $('#qArea').onchange = lock ? null : e => {
+      if (q.type === 'choice') st.ans[st.i] = e.target.value;
+      if (q.type === 'multi') { let c = $$('#qArea input:checked').map(x => x.value); if (c.length > q.pick) { e.target.checked = false; c = c.filter(v => v !== e.target.value); $('#msg').textContent = `Choose only ${q.pick}.`; } st.ans[st.i] = c; }
+      if (q.type === 'check') { const cur = st.ans[st.i] || q.rows.map(r => r[1].map(() => 0)); cur[+e.target.dataset.r][+e.target.dataset.c] = e.target.checked ? 1 : 0; st.ans[st.i] = cur; }
+      $$('#qArea .option').forEach(o => o.classList.toggle('picked', $('input', o).checked)); this.tabs(); };
+    const go = i => { st.i = i; this.render(); };
+    if ($('#prev')) $('#prev').onclick = () => go(st.i - 1);
+    if ($('#next')) $('#next').onclick = () => go(st.i + 1);
+    if ($('#toResult')) $('#toResult').onclick = () => go('r');
+    if ($('#checkAll')) $('#checkAll').onclick = () => {
+      const open = LESSON.questions.map((q, i) => this.answered(q, st.ans[i]) ? 0 : i + 1).filter(Boolean);
+      if (open.length) { $('#msg').textContent = `Answer question${open.length > 1 ? 's' : ''} ${open.join(', ')} first.`; return; }
+      st.checked = true; Session.answered = true;
+      Session.score = { correct: LESSON.questions.filter((q, i) => this.isRight(q, st.ans[i])).length, total: LESSON.questions.length };
+      UI.dev(); go('r'); };
+  },
+  result() { const n = LESSON.questions.length, right = LESSON.questions.filter((q, i) => this.isRight(q, this.st.ans[i])).length;
+    $('#qArea').innerHTML = `<div class="qcard result"><p class="sg" style="margin:0;color:var(--text-dim)">Science score</p><p class="big">${right} / ${n}</p>
+      <p>Your reading level does not change this score. Tap a red number to see the right answer and why.</p>
+      <div class="nav" style="justify-content:center"><button class="btn ghost" type="button" id="review">Review question 1</button></div></div>`;
+    $('#review').onclick = () => { this.st.i = 0; this.render(); }; }
+};
+
+/* =====================================================================
+   USER INTERFACE
+   ===================================================================== */
+const UI = {
+  passage() {
+    const S = Session; let h = `<h2>${esc(LESSON.title)}</h2>`;
+    const termWords = new Set(LESSON.terms.flatMap(t => t.split(' ').map(Aligner.norm)).filter(w => w.length > 3));
+    S.blocks.forEach(b => {
+      if (b.fig) { h += FIGS[b.fig](false); return; }
+      let p = '<p>';
+      for (let i = b.start; i < b.start + b.n; i++) { const t = S.tokens[i];
+        const punct = !/[\w₀-₉]/.test(t.display);
+        p += `${i > b.start && !punct ? ' ' : ''}<span class="w${termWords.has(t.norm) ? ' term' : ''}${t.optional ? ' opt' : ''}" data-i="${i}">${esc(t.display)}</span>`; }
+      h += p + '</p>';
+    });
+    $('#passage').innerHTML = h; this.words(true);
+  },
+  words(force) {
+    const S = Session; const spans = $$('#passage .w');
+    spans.forEach(el => { const i = +el.dataset.i, s = S.state[i];
+      const cls = 'w' + (el.classList.contains('term') ? ' term' : '') + (s ? ' s-' + s : '') + (i === S.cursor && !S.complete ? ' cur' : '') + (S.assistPending.has(i) ? ' helped' : '');
+      if (el.className !== cls) el.className = cls; });
+    const cur = $('#passage .w.cur');
+    if (cur) { const pane = $('#passage'), r = cur.getBoundingClientRect(), pr = pane.getBoundingClientRect();
+      if (r.top < pr.top + 60 || r.bottom > pr.bottom - 80) pane.scrollTo({ top: pane.scrollTop + (r.top - pr.top) - pr.height * 0.35, behavior: force ? 'auto' : 'smooth' }); }
+  },
+  progress() {
+    const c = Session.counts(), pct = Session.required ? c.done / Session.required : 0;
+    $('#bar i').style.width = Math.round(pct * 100) + '%';
+    $('#pctTxt').textContent = `${Math.round(pct * 100)}% · ${c.done} of ${Session.required} words`;
+    $$('#stars .star').forEach((s, k) => s.classList.toggle('on', pct >= CONFIG.STARS[k] - 1e-9 || (k === 2 && Session.complete)));
+    $('#lvlTxt').textContent = LESSON.levels[Session.level].name;
+    this.dev();
+  },
+  mic(state, detail) {
+    if (state) this.micState = state;
+    if (state === 'error') this.micDetail = detail; if (!detail) detail = this.micDetail;
+    const s = this.micState || 'off', m = { off: '⚪ Mic off', listening: '🔴 Listening', paused: '⏸ Paused (voice helping)', restarting: '🟡 Restarting…', error: '⚠ Mic problem' };
+    if (s === 'listening' && !Assist.armed) m.listening = '🔴 Listening: start with the yellow word';
+    $('#micStatus').textContent = (m[s] || s) + (s === 'error' && detail ? ` (${detail})` : '');
+    $('#micBtn').textContent = Session.complete ? '✓ Reading done' : Rec.want ? '⏹ Stop reading' : (Session.cursor > 0 ? '🎤 Resume reading' : '🎤 Start reading');
+    $('#micBtn').disabled = Session.complete || !Rec.SR;
+    $('#localNote').innerHTML = this.localNote(); this.dev();
+  },
+  blockedHtml(why) {
+    return why === 'frame'
+      ? '<h3>The microphone is blocked here</h3><p>This page is showing <b>inside another page</b> (a preview window or an embed), and that outer page does not let it use the microphone, so Chrome says no without asking.</p><p><b>Fix:</b> download the file and open it in its own Chrome tab (or open it from a link instead of an embed).</p>'
+      : '<h3>Chrome blocked the microphone</h3><p>Click the 🎤 or 🔒 icon at the left end of the address bar, set <b>Microphone</b> to <b>Allow</b>, then press <b>Start reading</b> again. On a school Chromebook, the district may have the microphone turned off.</p>';
+  },
+  blocked(why) { this.blockedWhy = why; $('#localNote').innerHTML = this.localNote(); },
+  localNote() {
+    if (Rec.frameBlocks || this.blockedWhy === 'frame') return '🚫 The microphone is blocked because this page is inside another page (a preview or embed). Open the file in its own Chrome tab.';
+    if (this.blockedWhy === 'chrome') return '🚫 Chrome blocked the microphone. Click the icon at the left of the address bar → Microphone → Allow, then press Start reading.';
+    const L = Rec.localStatus;
+    if (!Rec.SR) return '⚠ This browser has no speech recognition. Use Chrome, or use the simulated speech box in the testing panel.';
+    if (L === 'unknown') return '🔎 Press <b>Start reading</b>: the page will first check whether speech can be recognized on this computer.';
+    if (L === 'available') return '🔒 On-device speech recognition is ready: your voice is processed on this computer.';
+    if (L === 'downloadable') return '⬇ On-device recognition can be installed (one-time download). <button class="btn ghost small" id="installBtn" type="button">Install on-device speech</button>';
+    if (L === 'downloading') return '⬇ The on-device speech pack is downloading…';
+    return `☁ On-device recognition is not available here (${esc(L)}). Starting the mic will ask before using Google’s cloud service.`;
+  },
+  skipBtn() {
+    const S = Session, i = S.cursor, b = $('#skipBtn'); if (!b) return;
+    const show = Assist.armed && !S.complete && Rec.want && i < S.tokens.length && (S.assistCount[i] >= CONFIG.MANUAL_AFTER_ASSISTS || Date.now() - S.lastProgressAt >= CONFIG.MANUAL_AFTER_MS);
+    b.classList.toggle('hide', !show); if (show) b.textContent = `Skip “${S.tokens[i].display.replace(/[^\w₀-₉'’-]/g, '')}” ▸`;
+  },
+  dev() {
+    if (!$('#dev') || !$('#dev').open) return;
+    const S = Session, r = S.results ? S.results() : {};
+    $('#devState').innerHTML = `<table class="data">${[
+      ['Speech recognition', Rec.SR ? (window.SpeechRecognition ? 'SpeechRecognition' : 'webkitSpeechRecognition') : 'not available'],
+      ['On-device status (available())', esc(Rec.localStatus)],
+      ['Processing in use', Rec.mode === 'local' ? 'on-device (processLocally = true)' : Rec.mode === 'cloud' ? 'CLOUD (Google servers), chosen by you' : '—'],
+      ['Microphone permission', esc(Rec.perm)], ['Audio source', esc(Rec.trackMode || '—')], ['Mic state', esc(UI.micState || 'off')], ['Restart events', DEV.restarts],
+      ['Text-to-speech', esc(DEV.tts || 'idle')], ['Expected word', S.cursor < S.tokens.length ? `“${esc(S.tokens[S.cursor].display)}” (#${S.cursor + 1})` : '— (end)'],
+      ['Last heard (temporary)', esc(DEV.lastHeard || '—')], ['Last final (temporary)', esc(DEV.lastFinal || '—')],
+      ['Recognition errors', esc(DEV.errors.slice(0, 4).join(' · ') || 'none')]
+    ].map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`;
+    $('#devLog').textContent = DEV.log.join('\n');
+    $('#devJson').textContent = JSON.stringify(r, null, 2);
+  },
+  settings() {
+    const box = $('#settings');
+    box.innerHTML = `<label>Help after <b id="sDelayV">${CONFIG.ASSIST_DELAY_MS / 1000}</b> s stuck <input type="range" id="sDelay" min="2" max="12" step="1" value="${CONFIG.ASSIST_DELAY_MS / 1000}"></label>
+      <label><input type="checkbox" id="sAuto" ${CONFIG.AUTO_ASSIST ? 'checked' : ''}> Automatic pronunciation help</label>
+      <label>Voice speed <b id="sRateV">${CONFIG.TTS_RATE}</b> <input type="range" id="sRate" min="0.5" max="1.3" step="0.05" value="${CONFIG.TTS_RATE}"></label>
+      <label>Matching tolerance <b id="sTolV">${CONFIG.ALIGN.tolerance}</b> <input type="range" id="sTol" min="0.55" max="0.95" step="0.01" value="${CONFIG.ALIGN.tolerance}"></label>
+      <label>Look-ahead window <b id="sLookV">${CONFIG.ALIGN.lookahead}</b> words <input type="range" id="sLook" min="1" max="8" step="1" value="${CONFIG.ALIGN.lookahead}"></label>
+      <label>Skip button after <b id="sManV">${CONFIG.MANUAL_AFTER_ASSISTS}</b> helps <input type="range" id="sMan" min="1" max="5" step="1" value="${CONFIG.MANUAL_AFTER_ASSISTS}"></label>`;
+    box.oninput = e => { const v = +e.target.value;
+      if (e.target.id === 'sDelay') { CONFIG.ASSIST_DELAY_MS = v * 1000; $('#sDelayV').textContent = v; }
+      if (e.target.id === 'sAuto') CONFIG.AUTO_ASSIST = e.target.checked;
+      if (e.target.id === 'sRate') { CONFIG.TTS_RATE = v; $('#sRateV').textContent = v; }
+      if (e.target.id === 'sTol') { CONFIG.ALIGN.tolerance = v; $('#sTolV').textContent = v; }
+      if (e.target.id === 'sLook') { CONFIG.ALIGN.lookahead = v; $('#sLookV').textContent = v; }
+      if (e.target.id === 'sMan') { CONFIG.MANUAL_AFTER_ASSISTS = v; $('#sManV').textContent = v; } };
+  }
+};
+
+/* =====================================================================
+   WIRING
+   ===================================================================== */
+function startLevel(level) {
+  Rec.stop(); Session.reset(level);
+  Q.st = { i: 0, ans: LESSON.questions.map(() => null), checked: false };
+  $('#qLock').classList.remove('hide'); $('#qBody').classList.add('hide'); $('#doneMsg').classList.add('hide');
+  $$('#levels button').forEach((b, k) => b.setAttribute('aria-pressed', k === level));
+  UI.passage(); UI.progress(); UI.mic('off'); devLog('level', `${LESSON.levels[level].name} (${Session.required} words)`);
+}
+function confirmBox(html, yes, no) {
+  const d = $('#modal'); $('#modalBody').innerHTML = html; d.classList.remove('hide');
+  $('#modalYes').textContent = yes; $('#modalNo').textContent = no || 'Cancel';
+  return new Promise(res => { $('#modalYes').onclick = () => { d.classList.add('hide'); res(true); }; $('#modalNo').onclick = () => { d.classList.add('hide'); res(false); }; });
+}
+async function micClick() {
+  if (Rec.want) { Rec.stop(); return; }
+  if (!Rec.SR) return;
+  if (Rec.frameBlocks) { UI.blocked('frame'); await confirmBox(UI.blockedHtml('frame'), 'OK', 'Close'); return; }
+  $('#micBtn').disabled = true; await Rec.probeLocal(); $('#micBtn').disabled = false;
+  if (Rec.localStatus === 'downloadable' && await confirmBox('<h3>Install on-device speech?</h3><p>Chrome can download a speech pack (one time) so your voice is processed <b>on this computer</b> instead of being sent to Google.</p>', 'Install', 'Not now')) await Rec.installLocal();
+  if (Rec.localStatus === 'available') return Rec.start('local');
+  const ok = await confirmBox(`<h3>This will use Google’s cloud speech service</h3>
+    <p>On-device speech recognition is <b>not available</b> on this browser right now (${esc(Rec.localStatus)}). If you continue, Chrome sends the microphone audio to Google’s servers to turn it into text. This page does not record or save the audio, and it keeps only the last few words heard, in memory, for the testing panel.</p>
+    <p>This prototype is for testing with <b>your own voice</b>, not students.</p>`, 'Use cloud recognition', 'Cancel');
+  if (ok) Rec.start('cloud');
+}
+document.addEventListener('DOMContentLoaded', async () => {
+  $('#title').textContent = LESSON.title; $('#target').textContent = LESSON.target;
+  $('#levels').innerHTML = LESSON.levels.map((L, k) => `<button type="button" data-k="${k}" title="${esc(L.note)}">${L.name}</button>`).join('');
+  $('#levels').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.k; if (k === Session.level) return;
+    if (Session.counts().done > 0 || Session.complete) { if (!await confirmBox(`<h3>Switch to ${LESSON.levels[k].name}?</h3><p>Your reading progress on this level will start over. Your questions stay locked until you finish the new level.</p>`, 'Switch level', 'Keep reading')) return; }
+    startLevel(k); };
+  $('#passage').addEventListener('click', e => { const w = e.target.closest('.w'); if (!w || w.classList.contains('opt')) return; Assist.say(+w.dataset.i, 'clicked'); });
+  $('#micBtn').onclick = micClick;
+  $('#skipBtn').onclick = () => Session.manualAdvance();
+  $('#override').onclick = async () => { if (await confirmBox('<h3>Teacher / testing override</h3><p>Unlock the questions without finishing the reading? Use this for accommodations, microphone problems, or testing. It is recorded as <code>overrideUsed: true</code>.</p>', 'Unlock questions')) Unlock.finish('override'); };
+  $('#resetBtn').onclick = async () => { if (await confirmBox('<h3>Reset the activity?</h3><p>Reading progress, answers and analytics start over.</p>', 'Reset')) { DEV.log = []; DEV.errors = []; DEV.restarts = 0; startLevel(Session.level); } };
+  $('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; Q.st.i = t.dataset.i === 'r' ? 'r' : +t.dataset.i; Q.render(); });
+  $('#localNote').addEventListener('click', e => { if (e.target.id === 'installBtn') Rec.installLocal(); });
+  $('#themeBtn').onclick = () => { const r = document.documentElement, d = r.getAttribute('data-theme') === 'dark'; r.setAttribute('data-theme', d ? 'light' : 'dark'); };
+  // simulated speech: SAME Session.ingest → SAME Aligner as the microphone
+  let simSeg = 0, simOpen = null;
+  $('#simFinal').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; const k = simOpen || `sim${++simSeg}`; simOpen = null; DEV.lastHeard = t; DEV.lastFinal = t; Session.ingest(k, t, true, 'sim'); devLog('sim', `final: "${t}"`); };
+  $('#simInterim').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; simOpen = simOpen || `sim${++simSeg}`; DEV.lastHeard = t; Session.ingest(simOpen, t, false, 'sim'); devLog('sim', `interim: "${t}"`); };
+  $('#simWords').onclick = async () => { const ws = $('#simText').value.split(/\s+/).filter(Boolean); for (const w of ws) { Session.ingest(`sim${++simSeg}`, w, true, 'sim'); await new Promise(r => setTimeout(r, 120)); } devLog('sim', `${ws.length} words one at a time`); };
+  $('#simDup').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; const k = `sim${++simSeg}`; Session.ingest(k, t, false, 'sim'); Session.ingest(k, t, false, 'sim'); Session.ingest(k, t, true, 'sim'); Session.ingest(k, t, true, 'sim'); devLog('sim', `same text sent as interim ×2 and final ×2: "${t}"`); };
+  $('#simNext').onclick = () => { const S = Session; const words = []; for (let i = S.cursor; i < S.tokens.length && words.length < 12; i++) if (!S.tokens[i].optional) words.push(S.tokens[i].display); $('#simText').value = words.join(' '); };
+  $('#copyJson').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(Session.results(), null, 2)); $('#copyJson').textContent = 'Copied ✓'; } catch (e) { $('#copyJson').textContent = 'Copy blocked: select the text'; } setTimeout(() => $('#copyJson').textContent = 'Copy results JSON', 1500); };
+  $('#dev').addEventListener('toggle', () => UI.dev());
+  if (window.speechSynthesis) { Assist.loadVoices(); speechSynthesis.onvoiceschanged = () => Assist.loadVoices(); }
+  UI.settings(); startLevel(2);
+  await Rec.probePerm(); UI.mic(); devLog('init', `recognition: ${Rec.SR ? 'yes' : 'no'} · on-device: ${Rec.localStatus} · secure context: ${window.isSecureContext}`);
+  setInterval(() => Assist.tick(), 250);
+});
+</script>
+</body></html>
