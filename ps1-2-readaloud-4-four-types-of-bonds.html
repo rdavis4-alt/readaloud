@@ -131,6 +131,8 @@
   #modal h3{margin:0 0 .5rem; font-family:'Space Grotesk',sans-serif;}
   @media (max-width:760px){ .split{height:auto;} }
 
+  #passage p.step{font-weight:700; margin-bottom:.2rem;}
+  #passage p.quote{border-left:4px solid var(--line); padding:.4rem .8rem; font-style:italic;}
   .w.chem{font-weight:700; letter-spacing:.01em; padding:0 .12em;}
   .w.s-opt{color:var(--text-dim); cursor:default;}
   #menu{display:none; max-width:760px; margin:2rem auto; padding:0 16px;}
@@ -200,6 +202,252 @@
    The page opens ?lesson=N; with no number it shows the lesson menu. */
 const LESSONS = {};
 let LESSON = null, FIGS = {};
+LESSONS['1'] = (() => {
+const TARGET = 'I can use the octet rule to explain why atoms form bonds, and tell a compound from a molecule.';
+const TERMS = ['octet rule','compound','molecule','valence'];
+const H2O = '[[H₂O|H two O|water]]', O2 = '[[O₂|O two|oxygen gas|oxygen]]';
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    `Many store signs glow with neon gas. Neon atoms do not bond with other atoms. Why not? Look at the outer energy level. A neon atom has 8 valence electrons. Its outer energy level is full.`,
+    `Most atoms do not have a full outer energy level. So they bond with other atoms to fill it. This pattern is called the octet rule. Atoms gain, lose, or share electrons until they have 8 valence electrons. Hydrogen is different. It needs only 2.`,
+    `Sodium has 1 valence electron. Chlorine has 7. When they meet, sodium gives away its 1 electron. Chlorine steals it. Now both atoms have full outer energy levels. Together they make sodium chloride. That is table salt.`,
+    {fig:'FIG1'},
+    `Two words tell us what forms when atoms bond. A compound has two or more different elements bonded together. A molecule is a group of atoms that share electrons. Water, ${H2O}, is both. Oxygen gas, ${O2}, is a molecule. But it is not a compound. It has only one element. Sodium chloride is a compound. But it is not made of molecules. Its electrons are given away and stolen, not shared.`,
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    `The bright signs in many store windows are filled with neon gas. Neon atoms do not bond with other atoms, even when the sign stays on for years. The reason is in the outer energy level. A neon atom has 8 valence electrons, so its outer energy level is already full.`,
+    `Most atoms do not have a full outer energy level, so they bond with other atoms to fill it. Scientists call this pattern the octet rule. Atoms tend to gain, lose, or share electrons until they have 8 valence electrons. Hydrogen is an exception, because it needs only 2.`,
+    `Sodium has 1 valence electron, and chlorine has 7. When they meet, sodium gives away its 1 electron and chlorine steals it. Now both atoms have full outer energy levels. Together they form sodium chloride, which is table salt.`,
+    {fig:'FIG1'},
+    `Two words help describe what forms when atoms bond. A compound is a substance made of two or more different elements bonded together. A molecule is a group of atoms joined by sharing electrons. Water, ${H2O}, is both. Oxygen gas, ${O2}, is a molecule, but it is not a compound, because it has only one element. Sodium chloride is a compound, but it is not made of molecules, because its electrons are transferred instead of shared.`,
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    `The bright signs in many store windows are filled with neon gas. Neon atoms do not bond with other atoms, even when the sign is on for years. The reason is in the outer energy level. A neon atom has 8 valence electrons, so its outer energy level is already full.`,
+    `Most atoms do not have a full outer energy level. These atoms bond with other atoms to fill it. Scientists call this pattern the octet rule: atoms tend to gain, lose, or share electrons until they have 8 valence electrons. Hydrogen is an exception. It needs only 2.`,
+    `Sodium has 1 valence electron, and chlorine has 7. When they meet, sodium gives away its 1 electron and chlorine steals it. Now both atoms have full outer energy levels, and together they form sodium chloride, or table salt.`,
+    {fig:'FIG1'},
+    `Two words help describe what forms when atoms bond. A compound is a substance made of two or more different elements bonded together. A molecule is a group of atoms joined by sharing electrons. Water ${H2O} is both. Oxygen gas ${O2} is a molecule, but it is not a compound, because it contains only one element. Sodium chloride is a compound, but it is not made of molecules, because its electrons are transferred instead of shared.`,
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    `The luminous signs displayed in many store windows contain neon gas. Neon atoms do not form bonds with other atoms, even after years of continuous operation. The explanation lies in the outermost energy level: a neon atom possesses 8 valence electrons, so its outer energy level is already complete.`,
+    `Most atoms lack a complete outer energy level, and they bond with other atoms in order to fill it. Chemists describe this tendency as the octet rule: atoms tend to gain, lose, or share electrons until they attain 8 valence electrons. Hydrogen is a notable exception, requiring only 2.`,
+    `Sodium has a single valence electron, whereas chlorine has 7. When the two elements meet, sodium gives away its lone electron and chlorine steals it. Both atoms now possess complete outer energy levels, and together they constitute sodium chloride, commonly known as table salt.`,
+    {fig:'FIG1'},
+    `Two terms help describe the products of bonding. A compound is a substance composed of two or more different elements chemically bonded together. A molecule is a group of atoms joined by sharing electrons. Water, ${H2O}, satisfies both definitions. Oxygen gas, ${O2}, is a molecule but not a compound, because it contains only one element. Sodium chloride is a compound but is not composed of molecules, because its electrons are transferred rather than shared.`,
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1: Lewis dot atoms; each atom is a clickable region (data-v) for hot questions */
+function lewis(sym, n, cx, cy, col){
+  const R=22, sp=[[cx-6,cy-R],[cx+6,cy-R],[cx+R,cy-6],[cx+R,cy+6],[cx+6,cy+R],[cx-6,cy+R],[cx-R,cy+6],[cx-R,cy-6]], order=[0,2,4,6,1,3,5,7];
+  return `<text x="${cx}" y="${cy+8}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--text)">${sym}</text>`+order.slice(0,n).map(k=>`<circle cx="${sp[k][0]}" cy="${sp[k][1]}" r="3.6" fill="${col}"/>`).join('');
+}
+function fig1(hot){
+  const atoms=[['Ne',8,'neon'],['Na',1,'sodium'],['Cl',7,'chlorine'],['O',6,'oxygen']];
+  return `<svg viewBox="0 0 400 112" width="400" height="112" role="img" aria-label="Lewis dot models of neon, sodium, chlorine and oxygen">`+
+    atoms.map(([s,n,name],i)=>{ const cx=50+i*100;
+      const g=lewis(s,n,cx,48,'var(--info)')+`<text x="${cx}" y="100" text-anchor="middle" font-size="13" fill="var(--text-dim)">${name}</text>`;
+      return hot ? `<g class="spot" data-v="${s}" tabindex="0" role="button" aria-label="${name}"><rect x="${cx-44}" y="8" width="88" height="100" rx="10"/>${g}</g>` : g; }).join('')+`</svg>`;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Lewis dot models of four atoms</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Four substances</p>
+<table class="data"><tr><th>Substance</th><th>Elements in it</th><th>How the atoms are joined</th></tr>
+<tr><td>Water (H₂O)</td><td>hydrogen, oxygen</td><td>electrons shared</td></tr>
+<tr><td>Sodium chloride (NaCl)</td><td>sodium, chlorine</td><td>electrons transferred</td></tr>
+<tr><td>Oxygen gas (O₂)</td><td>oxygen</td><td>electrons shared</td></tr>
+<tr><td>Carbon dioxide (CO₂)</td><td>carbon, oxygen</td><td>electrons shared</td></tr></table></div>`,
+};
+const L = { id: 'PS1-2_L1_READALOUD', num: 1, title: 'Why Do Atoms Bond?', target: TARGET, terms: TERMS, levels: LEVELS,
+  questions: [
+    { type:'hot', fig:'FIG1', q:'Click the atom in <b>Figure 1</b> that is <b>least likely</b> to bond with another atom.', ans:'Ne',
+      why:'Neon already has 8 valence electrons. Its outer energy level is full, so it has no reason to bond.' },
+    { type:'choice', q:'According to the reading, why does chlorine bond with sodium?', ans:'a', opts:[
+      ['a','Chlorine gains 1 electron so its outer energy level becomes full.'],
+      ['b','Chlorine loses 7 electrons so its outer energy level becomes full.'],
+      ['c','Chlorine shares 8 electrons so its outer energy level becomes full.'],
+      ['d','Chlorine gains 7 electrons so its outer energy level becomes full.'] ],
+      why:'Chlorine has 7 valence electrons. Stealing sodium\'s 1 electron gives it 8.' },
+    { type:'check', q:'Use <b>Table 1</b>. Check every box that describes each substance.', cols:['Compound','Molecule'],
+      rows:[ ['Water (H₂O)',[1,1]], ['Sodium chloride (NaCl)',[1,0]], ['Oxygen gas (O₂)',[0,1]], ['Carbon dioxide (CO₂)',[1,1]] ],
+      why:'Compound = two or more different elements. Molecule = atoms that share electrons. NaCl transfers electrons, and O₂ has only one element.' },
+    { type:'multi', pick:2, q:'A student says, "O₂ is a compound because it is a molecule." Select <b>two</b> statements from the reading that show the student is wrong.', ans:['b','d'], opts:[
+      ['a','A neon atom has 8 valence electrons, so its outer energy level is already full.'],
+      ['b','A compound is a substance made of two or more different elements bonded together.'],
+      ['c','Sodium has 1 valence electron, and chlorine has 7.'],
+      ['d','Oxygen gas (O₂) is a molecule, but it is not a compound, because it contains only one element.'],
+      ['e','Water (H₂O) is both.'] ],
+      why:'Being a molecule is not enough. A compound needs two or more different elements, and O₂ has only oxygen.' }
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['2'] = (() => {
+const TARGET = 'I can use Lewis dot models to show how a metal and a nonmetal form an ionic bond.';
+const TERMS = ['ion','cation','anion','ionic bond','metal','nonmetal'];
+const NA = '[[Na⁺|sodium plus|sodium ion|N A plus|sodium positive]]', CLM = '[[Cl⁻|chloride|chloride ion|chlorine minus|chlorine ion|C L minus|chlorine negative]]';
+const MG2 = '[[Mg²⁺|magnesium two plus|magnesium ion|magnesium two|M G two plus|M G two]]', O2M = '[[O²⁻|oxide|oxide ion|oxygen two minus|oxygen ion|O two minus|oxygen two]]';
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    `Sodium is a soft, shiny metal. It reacts so strongly with water that it can catch fire. Chlorine is a yellow-green gas. It is poisonous to breathe. But when they react, they make sodium chloride. That is the salt on your fries! How can two dangerous elements make something you can eat?`,
+    `The answer is in their valence electrons. Sodium has 1 valence electron. Chlorine has 7. Sodium gives away its 1 electron. Chlorine steals it. Now both atoms have full outer energy levels.`,
+    `When an atom gives away or steals electrons, it gets a charge. Then it is called an ion. Sodium lost a negative electron. So it becomes a positive ion, ${NA}. A positive ion is a cation. Chlorine gained a negative electron. So it becomes a negative ion, ${CLM}. A negative ion is an anion. Opposite charges attract. This pull between a cation and an anion is an ionic bond.`,
+    {fig:'FIG1'},
+    `Figure 1 shows magnesium and oxygen. Magnesium is a metal with 2 valence electrons. Oxygen is a nonmetal with 6. Magnesium gives away both of its electrons. Oxygen steals both. So the ions are ${MG2} and ${O2M}.`,
+    `Ionic bonds form between a metal and a nonmetal. The metal always gives away electrons. The nonmetal always steals them. The ions in salt have full outer energy levels. So they are calm. They do not act like the wild elements they came from.`,
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    `Sodium is a soft, shiny metal that reacts so strongly with water that it can burst into flame. Chlorine is a yellow-green gas that is poisonous to breathe. Yet when these two elements react, they make sodium chloride, the table salt on your fries. How can two dangerous elements make something you can eat?`,
+    `The answer is in their valence electrons. A sodium atom has 1 valence electron, and a chlorine atom has 7. Sodium gives away its 1 electron, and chlorine steals it. Now both atoms have full outer energy levels.`,
+    `When an atom gives away or steals electrons, it becomes an ion, which is an atom with a charge. Sodium loses a negative electron, so it becomes a positive ion, ${NA}. A positive ion is called a cation. Chlorine gains a negative electron, so it becomes a negative ion, ${CLM}. A negative ion is called an anion. Opposite charges attract. The attraction between a cation and an anion is an ionic bond.`,
+    {fig:'FIG1'},
+    `Figure 1 shows the same idea for magnesium and oxygen. Magnesium is a metal with 2 valence electrons, and oxygen is a nonmetal with 6. Magnesium gives away both of its electrons, and oxygen steals both, so the ions are ${MG2} and ${O2M}.`,
+    `Ionic bonds form between a metal and a nonmetal. The metal always gives away electrons, and the nonmetal always steals them. The ions in salt have full outer energy levels, so they are stable. They do not act like the wild elements they came from.`,
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    `Sodium is a soft, shiny metal that reacts so strongly with water that it can burst into flame. Chlorine is a yellow-green gas that is poisonous to breathe. Yet when these two elements react, they make sodium chloride: the table salt on your fries. How can two dangerous elements make something you can eat?`,
+    `The answer is in their valence electrons. A sodium atom has 1 valence electron, and a chlorine atom has 7. Sodium gives away its 1 electron, and chlorine steals it. Now both atoms have full outer energy levels.`,
+    `When an atom gives away or steals electrons, it becomes an ion, an atom with a charge. Sodium loses a negative electron, so it becomes a positive ion, ${NA}, called a cation. Chlorine gains a negative electron, so it becomes a negative ion, ${CLM}, called an anion. Opposite charges attract. This attraction between a cation and an anion is an ionic bond.`,
+    {fig:'FIG1'},
+    `Figure 1 shows the same idea for magnesium and oxygen. Magnesium is a metal with 2 valence electrons, and oxygen is a nonmetal with 6. Magnesium gives away both of its electrons, and oxygen steals both, so the ions are ${MG2} and ${O2M}.`,
+    `Ionic bonds form between a metal and a nonmetal. The metal always gives away electrons, and the nonmetal always steals them. With full outer energy levels, the ions in salt are stable, so they don’t act like the wild elements they came from.`,
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    `Sodium is a soft, lustrous metal that reacts so vigorously with water that it can ignite. Chlorine is a yellow-green gas that is toxic to inhale. Yet when these two hazardous elements react, they produce sodium chloride, the table salt sprinkled on your fries. How can two dangerous elements combine to form something edible?`,
+    `The explanation lies in their valence electrons. A sodium atom has 1 valence electron, whereas a chlorine atom has 7. Sodium gives away its single electron, and chlorine steals it, leaving both atoms with complete outer energy levels.`,
+    `An atom that gives away or steals electrons becomes an ion, an atom bearing an electric charge. Having lost a negatively charged electron, sodium becomes a positive ion, ${NA}, known as a cation. Having gained an electron, chlorine becomes a negative ion, ${CLM}, known as an anion. Because opposite charges attract, the cation and anion are held together; this electrostatic attraction is an ionic bond.`,
+    {fig:'FIG1'},
+    `Figure 1 applies the same reasoning to magnesium and oxygen. Magnesium, a metal, has 2 valence electrons, while oxygen, a nonmetal, has 6. Magnesium gives away both of its valence electrons and oxygen steals both, producing the ions ${MG2} and ${O2M}.`,
+    `Ionic bonds form between a metal and a nonmetal: the metal invariably gives away electrons, and the nonmetal invariably steals them. Because the resulting ions possess complete outer energy levels, they are stable and no longer behave like the reactive elements from which they formed.`,
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1: Mg gives its 2 blue electrons to the 2 open spots on O. Each atom is a clickable region (data-v) for hot questions. */
+function fig1(hot){
+  const ORG='var(--danger)', BL='var(--info)';
+  const mg = `<text x="80" y="66" text-anchor="middle" font-size="26" font-weight="700" fill="var(--text)">Mg</text><circle cx="108" cy="50" r="4" fill="${BL}"/><circle cx="108" cy="66" r="4" fill="${BL}"/>
+    <text x="80" y="112" text-anchor="middle" font-size="12" fill="var(--text-dim)">magnesium (metal)</text>`;
+  const o = `<text x="300" y="66" text-anchor="middle" font-size="26" font-weight="700" fill="var(--text)">O</text>
+    <circle cx="293" cy="31" r="4" fill="${ORG}"/><circle cx="307" cy="31" r="4" fill="${ORG}"/><circle cx="328" cy="51" r="4" fill="${ORG}"/><circle cx="328" cy="65" r="4" fill="${ORG}"/><circle cx="293" cy="86" r="4" fill="${ORG}"/><circle cx="307" cy="86" r="4" fill="${ORG}"/>
+    <circle cx="272" cy="51" r="4.6" fill="none" stroke="${ORG}" stroke-width="1.4" stroke-dasharray="2.5 2"/><circle cx="272" cy="65" r="4.6" fill="none" stroke="${ORG}" stroke-width="1.4" stroke-dasharray="2.5 2"/>
+    <text x="300" y="112" text-anchor="middle" font-size="12" fill="var(--text-dim)">oxygen (nonmetal)</text>`;
+  const arrows = `<defs><marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--text)"/></marker></defs>
+    <path d="M115,47 Q190,4 263,48" fill="none" stroke="var(--text)" stroke-width="1.6" marker-end="url(#f1a)"/><path d="M115,69 Q190,110 263,68" fill="none" stroke="var(--text)" stroke-width="1.6" marker-end="url(#f1a)"/>
+    <text x="190" y="62" text-anchor="middle" font-size="12" fill="var(--text-dim)">2 electrons</text>`;
+  const wrap=(v,label,x,body)=> hot ? `<g class="spot" data-v="${v}" tabindex="0" role="button" aria-label="${label}"><rect x="${x}" y="8" width="132" height="112" rx="10"/>${body}</g>` : body;
+  return `<svg viewBox="0 0 380 124" width="380" height="124" role="img" aria-label="Magnesium gives its 2 valence electrons to the 2 open spots on oxygen">${arrows}${wrap('Mg','magnesium',14,mg)}${wrap('O','oxygen',234,o)}</svg>`;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Lewis dot model of magnesium and oxygen forming an ionic bond</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Four ionic compounds</p>
+<table class="data"><tr><th>Compound</th><th>Metal (valence e⁻)</th><th>Nonmetal (valence e⁻)</th><th>Electrons transferred</th><th>Ions formed</th></tr>
+<tr><td>NaCl</td><td>Na (1)</td><td>Cl (7)</td><td>1</td><td>Na⁺ and Cl⁻</td></tr>
+<tr><td>KF</td><td>K (1)</td><td>F (7)</td><td>1</td><td>K⁺ and F⁻</td></tr>
+<tr><td>MgO</td><td>Mg (2)</td><td>O (6)</td><td>2</td><td>Mg²⁺ and O²⁻</td></tr>
+<tr><td>CaS</td><td>Ca (2)</td><td>S (6)</td><td>2</td><td>Ca²⁺ and S²⁻</td></tr></table></div>`,
+};
+const L = { id: 'PS1-2_L2_READALOUD', num: 2, title: 'From Dangerous to Delicious', target: TARGET, terms: TERMS, levels: LEVELS,
+  questions: [
+    { type:'hot', fig:'FIG1', q:'Click the atom in <b>Figure 1</b> that becomes the <b>anion</b>.', ans:'O',
+      why:'Oxygen steals 2 electrons, so it becomes a negative ion, O²⁻. A negative ion is an anion.' },
+    { type:'choice', q:'According to the reading, why does a sodium ion have a positive charge?', ans:'a', opts:[
+      ['a','It lost a negative electron.'],
+      ['b','It gained a positive electron.'],
+      ['c','It lost a positive proton.'],
+      ['d','It gained a negative electron.'] ],
+      why:'Electrons are negative. Sodium gives one away, so it has one more proton than electrons: a +1 charge.' },
+    { type:'check', rowHead:'Ion', q:'Use <b>Table 1</b>. Check the box that describes each ion.', cols:['Cation','Anion'],
+      rows:[ ['K⁺',[1,0]], ['F⁻',[0,1]], ['Ca²⁺',[1,0]], ['S²⁻',[0,1]] ],
+      why:'Cations are positive and come from the metal (K⁺, Ca²⁺). Anions are negative and come from the nonmetal (F⁻, S²⁻).' },
+    { type:'multi', pick:2, q:'A student says, “In an ionic bond, the metal steals electrons from the nonmetal.” Select <b>two</b> statements from the reading that show the student is wrong.', ans:['a','c'], opts:[
+      ['a','Sodium gives away its 1 electron, and chlorine steals it.'],
+      ['b','Opposite charges attract.'],
+      ['c','The metal always gives away electrons, and the nonmetal always steals them.'],
+      ['d','Chlorine is a yellow-green gas that is poisonous to breathe.'],
+      ['e','A sodium atom has 1 valence electron, and a chlorine atom has 7.'] ],
+      why:'The metal (sodium, magnesium) gives electrons away. The nonmetal (chlorine, oxygen) steals them.' }
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['3'] = (() => {
+const TARGET = 'I can use valence electrons to predict how many covalent bonds an atom forms.';
+const TERMS = ['nonmetals','share','covalent bond','covalent'];
+const H2 = '[[H₂|H two|hydrogen gas|hydrogen]]', NH3 = '[[NH₃|N H three|ammonia]]', CH4 = '[[CH₄|C H four|methane]]';
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    `In Lesson 2, a metal gave electrons away. A nonmetal stole them. But what if two nonmetals meet? Both atoms need to gain electrons. Neither one gives electrons away easily. So they share electrons instead.`,
+    `When two atoms share a pair of electrons, it is called a covalent bond. Each shared pair is one bond. Look at hydrogen gas, ${H2}. Each hydrogen atom has 1 valence electron. The two atoms share their electrons. Each atom counts both shared electrons. So each one has a full outer energy level of 2.`,
+    `Oxygen has 6 valence electrons. It needs 2 more to get to 8. In water, oxygen shares one pair of electrons with each hydrogen atom. So oxygen has 2 bonds. Each hydrogen has 1 bond. Figure 1 circles the shared pairs.`,
+    {fig:'FIG1'},
+    `Here is a pattern. The number of bonds an atom makes equals the number of electrons it needs. Nitrogen has 5 valence electrons. It needs 3 more. So it makes 3 bonds, as in ammonia, ${NH3}. Carbon has 4. It needs 4 more. So it makes 4 bonds, as in methane, ${CH4}. Table 1 shows the pattern.`,
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    `In Lesson 2, a metal gave electrons away and a nonmetal stole them. But what happens when two nonmetals meet? Both atoms need to gain electrons to fill their outer energy levels, and neither one gives electrons away easily. So instead of transferring electrons, they share them.`,
+    `A bond made by sharing a pair of electrons is called a covalent bond. Each shared pair counts as one bond. The simplest example is hydrogen gas, ${H2}. Each hydrogen atom has 1 valence electron. When two hydrogen atoms share their electrons, each atom counts both shared electrons, so each one has a full outer energy level of 2.`,
+    `Oxygen has 6 valence electrons, so it needs 2 more to reach 8. In a water molecule, oxygen shares one pair of electrons with each of two hydrogen atoms. That gives oxygen 2 bonds and each hydrogen 1 bond. Figure 1 shows the shared pairs circled.`,
+    {fig:'FIG1'},
+    `There is a pattern. The number of bonds an atom forms equals the number of electrons it needs to fill its outer energy level. Nitrogen has 5 valence electrons and needs 3 more, so it forms 3 bonds, as in ammonia, ${NH3}. Carbon has 4 and needs 4 more, so it forms 4 bonds, as in methane, ${CH4}. Table 1 shows the pattern.`,
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    `In Lesson 2, a metal gave electrons away and a nonmetal stole them. But what happens when two nonmetals meet? Both atoms need to gain electrons to fill their outer energy levels, and neither one gives electrons away easily. So instead of transferring electrons, they share them.`,
+    `A bond made by sharing a pair of electrons is called a covalent bond. Each shared pair counts as one bond. The simplest example is hydrogen gas, ${H2}. Each hydrogen atom has 1 valence electron. When two hydrogen atoms share their electrons, each atom counts both shared electrons, so each one has a full outer energy level of 2.`,
+    `Oxygen has 6 valence electrons, so it needs 2 more to reach 8. In a water molecule, oxygen shares one pair of electrons with each of two hydrogen atoms. That gives oxygen 2 bonds, and each hydrogen 1 bond. Figure 1 shows the shared pairs circled.`,
+    {fig:'FIG1'},
+    `There is a pattern. The number of bonds an atom forms equals the number of electrons it needs to fill its outer energy level. Nitrogen has 5 valence electrons and needs 3 more, so it forms 3 bonds, as in ammonia ${NH3}. Carbon has 4 and needs 4 more, so it forms 4 bonds, as in methane ${CH4}. Table 1 shows the pattern.`,
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    `In Lesson 2, a metal gave electrons away and a nonmetal stole them. What happens, then, when two nonmetals meet? Each atom must gain electrons to complete its outer energy level, and neither relinquishes electrons readily. Rather than transferring electrons, the two atoms share them.`,
+    `A bond formed by a shared pair of electrons is a covalent bond, and each shared pair constitutes one bond. The simplest example is hydrogen gas, ${H2}. Each hydrogen atom contributes its single valence electron; because each atom counts both shared electrons, each attains a complete outer energy level of 2.`,
+    `Oxygen has 6 valence electrons and therefore requires 2 more to reach 8. In a water molecule, oxygen shares one pair of electrons with each of two hydrogen atoms, giving oxygen 2 bonds and each hydrogen 1 bond. The shared pairs are circled in Figure 1.`,
+    {fig:'FIG1'},
+    `A consistent pattern emerges: the number of bonds an atom forms equals the number of electrons it needs to complete its outer energy level. Nitrogen, with 5 valence electrons, requires 3 more and so forms 3 bonds, as in ammonia, ${NH3}. Carbon, with 4, requires 4 more and forms 4 bonds, as in methane, ${CH4}. Table 1 summarizes this pattern.`,
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1: water, shared pairs circled. Each atom is a clickable region (data-v) for hot questions. */
+const H2O_SVG = `<circle cx="-60.0" cy="-10.0" r="6" fill="var(--danger)"/><circle cx="-60.0" cy="10.0" r="6" fill="var(--info)"/><ellipse cx="-60.0" cy="0.0" rx="18" ry="30" fill="none" stroke="var(--text)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="60.0" cy="10.0" r="6" fill="var(--danger)"/><circle cx="60.0" cy="-10.0" r="6" fill="var(--info)"/><ellipse cx="60.0" cy="0.0" rx="18" ry="30" fill="none" stroke="var(--text)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="-10.0" cy="-34.0" r="6" fill="var(--danger)"/><circle cx="10.0" cy="-34.0" r="6" fill="var(--danger)"/><circle cx="10.0" cy="34.0" r="6" fill="var(--danger)"/><circle cx="-10.0" cy="34.0" r="6" fill="var(--danger)"/><text x="0.0" y="14.4" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="40" fill="var(--text)">O</text><text x="-120.0" y="14.4" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="40" fill="var(--text)">H</text><text x="120.0" y="14.4" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="40" fill="var(--text)">H</text>`;
+function fig1(hot){
+  const spot=(v,label,x)=>`<g class="spot" data-v="${v}" tabindex="0" role="button" aria-label="${label}"><rect x="${x-34}" y="-40" width="68" height="80" rx="10"/></g>`;
+  return `<svg viewBox="-204 -84 408 168" width="408" height="168" role="img" aria-label="Water: oxygen in the middle shares one pair of electrons with each of two hydrogen atoms; oxygen also has 2 unshared pairs">${H2O_SVG}${hot?spot('H','hydrogen on the left',-120)+spot('O','oxygen',0)+spot('H2','hydrogen on the right',120):''}</svg>`;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Lewis dot model of a water molecule (H₂O)</p>{{FIG1}}<p style="font-size:.8rem;color:var(--text-dim);margin:.4rem 0 0">Red dots came from oxygen. Blue dots came from hydrogen. Each circled pair is one bond.</p></div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Covalent bonds formed by five elements</p>
+<table class="data"><tr><th>Element</th><th>Valence electrons</th><th>Electrons needed</th><th>Covalent bonds</th><th>Example</th></tr>
+<tr><td>Hydrogen (H)</td><td>1</td><td>1 (to reach 2)</td><td>1</td><td>H₂</td></tr>
+<tr><td>Carbon (C)</td><td>4</td><td>4</td><td>4</td><td>CH₄</td></tr>
+<tr><td>Nitrogen (N)</td><td>5</td><td>3</td><td>3</td><td>NH₃</td></tr>
+<tr><td>Oxygen (O)</td><td>6</td><td>2</td><td>2</td><td>H₂O</td></tr>
+<tr><td>Fluorine (F)</td><td>7</td><td>1</td><td>1</td><td>HF</td></tr></table></div>`,
+};
+const L = { id: 'PS1-2_L3_READALOUD', num: 3, title: 'Sharing Electrons', target: TARGET, terms: TERMS, levels: LEVELS,
+  questions: [
+    { type:'hot', fig:'FIG1', q:'Click the atom in <b>Figure 1</b> that forms <b>2</b> bonds.', ans:'O',
+      why:'Oxygen shares one pair with each hydrogen: 2 shared pairs, so 2 bonds. Each hydrogen forms only 1.' },
+    { type:'choice', q:'According to the reading, why do two nonmetal atoms share electrons instead of transferring them?', ans:'a', opts:[
+      ['a','Both atoms need to gain electrons, so neither one gives them away.'],
+      ['b','Both atoms need to lose electrons, so neither one steals them.'],
+      ['c','One atom needs to gain electrons, so the other one gives them away.'],
+      ['d','Both atoms already have full outer energy levels, so neither one bonds.'] ],
+      why:'Nonmetals are a few electrons short of 8. When two of them meet, both want to gain, so they share instead.' },
+    { type:'check', rowHead:'Element', q:'Use <b>Table 1</b>. Check the number of covalent bonds each element forms.', cols:['1','2','3','4'],
+      rows:[ ['Carbon (C)',[0,0,0,1]], ['Nitrogen (N)',[0,0,1,0]], ['Oxygen (O)',[0,1,0,0]], ['Fluorine (F)',[1,0,0,0]] ],
+      why:'Bonds = electrons needed: carbon needs 4, nitrogen 3, oxygen 2, fluorine 1.' },
+    { type:'multi', pick:2, q:'A student says, “A nitrogen atom forms 5 bonds because it has 5 valence electrons.” Select <b>two</b> statements from the reading that show the student is wrong.', ans:['b','d'], opts:[
+      ['a','Each hydrogen atom has 1 valence electron.'],
+      ['b','The number of bonds an atom forms equals the number of electrons it needs to fill its outer energy level.'],
+      ['c','A bond made by sharing a pair of electrons is called a covalent bond.'],
+      ['d','Nitrogen has 5 valence electrons and needs 3 more, so it forms 3 bonds, as in ammonia (NH₃).'],
+      ['e','The simplest example is hydrogen gas, H₂.'] ],
+      why:'Bonds come from the electrons an atom NEEDS (8 − 5 = 3), not the electrons it already has.' }
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
 LESSONS['4'] = (() => {
 const L = {
   id: 'PS1-2_L4_READALOUD', num: 4,
@@ -383,6 +631,611 @@ L.figs = {
 };
 return L;
 })();
+LESSONS['7'] = (() => {
+const TARGET = 'I can use the pattern of a chemical equation to identify a synthesis or decomposition reaction.';
+const TERMS = ['pattern','synthesis reaction','synthesis','decomposition reaction','decomposition'];
+const PLUS = '[[+|plus|and]]', ARROW = '[[→|yields|yield|makes|make|produces|forms|gives|arrow]]';
+const CA = '[[Ca|calcium|C A]]', CL2 = '[[Cl₂|chlorine|chlorine gas|C L two]]', CACL2 = '[[CaCl₂|calcium chloride|C A C L two]]';
+const H2CO3 = '[[H₂CO₃|carbonic acid|H two C O three]]', H2O = '[[H₂O|water|H two O]]', CO2 = '[[CO₂|carbon dioxide|C O two]]';
+const K = '[[K|potassium|K]]', NACL = '[[NaCl|sodium chloride|N A C L]]', KCL = '[[KCl|potassium chloride|K C L]]', NA = '[[Na|sodium|N A]]';
+const EQ1 = `${CA} ${PLUS} ${CL2} ${ARROW} ${CACL2}`, EQ2 = `${H2CO3} ${ARROW} ${H2O} ${PLUS} ${CO2}`, EQ3 = `${K} ${PLUS} ${NACL} ${ARROW} ${KCL} ${PLUS} ${NA}`;
+const CAO = '[[CaO|lime|calcium oxide|C A O]]', CACO3 = '[[CaCO₃|limestone|calcium carbonate|C A C O three]]';
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    `Chemists sort reactions into types. They look at the pattern. How many things go in? How many come out? Two of the types are opposites.`,
+    `In a synthesis reaction, two or more reactants join. They make one product. The pattern is {A + B → AB.} The salt for icy roads is made this way. Calcium and chlorine join. They make calcium chloride: ${EQ1}.`,
+    `In a decomposition reaction, one reactant breaks apart. It makes two or more products. The pattern is {AB → A + B.} The fizz in soda comes from one. Carbonic acid breaks down into water and carbon dioxide gas: ${EQ2}.`,
+    `How can you tell them apart? Count the things on each side of the yield sign. Many reactants make one product? That is synthesis. One reactant makes many products? That is decomposition. They can even go in opposite directions. Table 1 shows this with lime, ${CAO}, and limestone, ${CACO3}.`,
+    {fig:'TABLE1'},
+    `Some reactions do not fit either pattern. Look at ${EQ3}. Two reactants make two products. You will learn that type next lesson.`,
+    `Figure 1 shows three reactions a student wrote down.`,
+    {fig:'FIG1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    `Chemists sort reactions into types by their pattern. The pattern is how many substances go in and how many come out. Two of the types are opposites.`,
+    `In a synthesis reaction, two or more reactants join to make one product. The pattern is {A + B → AB.} The salt spread on icy roads forms this way. Calcium and chlorine join to make calcium chloride: ${EQ1}.`,
+    `In a decomposition reaction, one reactant breaks apart into two or more products. The pattern is {AB → A + B.} The fizz in a soda comes from one. Carbonic acid breaks down into water and carbon dioxide gas: ${EQ2}.`,
+    `To tell them apart, count the substances on each side of the yield sign. Many reactants becoming one product means synthesis. One reactant becoming many products means decomposition. The two types can even run in opposite directions, as Table 1 shows with lime, ${CAO}, and limestone, ${CACO3}.`,
+    {fig:'TABLE1'},
+    `Some reactions fit neither pattern. In ${EQ3}, two reactants make two products. You will learn about that type next lesson.`,
+    `Figure 1 shows three reactions a student recorded.`,
+    {fig:'FIG1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    `Chemists sort reactions into types by their pattern: how many substances go in, and how many come out. Two of the types are opposites.`,
+    `In a synthesis reaction, two or more reactants join to make one product. The pattern is {A + B → AB.} The salt spread on icy roads forms this way: calcium and chlorine join to make calcium chloride, ${EQ1}.`,
+    `In a decomposition reaction, one reactant breaks apart into two or more products. The pattern is {AB → A + B.} The fizz in a soda comes from one: carbonic acid breaks down into water and carbon dioxide gas, ${EQ2}.`,
+    `To tell them apart, count the substances on each side of the yield sign. Many reactants becoming one product means synthesis. One reactant becoming many products means decomposition. The two can even run in opposite directions, as Table 1 shows with lime ${CAO} and limestone ${CACO3}.`,
+    {fig:'TABLE1'},
+    `Some reactions fit neither pattern. In ${EQ3}, two reactants make two products. You will meet that type next lesson.`,
+    `Figure 1 shows three reactions a student recorded.`,
+    {fig:'FIG1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    `Chemists classify reactions according to their pattern, that is, the number of substances consumed and the number produced. Two of these reaction types are opposites of each other.`,
+    `In a synthesis reaction, two or more reactants combine to form a single product, following the general pattern {A + B → AB.} The salt spread on icy roads is produced in this manner: calcium and chlorine combine to form calcium chloride, ${EQ1}.`,
+    `In a decomposition reaction, a single reactant breaks apart into two or more products, following the pattern {AB → A + B.} The effervescence of a carbonated soda results from such a reaction, as carbonic acid decomposes into water and carbon dioxide gas, ${EQ2}.`,
+    `To distinguish the two, count the substances on each side of the yield sign. Several reactants forming one product indicates synthesis; one reactant forming several products indicates decomposition. The two processes can even proceed in opposite directions, as Table 1 illustrates with lime, ${CAO}, and limestone, ${CACO3}.`,
+    {fig:'TABLE1'},
+    `Certain reactions fit neither pattern. In ${EQ3}, two reactants form two products; that reaction type is introduced in the next lesson.`,
+    `Figure 1 presents three reactions recorded by a student.`,
+    {fig:'FIG1'} ]}
+];
+/* Figure 1: three equations stacked, each one a clickable spot. */
+function fig1(hot){
+  const rows = [ ['a','(1)','Mg + S → MgS'], ['b','(2)','MgCl₂ → Mg + Cl₂'], ['c','(3)','K + NaCl → KCl + Na'] ];
+  let s = '', spots = '';
+  rows.forEach(([v, n, eq], i) => {
+    const y = 10 + i * 62;
+    s += `<rect x="10" y="${y}" width="420" height="50" rx="10" fill="var(--surface-solid)" stroke="var(--line)" stroke-width="2"/>`;
+    s += `<text x="30" y="${y + 33}" font-family="Inter, Arial" font-weight="700" font-size="20" fill="var(--text-dim)">${n}</text>`;
+    s += `<text x="80" y="${y + 34}" font-family="Inter, Arial" font-weight="800" font-size="26" fill="var(--text)">${eq}</text>`;
+    spots += `<g class="spot" data-v="${v}" tabindex="0" role="button" aria-label="Reaction ${n}: ${eq}"><rect x="6" y="${y - 4}" width="428" height="58" rx="12"/></g>`;
+  });
+  return `<svg viewBox="0 0 440 196" width="440" height="196" role="img" aria-label="Three reactions: Mg + S yields MgS; MgCl2 yields Mg + Cl2; K + NaCl yields KCl + Na">${s}${hot ? spots : ''}</svg>`;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Four reactions sorted by pattern</p>
+<table class="data"><tr><th>Reaction</th><th>Reactants</th><th>Products</th><th>Type</th></tr>
+<tr><td>Ca + Cl₂ → CaCl₂</td><td>2</td><td>1</td><td>Synthesis</td></tr>
+<tr><td>H₂CO₃ → H₂O + CO₂</td><td>1</td><td>2</td><td>Decomposition</td></tr>
+<tr><td>CaO + CO₂ → CaCO₃</td><td>2</td><td>1</td><td>Synthesis</td></tr>
+<tr><td>CaCO₃ → CaO + CO₂</td><td>1</td><td>2</td><td>Decomposition</td></tr></table></div>`,
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Three reactions</p>{{FIG1}}</div>`,
+};
+const L = { id: 'PS1-2_L7_READALOUD', num: 7, title: 'Putting Together, Taking Apart', target: TARGET, terms: TERMS, levels: LEVELS,
+  questions: [
+    { type:'hot', fig:'FIG1', q:'In <b>Figure 1</b>, click the <b>decomposition</b> reaction.', ans:'b',
+      why:'MgCl₂ → Mg + Cl₂ has one reactant breaking apart into two products: decomposition. Mg + S → MgS is synthesis (two join into one). K + NaCl → KCl + Na is neither (two in, two out).' },
+    { type:'choice', q:'Use <b>Table 1</b>. Which statement describes the pattern of <b>every synthesis reaction</b> in the table?', ans:'a', opts:[
+      ['a','Two reactants join to make one product.'],
+      ['b','One reactant breaks apart to make two products.'],
+      ['c','Two reactants trade parts to make two products.'],
+      ['d','One reactant joins with itself to make one product.'] ],
+      why:'Both synthesis rows have 2 reactants and 1 product: the reactants join (A + B → AB). One reactant breaking into two products is decomposition.' },
+    { type:'check', rowHead:'Reaction', q:'Classify each reaction by its pattern.', cols:['Synthesis','Decomposition','Neither'],
+      rows:[ ['Mg + Cl₂ → MgCl₂',[1,0,0]], ['CaS → Ca + S',[0,1,0]], ['MgCO₃ → MgO + CO₂',[0,1,0]], ['Ca + F₂ → CaF₂',[1,0,0]], ['NaCl + KF → NaF + KCl',[0,0,1]] ],
+      why:'Count each side. 2 → 1: synthesis. 1 → 2: decomposition. 2 → 2 fits neither pattern.' },
+    { type:'multi', pick:2, q:'A student says, “H₂CO₃ → H₂O + CO₂ is a synthesis reaction because new substances form.” Select <b>two</b> statements from the reading that show the student is wrong.', ans:['b','c'], opts:[
+      ['a','Chemists sort reactions into types by their pattern.'],
+      ['b','In a decomposition reaction, one reactant breaks apart into two or more products.'],
+      ['c','One reactant becoming many products means decomposition.'],
+      ['d','Some reactions fit neither pattern.'],
+      ['e','You will meet that type next lesson.'] ],
+      why:'New substances form in EVERY reaction, so that is not the test. H₂CO₃ is one reactant breaking into two products, so it is decomposition.' }
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['8'] = (() => {
+const TARGET = 'I can use the pattern of a chemical equation to identify single replacement, double replacement, and combustion reactions.';
+const TERMS = ['single replacement','double replacement','combustion','what kind'];
+const PLUS = '[[+|plus|and]]', ARROW = '[[→|yields|yield|makes|make|produces|forms|gives|arrow]]';
+const K = '[[K|potassium|K]]', NACL = '[[NaCl|sodium chloride|N A C L]]', KCL = '[[KCl|potassium chloride|K C L]]', NA = '[[Na|sodium|N A]]';
+const CL2 = '[[Cl₂|chlorine|chlorine gas|C L two]]', MGBR2 = '[[MgBr₂|magnesium bromide|M G B R two]]', MGCL2 = '[[MgCl₂|magnesium chloride|M G C L two]]', BR2 = '[[Br₂|bromine|B R two]]';
+const KF = '[[KF|potassium fluoride|K F]]', NAF = '[[NaF|sodium fluoride|N A F]]';
+const CH4 = '[[CH₄|methane|C H four]]', O2 = '[[O₂|oxygen|oxygen gas|O two]]', CO2 = '[[CO₂|carbon dioxide|C O two]]', H2O = '[[H₂O|water|H two O]]';
+const EQ1 = `${K} ${PLUS} ${NACL} ${ARROW} ${KCL} ${PLUS} ${NA}`, EQ2 = `${CL2} ${PLUS} ${MGBR2} ${ARROW} ${MGCL2} ${PLUS} ${BR2}`;
+const EQ3 = `${NACL} ${PLUS} ${KF} ${ARROW} ${NAF} ${PLUS} ${KCL}`, EQ4 = `${CH4} ${PLUS} ${O2} ${ARROW} ${CO2} ${PLUS} ${H2O}`;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    `Last lesson, some reactions had two reactants and two products. They were not synthesis. They were not decomposition. To sort them, look at what kind of substances are on each side.`,
+    `In a single replacement reaction, one element reacts with one compound. The element takes the place of part of the compound. It pushes that part out. The pattern is {A + BC → AC + B.} Look at ${EQ1}. Potassium takes the place of sodium. Nonmetals can swap too. Chlorine gas pulls bromine out of salty water: ${EQ2}.`,
+    `In a double replacement reaction, two compounds react. They trade partners. The pattern is {AB + CD → AD + CB.} Look at ${EQ3}. Sodium and potassium switch partners. There is no element by itself on either side.`,
+    `A combustion reaction is burning. A fuel made of carbon and hydrogen reacts with oxygen gas. The products are always carbon dioxide and water. A gas stove burns methane: ${EQ4}. This equation is marked {*}not balanced. You will learn to balance it in a later unit.`,
+    {fig:'TABLE1'},
+    `Figure 1 shows three reactions a student wrote down.`,
+    {fig:'FIG1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    `Last lesson, some reactions had two reactants and two products, so they fit neither synthesis nor decomposition. To sort those, look at what kind of substances are on each side.`,
+    `In a single replacement reaction, one element reacts with one compound. The element takes the place of part of the compound and pushes that part out. The pattern is {A + BC → AC + B.} In ${EQ1}, potassium replaces sodium. Nonmetals can swap too. Chlorine gas pulls bromine out of salty water: ${EQ2}.`,
+    `In a double replacement reaction, two compounds react and trade partners. The pattern is {AB + CD → AD + CB.} In ${EQ3}, sodium and potassium switch partners. There is no element by itself on either side.`,
+    `A combustion reaction is burning. A fuel made of carbon and hydrogen reacts with oxygen gas. The products of combustion are always carbon dioxide and water. A gas stove burns methane: ${EQ4}. Balancing this equation needs big numbers in front, which you will learn in a later unit, so it is marked {*}not balanced.`,
+    {fig:'TABLE1'},
+    `Figure 1 shows three reactions a student recorded.`,
+    {fig:'FIG1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    `Last lesson, some reactions had two reactants and two products, so they fit neither synthesis nor decomposition. To sort those, look at what kind of substances are on each side.`,
+    `In a single replacement reaction, one element reacts with one compound. The element takes the place of part of the compound and pushes that part out. The pattern is {A + BC → AC + B.} In ${EQ1}, potassium replaces sodium. Nonmetals can swap too. Chlorine gas pulls bromine out of salty water: ${EQ2}.`,
+    `In a double replacement reaction, two compounds react and trade partners. The pattern is {AB + CD → AD + CB.} In ${EQ3}, sodium and potassium switch partners. There is no lone element on either side.`,
+    `A combustion reaction is burning. A fuel made of carbon and hydrogen reacts with oxygen gas. The products of combustion are always carbon dioxide and water. A gas stove burns methane: ${EQ4}. Balancing this equation needs big numbers in front, which you will learn in a later unit, so it is marked {*}not balanced.`,
+    {fig:'TABLE1'},
+    `Figure 1 shows three reactions a student recorded.`,
+    {fig:'FIG1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    `In the previous lesson, certain reactions had two reactants and two products and therefore fit neither the synthesis nor the decomposition pattern. To classify such reactions, examine what kind of substances appear on each side of the equation.`,
+    `In a single replacement reaction, one element reacts with one compound, displacing part of the compound and taking its place, following the pattern {A + BC → AC + B.} In ${EQ1}, potassium displaces sodium. Nonmetals can be exchanged as well: chlorine gas extracts bromine from salty water, ${EQ2}.`,
+    `In a double replacement reaction, two compounds react and exchange partners, following the pattern {AB + CD → AD + CB.} In ${EQ3}, sodium and potassium trade partners, and no lone element appears on either side.`,
+    `A combustion reaction is a burning process in which a fuel composed of carbon and hydrogen reacts with oxygen gas; its products are invariably carbon dioxide and water. A gas stove burns methane, ${EQ4}. Balancing this equation requires numbers placed in front of the formulas, a topic for a later unit, so it is marked {*}not balanced.`,
+    {fig:'TABLE1'},
+    `Figure 1 presents three reactions recorded by a student.`,
+    {fig:'FIG1'} ]}
+];
+/* Figure 1: three equations stacked, each one a clickable spot. */
+function fig1(hot){
+  const rows = [ ['a','(1)','Ca + MgCl₂ → CaCl₂ + Mg'], ['b','(2)','MgCl₂ + CaS → MgS + CaCl₂'], ['c','(3)','C₃H₈ + O₂ → CO₂ + H₂O*'] ];
+  let s = '', spots = '';
+  rows.forEach(([v, n, eq], i) => {
+    const y = 10 + i * 62;
+    s += `<rect x="10" y="${y}" width="500" height="50" rx="10" fill="var(--surface-solid)" stroke="var(--line)" stroke-width="2"/>`;
+    s += `<text x="30" y="${y + 33}" font-family="Inter, Arial" font-weight="700" font-size="20" fill="var(--text-dim)">${n}</text>`;
+    s += `<text x="76" y="${y + 34}" font-family="Inter, Arial" font-weight="800" font-size="25" fill="var(--text)">${eq}</text>`;
+    spots += `<g class="spot" data-v="${v}" tabindex="0" role="button" aria-label="Reaction ${n}: ${eq}"><rect x="6" y="${y - 4}" width="508" height="58" rx="12"/></g>`;
+  });
+  return `<svg viewBox="0 0 520 196" width="520" height="196" role="img" aria-label="Three reactions: Ca + MgCl2 yields CaCl2 + Mg; MgCl2 + CaS yields MgS + CaCl2; C3H8 + O2 yields CO2 + H2O, not balanced">${s}${hot ? spots : ''}</svg>`;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Three reaction patterns</p>
+<table class="data"><tr><th>Type</th><th>Reactants</th><th>Products</th><th>Pattern</th></tr>
+<tr><td>Single replacement</td><td>an element + a compound</td><td>a compound + an element</td><td>A + BC → AC + B</td></tr>
+<tr><td>Double replacement</td><td>two compounds</td><td>two compounds</td><td>AB + CD → AD + CB</td></tr>
+<tr><td>Combustion</td><td>a fuel + O₂</td><td>CO₂ + H₂O</td><td>fuel + O₂ → CO₂ + H₂O</td></tr></table></div>`,
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Three reactions</p>{{FIG1}}<p style="font-size:.8rem;color:var(--text-dim);margin:.4rem 0 0">*not balanced</p></div>`,
+};
+const L = { id: 'PS1-2_L8_READALOUD', num: 8, title: 'Swap, Trade, Burn', target: TARGET, terms: TERMS, levels: LEVELS,
+  questions: [
+    { type:'hot', fig:'FIG1', q:'In <b>Figure 1</b>, click the <b>double replacement</b> reaction.', ans:'b',
+      why:'MgCl₂ + CaS → MgS + CaCl₂: two compounds react and the metals trade partners. Reaction 1 has a lone element (Ca), so it is a single replacement. Reaction 3 burns a fuel in O₂, so it is combustion.' },
+    { type:'choice', q:'Use <b>Table 1</b>. Which evidence shows that K + NaCl → KCl + Na is a <b>single replacement</b> reaction?', ans:'a', opts:[
+      ['a','One element and one compound react, and the element replaces part of the compound.'],
+      ['b','Two compounds react, and the two metals trade partners.'],
+      ['c','A fuel reacts with oxygen, and the products are carbon dioxide and water.'],
+      ['d','Two substances react, and they join to make one compound.'] ],
+      why:'K is a lone element and NaCl is a compound. K takes sodium’s place, so Na is pushed out as a new lone element.' },
+    { type:'check', rowHead:'Reaction', q:'Classify each reaction. (*not balanced)', cols:['Synthesis','Decomposition','Single','Double','Combustion'],
+      rows:[ ['Cl₂ + CaBr₂ → CaCl₂ + Br₂',[0,0,1,0,0]], ['LiCl + KF → LiF + KCl',[0,0,0,1,0]], ['C₂H₆ + O₂ → CO₂ + H₂O*',[0,0,0,0,1]], ['Ca + S → CaS',[1,0,0,0,0]], ['CaCO₃ → CaO + CO₂',[0,1,0,0,0]] ],
+      why:'Element + compound: single replacement. Two compounds trading partners: double replacement. Fuel + O₂ → CO₂ + H₂O: combustion. 2 → 1: synthesis. 1 → 2: decomposition.' },
+    { type:'multi', pick:2, q:'A student says, “CH₄ + O₂ → CO₂ + H₂O is a double replacement because two substances make two substances.” Select <b>two</b> statements from the reading that show the student is wrong.', ans:['c','d'], opts:[
+      ['a','The pattern is A + BC → AC + B.'],
+      ['b','In K + NaCl → KCl + Na, potassium replaces sodium.'],
+      ['c','A fuel made of carbon and hydrogen reacts with oxygen gas (O₂).'],
+      ['d','The products of combustion are always carbon dioxide and water.'],
+      ['e','Nonmetals can swap too.'] ],
+      why:'O₂ is a lone element, so this is not two compounds trading partners. A fuel reacting with O₂ to make CO₂ and H₂O is the combustion pattern.' }
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['10'] = (() => {
+const TARGET = 'I can explain how the product of a synthesis reaction comes from the valence electrons and the octet rule.';
+const TERMS = ['why','octet rule','valence','ionic bond'];
+const NACL = '[[NaCl|N A C L|sodium chloride|table salt]]', NA = '[[Na⁺|sodium plus|sodium ion|N A plus|sodium positive]]', CL = '[[Cl⁻|chloride|chloride ion|chlorine minus|chlorine ion|C L minus|chlorine negative]]';
+const S = t => ({ text: t, cls: 'step' });
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    `Sodium metal reacts with chlorine gas. The product is table salt, ${NACL}. It never has two chlorines {(NaCl₂)} or two sodiums {(Na₂Cl).} There is always one sodium for each chlorine. A good explanation tells why. It uses valence electrons and the octet rule.`,
+    S(`Step 1: Count the valence electrons.`),
+    `Sodium is in Group 1. It has 1 valence electron. Chlorine is in Group 17. It has 7.`,
+    S(`Step 2: Use the octet rule.`),
+    `Atoms give away or steal electrons to get 8 in their outer energy level. Sodium gives away its 1 electron. Chlorine steals 1 electron to get to 8.`,
+    S(`Step 3: Name the ions.`),
+    `Sodium becomes ${NA}. Chlorine becomes ${CL}. Now both ions have a full outer energy level.`,
+    S(`Step 4: Explain the bond.`),
+    `Opposite charges attract. So ${NA} and ${CL} form an ionic bond. One electron given away matches one electron stolen. So the product is ${NACL}.`,
+    `The same four steps explain other products. Figure 1 shows them for magnesium and oxygen.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    `When sodium metal reacts with chlorine gas, the product is table salt, ${NACL}. It is never written with two chlorines {(NaCl₂)} or two sodiums {(Na₂Cl).} Every time, there is one sodium for every chlorine. A good explanation says why, using valence electrons and the octet rule.`,
+    S(`Step 1: Count the valence electrons.`),
+    `Sodium is in Group 1, so it has 1 valence electron. Chlorine is in Group 17, so it has 7.`,
+    S(`Step 2: Use the octet rule.`),
+    `Atoms give away or steal electrons to get 8 in their outer energy level. Sodium gives away its 1 electron. Chlorine steals 1 electron to reach 8.`,
+    S(`Step 3: Name the ions.`),
+    `Sodium becomes ${NA}, and chlorine becomes ${CL}. Now both ions have a full outer energy level.`,
+    S(`Step 4: Explain the bond.`),
+    `Opposite charges attract, so ${NA} and ${CL} form an ionic bond. One electron given away matches one electron stolen, so the product is ${NACL}.`,
+    `The same four steps explain other products. Figure 1 shows them for magnesium and oxygen.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    `When sodium metal reacts with chlorine gas, the product is table salt, ${NACL}. It is never written with two chlorines {(NaCl₂)} or two sodiums {(Na₂Cl).} Every time, there is one sodium for every chlorine. A good explanation says why, using valence electrons and the octet rule.`,
+    S(`Step 1: Count the valence electrons.`),
+    `Sodium is in Group 1, so it has 1 valence electron. Chlorine is in Group 17, so it has 7.`,
+    S(`Step 2: Use the octet rule.`),
+    `Atoms give away or steal electrons to get 8 in their outer energy level. Sodium gives away its 1 electron. Chlorine steals 1 electron to reach 8.`,
+    S(`Step 3: Name the ions.`),
+    `Sodium becomes ${NA}, and chlorine becomes ${CL}. Now both ions have a full outer energy level.`,
+    S(`Step 4: Explain the bond.`),
+    `Opposite charges attract, so ${NA} and ${CL} form an ionic bond. One electron given away matches one electron stolen, so the product is ${NACL}.`,
+    `The same four steps explain other products. Figure 1 shows them for magnesium and oxygen.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    `When sodium metal reacts with chlorine gas, the product is invariably table salt, ${NACL}, never a compound with two chlorines {(NaCl₂)} or two sodiums {(Na₂Cl).} The ratio is always one sodium to one chlorine. A complete explanation accounts for why, drawing on valence electrons and the octet rule.`,
+    S(`Step 1: Count the valence electrons.`),
+    `Sodium, in Group 1, has a single valence electron. Chlorine, in Group 17, has 7.`,
+    S(`Step 2: Apply the octet rule.`),
+    `Atoms give away or steal electrons in order to attain 8 in their outer energy level. Sodium gives away its lone electron, while chlorine steals one electron to complete its octet.`,
+    S(`Step 3: Identify the ions.`),
+    `Sodium becomes ${NA} and chlorine becomes ${CL}; each ion now has a complete outer energy level.`,
+    S(`Step 4: Explain the bond.`),
+    `Because opposite charges attract, ${NA} and ${CL} are held together by an ionic bond. A single electron given away is matched by a single electron stolen, so the product is ${NACL}.`,
+    `The same four-step reasoning explains other products, as Figure 1 demonstrates for magnesium and oxygen.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]}
+];
+/* Figure 1: the four explanation steps for MgO, each one a clickable spot. */
+function fig1(hot){
+  const rows = [ ['a','1','Count','Mg has 2 valence electrons. O has 6.'],
+                 ['b','2','Octet rule','Mg gives away 2. O steals 2 to reach 8.'],
+                 ['c','3','Ions','Mg becomes Mg²⁺. O becomes O²⁻. Both are full.'],
+                 ['d','4','Bond','Opposite charges attract: an ionic bond, MgO.'] ];
+  let s = '', spots = '';
+  rows.forEach(([v, n, tag, txt], i) => {
+    const y = 10 + i * 62;
+    s += `<rect x="10" y="${y}" width="600" height="50" rx="10" fill="var(--surface-solid)" stroke="var(--line)" stroke-width="2"/>`;
+    s += `<circle cx="38" cy="${y + 25}" r="15" fill="var(--accent)"/><text x="38" y="${y + 32}" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="19" fill="#fff">${n}</text>`;
+    s += `<text x="64" y="${y + 32}" font-family="Inter, Arial" font-weight="800" font-size="19" fill="var(--text)">${tag}:</text>`;
+    s += `<text x="180" y="${y + 32}" font-family="Inter, Arial" font-size="18" fill="var(--text)">${txt}</text>`;
+    spots += `<g class="spot" data-v="${v}" tabindex="0" role="button" aria-label="Step ${n}, ${tag}: ${txt}"><rect x="6" y="${y - 4}" width="608" height="58" rx="12"/></g>`;
+    if(i < 3) s += `<path d="M38 ${y + 50} V${y + 62}" stroke="var(--text-dim)" stroke-width="3"/>`;
+  });
+  return `<svg viewBox="0 0 620 258" width="620" height="258" role="img" aria-label="Four steps: 1 Count, Mg has 2 valence electrons, O has 6. 2 Octet rule, Mg gives away 2, O steals 2. 3 Ions, Mg 2 plus and O 2 minus, both full. 4 Bond, opposite charges attract, MgO.">${s}${hot ? spots : ''}</svg>`;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Atoms in Groups 1, 2, 16, and 17</p>
+<table class="data"><tr><th>Element</th><th>Group</th><th>Valence electrons</th><th>To reach 8, it…</th><th>Ion</th></tr>
+<tr><td>Sodium (Na)</td><td>1</td><td>1</td><td>gives away 1</td><td>Na⁺</td></tr>
+<tr><td>Magnesium (Mg)</td><td>2</td><td>2</td><td>gives away 2</td><td>Mg²⁺</td></tr>
+<tr><td>Oxygen (O)</td><td>16</td><td>6</td><td>steals 2</td><td>O²⁻</td></tr>
+<tr><td>Chlorine (Cl)</td><td>17</td><td>7</td><td>steals 1</td><td>Cl⁻</td></tr></table></div>`,
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Explaining why the product is MgO</p>{{FIG1}}</div>`,
+};
+const L = { id: 'PS1-2_L10_READALOUD', num: 10, title: 'Why Salt Is NaCl', target: TARGET, terms: TERMS, levels: LEVELS,
+  questions: [
+    { type:'hot', fig:'FIG1', q:'In <b>Figure 1</b>, click the step that explains why the two ions <b>stay together</b>.', ans:'d',
+      why:'Step 4: Mg²⁺ and O²⁻ have opposite charges, and opposite charges attract. That attraction is the ionic bond that holds MgO together.' },
+    { type:'choice', q:'Potassium (Group 1) reacts with fluorine (Group 17). Which explanation shows why the product is <b>KF</b>?', ans:'a', opts:[
+      ['a','Potassium gives away 1 electron and fluorine steals 1 electron, so one K⁺ matches one F⁻.'],
+      ['b','Potassium steals 1 electron and fluorine gives away 1 electron, so one K⁻ matches one F⁺.'],
+      ['c','Potassium shares 1 electron and fluorine shares 1 electron, so one K matches one F.'],
+      ['d','Potassium gives away 1 electron and fluorine steals 7 electrons, so one K⁺ matches one F⁷⁻.'] ],
+      why:'Like sodium, potassium has 1 valence electron and gives it away. Like chlorine, fluorine has 7 and steals 1 to reach 8. One given away matches one stolen: KF.' },
+    { type:'check', rowHead:'Atom', q:'Use the octet rule. What does each atom do to get 8 electrons in its outer energy level?', cols:['Gives away 1','Gives away 2','Steals 1','Steals 2'],
+      rows:[ ['Lithium (Group 1)',[1,0,0,0]], ['Calcium (Group 2)',[0,1,0,0]], ['Sulfur (Group 16)',[0,0,0,1]], ['Bromine (Group 17)',[0,0,1,0]] ],
+      why:'Metals in Groups 1 and 2 give away their 1 or 2 valence electrons. Nonmetals in Groups 16 and 17 have 6 or 7, so they steal 2 or 1 to reach 8.' },
+    { type:'multi', pick:2, q:'A student says, “The product is MgO because magnesium and oxygen <b>share</b> two electrons.” Select <b>two</b> statements from the reading that show the student is wrong.', ans:['b','d'], opts:[
+      ['a','Sodium is in Group 1, so it has 1 valence electron.'],
+      ['b','Atoms give away or steal electrons to get 8 in their outer energy level.'],
+      ['c','It is never NaCl₂ or Na₂Cl.'],
+      ['d','Opposite charges attract, so Na⁺ and Cl⁻ form an ionic bond.'],
+      ['e','The same four steps explain other products.'] ],
+      why:'A metal and a nonmetal do not share. The metal gives electrons away and the nonmetal steals them, making ions. The ions are held by opposite charges: an ionic bond.' }
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['11'] = (() => {
+const TARGET = 'I can use valence electrons or oxidation numbers to explain the ratio of atoms in a synthesis product.';
+const TERMS = ['two','the total given away must equal the total stolen','subscripts','ratio'];
+const NACL = '[[NaCl|N A C L|sodium chloride]]', MGCL2 = '[[MgCl₂|magnesium chloride|M G C L two]]', AL2O3 = '[[Al₂O₃|aluminum oxide|A L two O three]]';
+const AL3 = '[[Al³⁺|aluminum three plus|aluminum ion|aluminum three|A L three plus]]', O2M = '[[O²⁻|oxide|oxide ion|oxygen two minus|oxygen ion|O two minus|oxygen two]]';
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    `In Lesson 10, sodium and chlorine made ${NACL}. One electron given away matched one electron stolen. But the salt put on icy roads is magnesium chloride, ${MGCL2}. Why does it have two chlorines?`,
+    `Magnesium is in Group 2. It gives away 2 electrons. But one chlorine atom can steal only 1. So a second chlorine atom is needed. It takes the other electron. Figure 1 shows this.`,
+    `Here is the rule for any ionic product. The total given away must equal the total stolen. The subscripts in the formula show how many of each atom it takes to make the totals match.`,
+    `Aluminum and oxygen are harder. Each aluminum atom gives away 3 electrons. Each oxygen atom steals 2. Try 2 aluminum atoms. They give away 6. Then 3 oxygen atoms steal 6. The totals match. So the product is ${AL2O3}.`,
+    `The ion charges give the same answer. Two ${AL3} ions make positive 6. Three ${O2M} ions make negative 6. When the charges add up to zero, the ratio is right.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    `In Lesson 10, sodium and chlorine made ${NACL} because one electron given away matched one electron stolen. But the de-icer spread on winter roads is magnesium chloride, ${MGCL2}. Why does it have two chlorines?`,
+    `Magnesium is in Group 2, so it gives away 2 electrons. But one chlorine atom can steal only 1. A second chlorine atom is needed to take the other electron. Figure 1 shows the transfer.`,
+    `The rule for any ionic product is simple: the total given away must equal the total stolen. The subscripts in the formula show how many of each atom it takes to make the totals match.`,
+    `Aluminum and oxygen are harder. Each aluminum atom gives away 3 electrons, and each oxygen atom steals 2. Try 2 aluminum atoms: they give away 6. Then 3 oxygen atoms steal 6. The totals match, so the product is ${AL2O3}.`,
+    `The ion charges give the same answer. Two ${AL3} ions make positive 6, and three ${O2M} ions make negative 6. When the positive and negative charges add up to zero, the ratio is right.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    `In Lesson 10, sodium and chlorine made ${NACL} because one electron given away matched one electron stolen. But the de-icer spread on winter roads is magnesium chloride, ${MGCL2}. Why does it have two chlorines?`,
+    `Magnesium is in Group 2, so it gives away 2 electrons. But one chlorine atom can steal only 1. A second chlorine atom is needed to take the other electron. Figure 1 shows the transfer.`,
+    `The rule for any ionic product is simple: the total given away must equal the total stolen. The subscripts in the formula show how many of each atom it takes to make the totals match.`,
+    `Aluminum and oxygen are harder. Each aluminum atom gives away 3 electrons, and each oxygen atom steals 2. Try 2 aluminum atoms: they give away 6. Then 3 oxygen atoms steal 6. The totals match, so the product is ${AL2O3}.`,
+    `The ion charges give the same answer. Two ${AL3} ions make positive 6 {(+6),} and three ${O2M} ions make negative 6 {(−6).} When the positive and negative charges add up to zero, the ratio is right.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    `In Lesson 10, sodium and chlorine formed ${NACL} because one electron given away was matched by one electron stolen. The de-icer spread on winter roads, however, is magnesium chloride, ${MGCL2}. Why does its formula contain two chlorines?`,
+    `Magnesium, in Group 2, gives away 2 electrons, yet a single chlorine atom can steal only 1. A second chlorine atom is therefore required to accept the remaining electron, as Figure 1 illustrates.`,
+    `The governing principle for any ionic product is straightforward: the total given away must equal the total stolen. The subscripts in the formula indicate how many of each atom are needed for the totals to match.`,
+    `Aluminum and oxygen present a more challenging case. Each aluminum atom gives away 3 electrons, while each oxygen atom steals 2. Two aluminum atoms give away 6 electrons, which three oxygen atoms can steal. Because the totals match, the product is ${AL2O3}.`,
+    `The ion charges confirm this result. Two ${AL3} ions contribute a total charge of positive 6, and three ${O2M} ions contribute negative 6. When the positive and negative charges sum to zero, the ratio is correct.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]}
+];
+/* Figure 1: Mg gives one electron to each of two Cl atoms; a totals box. Each part is a clickable spot. */
+function fig1(hot){
+  const INK = 'var(--text)', BLU = '#1F5FBF', OR = '#C2410C', DIM = 'var(--text-dim)';
+  const P = [[14,-30],[30,-14],[30,14],[14,30],[-14,30],[-30,14],[-30,-14],[-14,-30]], S = 100, r = 5;
+  const atom = (sym, cx, cy, slots, col, open) => {
+    let s = `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="34" fill="${INK}">${sym}</text>`;
+    const wx = sym.length > 1 ? 1.35 : 1;
+    slots.forEach(k => s += `<circle cx="${cx + P[k][0] * wx}" cy="${cy + P[k][1]}" r="${r}" fill="${col}"/>`);
+    (open || []).forEach(k => s += `<circle cx="${cx + P[k][0] * wx}" cy="${cy + P[k][1]}" r="${r}" fill="none" stroke="${DIM}" stroke-width="2" stroke-dasharray="3 2"/>`);
+    return s;
+  };
+  const arrow = (x1, y1, x2, y2, bend) => {
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + bend; let tx = x2 - cx, ty = y2 - cy; const L = Math.hypot(tx, ty); tx /= L; ty /= L;
+    const bx = x2 - tx * 12, by = y2 - ty * 12;
+    return `<path d="M${x1} ${y1} Q${cx} ${cy} ${x2 - tx * 8} ${y2 - ty * 8}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M${x2} ${y2} L${bx - ty * 6} ${by + tx * 6} L${bx + ty * 6} ${by - tx * 6} Z" fill="${INK}"/>`;
+  };
+  let s = atom('Mg', 80, 125, [1, 2], BLU);
+  s += atom('Cl', 300, 55, [7, 0, 1, 2, 3, 4, 5], OR, [6]);
+  s += atom('Cl', 300, 195, [7, 0, 1, 2, 3, 4, 5], OR, [6]);
+  s += arrow(130, 108, 254, 43, -20) + arrow(130, 142, 254, 183, 20);
+  s += `<text x="80" y="185" text-anchor="middle" font-family="Inter, Arial" font-size="15" fill="${DIM}">gives away 2</text>`;
+  s += `<text x="345" y="100" font-family="Inter, Arial" font-size="15" fill="${DIM}">steals 1</text><text x="345" y="240" font-family="Inter, Arial" font-size="15" fill="${DIM}">steals 1</text>`;
+  s += `<rect x="410" y="80" width="190" height="96" rx="10" fill="var(--surface-solid)" stroke="var(--line)" stroke-width="2"/>`;
+  s += `<text x="505" y="110" text-anchor="middle" font-family="Inter, Arial" font-size="17" fill="${INK}">Given away: 2</text><text x="505" y="136" text-anchor="middle" font-family="Inter, Arial" font-size="17" fill="${INK}">Stolen: 1 + 1 = 2</text><text x="505" y="162" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="17" fill="${INK}">→ MgCl₂</text>`;
+  const spots = hot ? [
+    ['a', 'Magnesium atom', `<rect x="30" y="75" width="100" height="120" rx="12"/>`],
+    ['b', 'Top chlorine atom', `<rect x="250" y="5" width="90" height="100" rx="12"/>`],
+    ['c', 'Bottom chlorine atom', `<rect x="250" y="145" width="90" height="100" rx="12"/>`],
+    ['d', 'Totals box: given away 2, stolen 1 plus 1 equals 2', `<rect x="406" y="76" width="198" height="104" rx="12"/>`] ].map(([v, l, sh]) => `<g class="spot" data-v="${v}" tabindex="0" role="button" aria-label="${l}">${sh}</g>`).join('') : '';
+  return `<svg viewBox="0 0 620 250" width="620" height="250" role="img" aria-label="Magnesium, with 2 valence electrons, gives one electron to each of two chlorine atoms. Arrows point to each chlorine's open spot. A box says given away 2, stolen 1 plus 1 equals 2, so MgCl2.">${s}${spots}</svg>`;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Usual ion charges</p>
+<table class="data"><tr><th>Group</th><th>Example</th><th>To reach 8, it…</th><th>Ion</th></tr>
+<tr><td>1</td><td>Sodium (Na)</td><td>gives away 1</td><td>Na⁺</td></tr>
+<tr><td>2</td><td>Magnesium (Mg)</td><td>gives away 2</td><td>Mg²⁺</td></tr>
+<tr><td>13</td><td>Aluminum (Al)</td><td>gives away 3</td><td>Al³⁺</td></tr>
+<tr><td>15</td><td>Nitrogen (N)</td><td>steals 3</td><td>N³⁻</td></tr>
+<tr><td>16</td><td>Oxygen (O)</td><td>steals 2</td><td>O²⁻</td></tr>
+<tr><td>17</td><td>Chlorine (Cl)</td><td>steals 1</td><td>Cl⁻</td></tr></table></div>`,
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. How MgCl₂ forms</p>{{FIG1}}</div>`,
+};
+const L = { id: 'PS1-2_L11_READALOUD', num: 11, title: 'Why Two Chlorines?', target: TARGET, terms: TERMS, levels: LEVELS,
+  questions: [
+    { type:'hot', fig:'FIG1', q:'In <b>Figure 1</b>, click the part that shows the total given away <b>equals</b> the total stolen.', ans:'d',
+      why:'The box adds it up: magnesium gives away 2, and the two chlorine atoms steal 1 each, 2 in all. The totals match, so the product is MgCl₂.' },
+    { type:'choice', q:'Which statement explains why the product of aluminum and oxygen is <b>Al₂O₃</b>?', ans:'a', opts:[
+      ['a','Two Al atoms give away 6 electrons and three O atoms steal 6, so the totals match.'],
+      ['b','Two Al atoms steal 6 electrons and three O atoms give away 6, so the totals match.'],
+      ['c','Two Al atoms share 6 electrons and three O atoms share 6, so the totals match.'],
+      ['d','Two Al atoms give away 2 electrons and three O atoms steal 3, so the subscripts match.'] ],
+      why:'Each Al gives away 3, so 2 Al give away 6. Each O steals 2, so 3 O steal 6. The subscripts come from making the totals equal, not from the charges themselves.' },
+    { type:'check', rowHead:'Pair', q:'Use Table 1 and the passage. What ratio of metal atoms to nonmetal atoms makes the totals match?', cols:['1 : 1','1 : 2','2 : 1','3 : 2'],
+      rows:[ ['Potassium (Group 1) + sulfur (Group 16)',[0,0,1,0]], ['Calcium (Group 2) + fluorine (Group 17)',[0,1,0,0]], ['Magnesium (Group 2) + sulfur (Group 16)',[1,0,0,0]], ['Magnesium (Group 2) + nitrogen (Group 15)',[0,0,0,1]] ],
+      why:'K₂S: 2 × 1 = 2 stolen by one S. CaF₂: 2 given away, 1 + 1 stolen. MgS: 2 = 2. Mg₃N₂: 3 Mg give away 6, and 2 N steal 6.' },
+    { type:'multi', pick:2, q:'A student says, “The product of calcium and chlorine is <b>CaCl</b>, because one calcium bonds with one chlorine.” Select <b>two</b> statements from the reading that show the student is wrong.', ans:['b','c'], opts:[
+      ['a','Aluminum and oxygen are harder.'],
+      ['b','But one chlorine atom can steal only 1.'],
+      ['c','The total given away must equal the total stolen.'],
+      ['d','The de-icer spread on winter roads is magnesium chloride.'],
+      ['e','Magnesium is in Group 2.'] ],
+      why:'Calcium, like magnesium, gives away 2. One chlorine can steal only 1, so a second chlorine is needed to make the totals match: CaCl₂.' }
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['12'] = (() => {
+const TARGET = 'I can find the mistake in an explanation of a synthesis reaction and revise it.';
+const TERMS = ['revise','mistake'];
+const CA1 = '[[Ca⁺|calcium plus|calcium one plus|calcium ion|C A plus|calcium positive]]', CA2 = '[[Ca²⁺|calcium two plus|calcium ion|calcium two|C A two plus|C A two]]';
+const CL = '[[Cl⁻|chloride|chloride ion|chlorine minus|chlorine ion|C L minus|chlorine negative]]';
+const CACL = '[[CaCl|C A C L|calcium chloride]]', CACL2 = '[[CaCl₂|calcium chloride|C A C L two]]';
+const S = t => ({ text: t, cls: 'step' }), Q = t => ({ text: t, cls: 'quote' });
+const JORDAN = Q(`One: Calcium gives away 1 electron, and chlorine steals 1. Two: Calcium becomes ${CA1} and chlorine becomes ${CL}. Three: So the product is ${CACL}.`);
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    `Scientists fix their explanations when the evidence shows a mistake. A student named Jordan wrote this about calcium and chlorine:`,
+    JORDAN,
+    S(`Step 1: Find the first mistake.`),
+    `Calcium is in Group 2. So it gives away 2 electrons, not 1. The first mistake is in sentence 1. One wrong number at the start makes every later step wrong.`,
+    S(`Step 2: Fix it. Then fix everything that depends on it.`),
+    `If calcium gives away 2, it becomes ${CA2}. One chlorine can steal only 1. So a second chlorine is needed. The product is ${CACL2}.`,
+    S(`Step 3: Check the fix.`),
+    `Calcium gives away 2. Two chlorines steal 1 each. That is 2 in all. The charges add up to zero {(+2 + (−1) + (−1) = 0).}`,
+    `Changing only the final formula is not enough. If sentence 1 still says “gives away 1,” the explanation does not make sense. Fix the first mistake. Then fix every sentence that depends on it.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    `Scientists revise their explanations when the evidence shows a mistake. A student named Jordan wrote this explanation for the product of calcium and chlorine:`,
+    JORDAN,
+    S(`Step 1: Find the first mistake.`),
+    `Calcium is in Group 2, so it gives away 2 electrons, not 1. The first mistake is in sentence 1. One wrong number early on makes every later step wrong.`,
+    S(`Step 2: Fix it, then fix everything that depends on it.`),
+    `If calcium gives away 2, it becomes ${CA2}. One chlorine can steal only 1, so a second chlorine is needed. The product is ${CACL2}.`,
+    S(`Step 3: Verify the fix.`),
+    `Calcium gives away 2, and two chlorines steal 1 each, which makes 2. The charges add to zero {(+2 + (−1) + (−1) = 0).}`,
+    `Changing only the final formula is not enough. If sentence 1 still says “gives away 1,” the explanation no longer makes sense. Fix the first mistake, then fix every sentence that depends on it.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    `Scientists revise their explanations when the evidence shows a mistake. A student named Jordan wrote this explanation for the product of calcium and chlorine:`,
+    JORDAN,
+    S(`Step 1: Find the first mistake.`),
+    `Calcium is in Group 2, so it gives away 2 electrons, not 1. The first mistake is in sentence 1. One wrong number early on makes every later step wrong.`,
+    S(`Step 2: Fix it, then fix everything that depends on it.`),
+    `If calcium gives away 2, it becomes ${CA2}. One chlorine can steal only 1, so a second chlorine is needed. The product is ${CACL2}.`,
+    S(`Step 3: Verify the fix.`),
+    `Calcium gives away 2, and two chlorines steal 1 plus 1, which equals 2. The charges add to zero {(+2 + (−1) + (−1) = 0).}`,
+    `Changing only the final formula is not enough. If sentence 1 still says “gives away 1,” the explanation no longer makes sense. Fix the first mistake, then fix every sentence that depends on it.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    `Scientists revise their explanations whenever the evidence reveals an error. A student named Jordan proposed the following explanation for the product of calcium and chlorine:`,
+    JORDAN,
+    S(`Step 1: Locate the first error.`),
+    `Calcium belongs to Group 2, so it gives away 2 electrons, not 1. The first error therefore occurs in sentence 1, and because each later step depends on it, a single incorrect number at the outset invalidates every subsequent step.`,
+    S(`Step 2: Correct it, then correct everything that depends on it.`),
+    `If calcium gives away 2 electrons, it becomes ${CA2}. Because one chlorine can steal only 1 electron, a second chlorine is required, and the product is ${CACL2}.`,
+    S(`Step 3: Verify the correction.`),
+    `Calcium gives away 2 electrons, and the two chlorines steal 1 each, for a total of 2. The charges sum to zero {(+2 + (−1) + (−1) = 0).}`,
+    `Revising only the final formula is insufficient. If sentence 1 still states that calcium “gives away 1,” the explanation becomes internally inconsistent. Correct the first error, then revise every sentence that depends on it.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]}
+];
+/* Figure 1: Ca (2 electrons) with ONE Cl; one arrow; the second Ca electron is left over. Clickable parts. */
+function fig1(hot){
+  const INK = 'var(--text)', BLU = '#1F5FBF', OR = '#C2410C', DIM = 'var(--text-dim)';
+  const P = [[14,-30],[30,-14],[30,14],[14,30],[-14,30],[-30,14],[-30,-14],[-14,-30]];
+  const at = (sym, cx, cy, slots, col, wx) => `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="34" fill="${INK}">${sym}</text>` + slots.map(k => `<circle cx="${cx + P[k][0] * wx}" cy="${cy + P[k][1]}" r="5" fill="${col}"/>`).join('');
+  let s = at('Ca', 110, 110, [1, 2], BLU, 1.35);
+  s += at('Cl', 360, 110, [7, 0, 1, 2, 3, 4, 5], OR, 1.35);
+  s += `<circle cx="${360 - 30 * 1.35}" cy="96" r="5" fill="none" stroke="${DIM}" stroke-width="2" stroke-dasharray="3 2"/>`;
+  s += `<path d="M157 94 Q240 50 312 92" fill="none" stroke="${INK}" stroke-width="3"/><path d="M318 96 L300 92 L310 80 Z" fill="${INK}"/>`;
+  s += `<text x="110" y="175" text-anchor="middle" font-family="Inter, Arial" font-size="15" fill="${DIM}">calcium</text><text x="360" y="175" text-anchor="middle" font-family="Inter, Arial" font-size="15" fill="${DIM}">chlorine</text>`;
+  s += `<text x="470" y="110" font-family="Inter, Arial" font-weight="800" font-size="20" fill="${INK}">→ CaCl</text>`;
+  const spots = hot ? [
+    ['a', 'Calcium symbol', `<rect x="70" y="80" width="62" height="50" rx="10"/>`],
+    ['b', 'The arrow', `<rect x="170" y="44" width="135" height="50" rx="10"/>`],
+    ['c', 'Chlorine atom', `<rect x="305" y="65" width="110" height="95" rx="12"/>`],
+    ['d', 'Calcium’s second electron', `<rect x="134" y="106" width="36" height="36" rx="10"/>`] ].map(([v, l, sh]) => `<g class="spot" data-v="${v}" tabindex="0" role="button" aria-label="${l}">${sh}</g>`).join('') : '';
+  return `<svg viewBox="0 0 580 190" width="580" height="190" role="img" aria-label="Jordan's model: calcium with two electrons, one arrow to one chlorine atom. Jordan wrote CaCl.">${s}${spots}</svg>`;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Jordan’s explanation, revised</p>
+<table class="data"><tr><th>Sentence</th><th>Jordan wrote</th><th>Revised</th></tr>
+<tr><td>1</td><td>Calcium gives away 1 electron.</td><td>Calcium gives away 2 electrons.</td></tr>
+<tr><td>2</td><td>Calcium becomes Ca⁺.</td><td>Calcium becomes Ca²⁺.</td></tr>
+<tr><td>3</td><td>So the product is CaCl.</td><td>Two chlorines are needed, so the product is CaCl₂.</td></tr></table></div>`,
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Jordan’s model</p>{{FIG1}}</div>`,
+};
+const L = { id: 'PS1-2_L12_READALOUD', num: 12, title: 'Fixing Jordan’s Explanation', target: TARGET, terms: TERMS, levels: LEVELS,
+  questions: [
+    { type:'hot', fig:'FIG1', q:'In <b>Figure 1</b>, click the part of Jordan’s model that shows something is <b>wrong</b>.', ans:'d',
+      why:'Calcium has a second electron with nowhere to go. Every electron given away must be stolen, so the model needs a second chlorine atom.' },
+    { type:'choice', q:'After sentence 1 is fixed, which revision of <b>sentence 2</b> is correct?', ans:'a', opts:[
+      ['a','Calcium becomes Ca²⁺, and chlorine becomes Cl⁻.'],
+      ['b','Calcium becomes Ca²⁻, and chlorine becomes Cl⁺.'],
+      ['c','Calcium becomes Ca⁺, and chlorine becomes Cl²⁻.'],
+      ['d','Calcium becomes Ca²⁺, and chlorine becomes Cl²⁻.'] ],
+      why:'Giving away 2 negative electrons leaves calcium +2. Each chlorine steals only 1, so each chloride ion is −1.' },
+    { type:'check', rowHead:'Change', q:'Which changes are needed to fix Jordan’s explanation?', cols:['Needed','Not needed'],
+      rows:[ ['Change sentence 1 to “calcium gives away 2 electrons.”',[1,0]], ['Change the calcium ion to Ca²⁺.',[1,0]], ['Add a second chlorine atom.',[1,0]], ['Have calcium and chlorine share electrons.',[0,1]] ],
+      why:'The count, the charge and the number of chlorines all follow from the first mistake. Calcium and chlorine transfer electrons; they do not share.' },
+    { type:'multi', pick:2, q:'A student says, “I only need to change the product to CaCl₂. The rest of Jordan’s explanation can stay.” Select <b>two</b> statements from the reading that show the student is wrong.', ans:['b','d'], opts:[
+      ['a','Calcium is in Group 2.'],
+      ['b','One wrong number early on makes every later step wrong.'],
+      ['c','Scientists revise their explanations when the evidence shows a mistake.'],
+      ['d','Changing only the final formula is not enough.'],
+      ['e','The charges add to zero.'] ],
+      why:'If sentence 1 still says calcium gives away 1, it no longer leads to CaCl₂. The first mistake has to be fixed, and everything after it.' }
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['13'] = (() => {
+const TARGET = 'I can use electronegativity, atomic radius, and reactivity to explain which single replacement reaction will happen.';
+const TERMS = ['reactivity','reactive','atomic radius','electronegativity','halogens','halogen'];
+const PLUS = '[[+|plus|and]]', ARROW = '[[→|yields|yield|makes|make|produces|forms|gives|arrow]]';
+const K = '[[K|potassium|K]]', NA = '[[Na|sodium|N A]]', LI = '[[Li|lithium|L I]]', NACL = '[[NaCl|sodium chloride|N A C L]]', KCL = '[[KCl|potassium chloride|K C L]]';
+const F = '[[F|fluorine|F]]', CL = '[[Cl|chlorine|C L]]', BR = '[[Br|bromine|B R]]';
+const CL2 = '[[Cl₂|chlorine|chlorine gas|C L two]]', MGBR2 = '[[MgBr₂|magnesium bromide|M G B R two]]', MGCL2 = '[[MgCl₂|magnesium chloride|M G C L two]]', BR2 = '[[Br₂|bromine|B R two]]';
+const FR = '[[Fr|francium|F R]]', LICL = '[[LiCl|lithium chloride|L I C L]]', FRCL = '[[FrCl|francium chloride|F R C L]]';
+const EQ1 = `${K} ${PLUS} ${NACL} ${ARROW} ${KCL} ${PLUS} ${NA}`, EQ2 = `${CL2} ${PLUS} ${MGBR2} ${ARROW} ${MGCL2} ${PLUS} ${BR2}`;
+const EQ3 = `${FR} ${PLUS} ${LICL} ${ARROW} ${FRCL} ${PLUS} ${LI}`;
+const S = t => ({ text: t, cls: 'step' });
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    `Mix potassium with sodium chloride. Potassium takes the place of sodium: ${EQ1}. Now mix sodium with potassium chloride. Nothing happens! Why does one swap work and not the other?`,
+    S(`The rule.`),
+    `In a single replacement, the element by itself takes the place of the element in the compound. But it only works if it is more reactive. Reactivity is how easily an element reacts.`,
+    S(`Metals give electrons away.`),
+    `Go down a group. Each atom has one more energy level. So its atomic radius is bigger. The outer electron is farther from the center of the atom. It is held less tightly. So it is easier to give away. Electronegativity is how strongly an atom pulls on electrons. It goes down too. So metals get more reactive as you go down. ${K} is more reactive than ${NA}. ${NA} is more reactive than ${LI}.`,
+    S(`Halogens steal electrons.`),
+    `A small halogen atom has its outer energy level close to the center. So it pulls an extra electron in strongly. It has a high electronegativity. So halogens get less reactive as you go down: ${F}, then ${CL}, then ${BR}. That is why ${EQ2} happens. But bromine with magnesium chloride does not.`,
+    `Francium is at the bottom of Group 1. It is the most reactive metal of all. ${EQ3} would happen. But lithium with francium chloride would not.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    `Mix potassium with sodium chloride, and potassium takes the place of sodium: ${EQ1}. Mix sodium with potassium chloride, and nothing happens. Why does one swap work and not the other?`,
+    S(`The rule.`),
+    `In a single replacement, the element by itself replaces the element in the compound only if it is more reactive. Reactivity is how easily an element reacts.`,
+    S(`Metals give electrons away.`),
+    `Going down a group, each atom has one more energy level, so its atomic radius is bigger. The outer electron is farther from the nucleus and held less tightly, so it is given away more easily. Electronegativity, which is how strongly an atom pulls on electrons, goes down. So metals get more reactive down the group: ${K} is more reactive than ${NA}, and ${NA} is more reactive than ${LI}.`,
+    S(`Halogens steal electrons.`),
+    `A small halogen atom has its outer energy level close to the nucleus, so it pulls an extra electron in strongly. It has a high electronegativity. So halogens get less reactive down the group: ${F}, then ${CL}, then ${BR}. That is why ${EQ2} happens, but bromine and magnesium chloride do not react.`,
+    `Francium, at the bottom of Group 1, is the most reactive metal of all. ${EQ3} would happen, but lithium and francium chloride would not react.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    `Mix potassium with sodium chloride, and potassium takes sodium’s place: ${EQ1}. Mix sodium with potassium chloride, and nothing happens. Why does one swap work and not the other?`,
+    S(`The rule.`),
+    `In a single replacement, the lone element replaces the element in the compound only if it is more reactive. Reactivity is how easily an element reacts.`,
+    S(`Metals give electrons away.`),
+    `Going down a group, each atom has one more energy level, so its atomic radius is bigger. The outer electron is farther from the nucleus and held less tightly, so it is given away more easily. Electronegativity, how strongly an atom pulls on electrons, goes down. So metals get more reactive down the group: ${K} is more reactive than ${NA}, and ${NA} is more reactive than ${LI}.`,
+    S(`Halogens steal electrons.`),
+    `A small halogen atom has its outer energy level close to the nucleus, so it pulls an extra electron in strongly. It has a high electronegativity. So halogens get less reactive down the group: ${F}, then ${CL}, then ${BR}. That is why ${EQ2} happens, but bromine and magnesium chloride do not react.`,
+    `Francium, at the bottom of Group 1, is the most reactive metal of all. ${EQ3} would happen, but lithium and francium chloride would not.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    `When potassium is mixed with sodium chloride, potassium displaces sodium: ${EQ1}. When sodium is mixed with potassium chloride, however, no reaction occurs. Why does one exchange proceed while the other does not?`,
+    S(`The governing rule.`),
+    `In a single replacement reaction, the lone element displaces the element in the compound only if it is more reactive. Reactivity describes how readily an element undergoes chemical change.`,
+    S(`Metals give electrons away.`),
+    `Moving down a group, each atom gains an additional energy level, so its atomic radius increases. The outermost electron lies farther from the nucleus and is held less tightly, so it is given away more readily. Electronegativity, the strength with which an atom attracts electrons, decreases accordingly. Metals therefore become more reactive down a group: ${K} is more reactive than ${NA}, which is in turn more reactive than ${LI}.`,
+    S(`Halogens steal electrons.`),
+    `A small halogen atom holds its outer energy level close to the nucleus, so it attracts an additional electron strongly and has a high electronegativity. Halogens therefore become less reactive down the group: ${F}, then ${CL}, then ${BR}. This explains why ${EQ2} proceeds, whereas bromine does not react with magnesium chloride.`,
+    `Francium, at the bottom of Group 1, is the most reactive metal of all: ${EQ3} would proceed, but lithium would not react with francium chloride.`,
+    {fig:'TABLE1'}, {fig:'FIG1'} ]}
+];
+/* Figure 1: Li, Na, K drawn with one ring per energy level and one valence electron each. Clickable atoms. */
+function fig1(hot){
+  const INK = 'var(--text)', BLU = '#1F5FBF', DIM = 'var(--text-dim)';
+  const atom = (sym, name, p, r, cx, cy) => {
+    const R = i => 12 + 13 * i; let g = '';
+    for(let i = 1; i <= p; i++) g += `<circle cx="${cx}" cy="${cy}" r="${R(i)}" fill="none" stroke="${INK}" stroke-opacity="${i === p ? .6 : .25}" stroke-width="${i === p ? 2 : 1.5}"/>`;
+    const t = -Math.PI / 4; g += `<circle cx="${(cx + R(p) * Math.cos(t)).toFixed(1)}" cy="${(cy + R(p) * Math.sin(t)).toFixed(1)}" r="6" fill="${BLU}"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="14" fill="${INK}"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-family="Inter, Arial" font-size="13" font-weight="800" fill="var(--surface, #fff)">${sym}</text>`;
+    g += `<text x="${cx}" y="${cy + 92}" text-anchor="middle" font-family="Inter, Arial" font-size="15" font-weight="700" fill="${INK}">${name}</text><text x="${cx}" y="${cy + 110}" text-anchor="middle" font-family="Inter, Arial" font-size="13" fill="${DIM}">${p} energy levels · ${r} pm</text>`;
+    return g;
+  };
+  const s = atom('Li', 'lithium', 2, 152, 100, 90) + atom('Na', 'sodium', 3, 186, 290, 90) + atom('K', 'potassium', 4, 227, 480, 90);
+  const spots = hot ? [['a', 'Lithium atom', 100], ['b', 'Sodium atom', 290], ['c', 'Potassium atom', 480]]
+    .map(([v, l, x]) => `<g class="spot" data-v="${v}" tabindex="0" role="button" aria-label="${l}"><rect x="${x - 72}" y="14" width="144" height="150" rx="14"/></g>`).join('') : '';
+  return `<svg viewBox="0 0 580 215" width="580" height="215" role="img" aria-label="Lithium, sodium and potassium atoms. Lithium has 2 energy levels, sodium 3, potassium 4. Each has one valence electron on its outer ring.">${s}${spots}</svg>`;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Two families</p>
+<table class="data"><tr><th>Element</th><th>Energy levels</th><th>Atomic radius (pm)</th><th>Electronegativity</th></tr>
+<tr><td>Li</td><td>2</td><td>152</td><td>0.98</td></tr><tr><td>Na</td><td>3</td><td>186</td><td>0.93</td></tr><tr><td>K</td><td>4</td><td>227</td><td>0.82</td></tr>
+<tr><td>F</td><td>2</td><td>64</td><td>3.98</td></tr><tr><td>Cl</td><td>3</td><td>99</td><td>3.16</td></tr><tr><td>Br</td><td>4</td><td>114</td><td>2.96</td></tr></table></div>`,
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Three Group 1 atoms</p>{{FIG1}}</div>`,
+};
+const L = { id: 'PS1-2_L13_READALOUD', num: 13, title: 'Who Wins the Swap?', target: TARGET, terms: TERMS, levels: LEVELS,
+  questions: [
+    { type:'hot', fig:'FIG1', q:'In <b>Figure 1</b>, click the atom whose outer electron is held <b>least tightly</b>.', ans:'c',
+      why:'Potassium has the most energy levels, so its outer electron is farthest from the nucleus and held least tightly. That makes potassium the most reactive of the three.' },
+    { type:'choice', q:'Which single replacement <b>happens</b>?', ans:'b', opts:[
+      ['a','Br₂ + CaCl₂ → CaBr₂ + Cl₂'],
+      ['b','F₂ + CaCl₂ → CaF₂ + Cl₂'],
+      ['c','Cl₂ + CaF₂ → CaCl₂ + F₂'],
+      ['d','Br₂ + MgCl₂ → MgBr₂ + Cl₂'] ],
+      why:'Fluorine is the smallest halogen, so it is the most reactive. Only a more reactive halogen can push out the one in the compound: F₂ pushes out Cl₂.' },
+    { type:'check', rowHead:'Reaction', q:'Decide whether each single replacement happens.', cols:['Happens','No reaction'],
+      rows:[ ['Ca + MgCl₂ → ?',[1,0]], ['Li + NaCl → ?',[0,1]], ['K + LiF → ?',[1,0]], ['Cl₂ + MgF₂ → ?',[0,1]] ],
+      why:'Ca is below Mg and K is below Li, so they are more reactive and the swap happens. Li is above Na, and Cl is below F, so they are less reactive and nothing happens.' },
+    { type:'multi', pick:2, q:'A student says, “Sodium is more reactive than potassium because sodium is smaller.” Select <b>two</b> statements from the reading that show the student is wrong.', ans:['b','d'], opts:[
+      ['a','Reactivity is how easily an element reacts.'],
+      ['b','The outer electron is farther from the nucleus and held less tightly, so it is given away more easily.'],
+      ['c','A small halogen atom has its outer energy level close to the nucleus, so it pulls an extra electron in strongly.'],
+      ['d','So metals get more reactive down the group.'],
+      ['e','Halogens steal electrons.'] ],
+      why:'For metals, bigger is more reactive: potassium’s outer electron is farther out and easier to give away. “Smaller is more reactive” is true only for halogens.' }
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
 
 /* =====================================================================
    WORD ALIGNMENT ENGINE (pure: no DOM, no microphone, no lesson content)
@@ -479,7 +1332,7 @@ const Aligner = (() => {
   }
   // ---- speech text → normalized word list ----
   function speechWords(text) {
-    return String(text).replace(/\+/g, ' plus ').replace(/[→=]/g, ' yields ').replace(/-/g, ' ').split(/\s+/).map(norm).filter(Boolean);
+    return String(text).replace(/\+/g, ' plus ').replace(/→/g, ' yields ').replace(/=/g, ' equals ').replace(/-/g, ' ').split(/\s+/).map(norm).filter(Boolean);
   }
 
   // ---- similarity ----
@@ -637,7 +1490,7 @@ const Session = {
     const blocks = LESSON.levels[level].blocks;
     this.level = level; this.tokens = []; this.blocks = [];
     blocks.forEach(b => {
-      if (typeof b === 'string') { const t = Aligner.tokenize(b); this.blocks.push({ start: this.tokens.length, n: t.length }); this.tokens.push(...t); }
+      if (typeof b === 'string' || b.text) { const t = Aligner.tokenize(b.text || b); this.blocks.push({ start: this.tokens.length, n: t.length, cls: b.cls || '' }); this.tokens.push(...t); }
       else this.blocks.push({ fig: b.fig });
     });
     this.state = this.tokens.map(t => t.optional ? 'opt' : '');
@@ -943,10 +1796,10 @@ const UI = {
     const termWords = new Set(LESSON.terms.flatMap(t => t.split(' ').map(Aligner.norm)).filter(w => w.length > 3));
     S.blocks.forEach(b => {
       if (b.fig) { h += FIGS[b.fig](false); return; }
-      let p = '<p>';
+      let p = b.cls ? `<p class="${b.cls}">` : '<p>';
       for (let i = b.start; i < b.start + b.n; i++) { const t = S.tokens[i];
-        const punct = !t.chem && !/[\w₀-₉]/.test(t.display);
-        p += `${i > b.start && !punct ? ' ' : ''}<span class="w${termWords.has(t.norm) && !t.chem ? ' term' : ''}${t.chem ? ' chem' : ''}${t.optional ? ' opt' : ''}" data-i="${i}">${esc(t.display)}</span>`; }
+        const closing = !t.chem && /^[.,;:!?)\]”’]+$/.test(t.display), opening = i > b.start && /^[(*“‘\[]+$/.test(S.tokens[i - 1].display);
+        p += `${i > b.start && !closing && !opening ? ' ' : ''}<span class="w${termWords.has(t.norm) && !t.chem ? ' term' : ''}${t.chem ? ' chem' : ''}${t.optional ? ' opt' : ''}" data-i="${i}">${esc(t.display)}</span>`; }
       h += p + '</p>';
     });
     $('#passage').innerHTML = h; this.words(true);
