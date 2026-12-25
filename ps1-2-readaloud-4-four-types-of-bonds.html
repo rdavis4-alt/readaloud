@@ -52,7 +52,7 @@
   .tab.wrong{background:var(--danger); border-color:var(--danger); color:#fff;}
   .qcard{border:1px solid var(--line); border-radius:.7rem; padding:1rem 1.1rem; background:var(--surface-solid); box-shadow:var(--shadow);}
   .qnum{display:inline-block; background:var(--info); color:#fff; font-family:'Space Grotesk',sans-serif; font-weight:700; border-radius:.35rem; padding:.05rem .55rem; margin-bottom:.5rem;}
-  .qtext{display:flex; gap:.5rem; align-items:flex-start; font-weight:600; margin:0 0 .8rem;}
+  .qtext{display:block; font-weight:600; margin:0 0 .8rem; line-height:1.5;}
   .option{display:flex; align-items:center; gap:.65rem; padding:.55rem .7rem; border:1px solid var(--line); border-radius:.5rem; margin-bottom:.45rem; cursor:pointer; font-size:.93rem; background:var(--surface-solid);}
   .option:hover{border-color:var(--accent);} .option.picked{border-color:var(--accent); background:var(--surface-2);}
   .option input{accent-color:var(--accent); width:1rem; height:1rem; flex-shrink:0;}
@@ -116,6 +116,7 @@
   .lock .big{font-size:2rem;}
   #doneMsg{border-left:4px solid var(--accent-2); background:color-mix(in srgb, var(--accent-2) 10%, var(--surface-solid)); padding:.6rem .8rem; border-radius:.4rem; margin-bottom:.8rem; font-weight:600;}
   #skipBtn{position:sticky; bottom:.5rem; margin-top:.5rem;}
+  #helpHint{position:sticky; bottom:3.2rem; margin:.5rem 0 0; padding:.45rem .7rem; border-radius:.5rem; background:var(--surface-2); border:1px solid var(--accent); font-size:.9rem;}
   details.panel{margin-top:1rem; border:1px solid var(--line); border-radius:.6rem; background:var(--surface-2); font-size:.85rem;}
   details.panel summary{cursor:pointer; padding:.5rem .8rem; font-family:'Space Grotesk',sans-serif; font-weight:700;}
   details.panel .in{padding:.2rem .8rem .8rem;}
@@ -161,6 +162,7 @@
     <div class="note" id="localNote"></div>
     <div class="legend"><span><span style="background:var(--cur)">yellow</span> read this word next</span><span><span style="background:var(--ind)">blue</span> you read it</span><span><span style="background:var(--ast)">orange</span> read with help</span><span>Tap any word to hear it.</span></div>
     <div id="passage"></div>
+    <p class="hide" id="helpHint"></p>
     <button class="btn hide" id="skipBtn" type="button">Skip ▸</button>
   </section>
   <section class="pane" aria-label="Questions">
@@ -290,8 +292,8 @@ const MG = '[[Mg|magnesium]]', CL2 = '[[Cl₂|chlorine|chlorine gas]]', MGCL2 = 
 const PLUS = '[[+|plus|and]]', ARROW = '[[→|yields|yield|makes|make|produces|forms|gives|arrow]]';
 const EQ = `${MG} ${PLUS} ${CL2} ${ARROW} ${MGCL2}`;
 const O2 = '[[O₂|O two|oxygen|oxygen gas]]', N2 = '[[N₂|N two|nitrogen|nitrogen gas]]', CL2B = '[[Cl₂|C L two|chlorine|chlorine gas]]';
-const MG2 = '[[Mg²⁺|magnesium two plus|magnesium plus two|magnesium ion|M G two plus]]';
-const CLM = '[[Cl⁻|chloride|chloride ion|chlorine minus|chlorine ion|chlorine one minus|C L minus]]';
+const MG2 = '[[Mg²⁺|magnesium two plus|magnesium plus two|magnesium ion|magnesium two|M G two plus|M G two|M G plus two]]';
+const CLM = '[[Cl⁻|chloride|chloride ion|chlorine minus|chlorine ion|chlorine one minus|chlorine negative|C L minus|C L negative]]';
 const L = {
   id: 'PS1-2_L6_READALOUD', num: 6,
   title: 'What the Arrow Says',
@@ -543,6 +545,14 @@ const Aligner = (() => {
     return best;
   }
   const nextReq = (T, j) => { while (j < T.length && T[j].optional) j++; return j; };
+  // After the voice helped with a word, accept a close attempt at it (short words and formulas are hard
+  // for the recognizer when said alone): same sound key, one letter off, or any key word of a formula phrase.
+  function looseHelped(tok, w) {
+    if (tok.chem) return tok.phrases.some(pw => pw.some(x => x.length >= 4 && (x === w || lev(x, w) <= 1))) || tok.joined.some(j => j.length >= 2 && (j.startsWith(w) || w.startsWith(j)));
+    let e = tok.norm; if (!e || !w) return false;
+    const spelled = Object.keys(NUM).find(k => NUM[k] === e); if (spelled) e = spelled;     // "2" → "two", so "tu" counts
+    return lev(e, w) <= 1 || (e.length >= 3 && soundKey(e) === soundKey(w)) || (e.length >= 5 && w.slice(0, 4) === e.slice(0, 4));
+  }
 
   /* Align spoken words W against tokens T starting at cursor `start`.
      Returns { cursor, events:[{type:'match'|'bridge'|'ignore'|'repeat', idx?, word?, why}] } */
@@ -552,7 +562,8 @@ const Aligner = (() => {
       if (p >= T.length) { ev.push({ type: 'ignore', word: W[i], why: 'passage finished' }); continue; }
       // repeat of the word just read (and not also the expected word)
       let prevIdx = p - 1; while (prevIdx >= 0 && T[prevIdx].optional) prevIdx--;
-      const atCur = matchAt(T, p, W, i, cfg, true);
+      let atCur = matchAt(T, p, W, i, cfg, true);
+      if (!atCur && cfg.helped && cfg.helped.has(p) && looseHelped(T[p], W[i])) atCur = { s: 0.8, used: 1, exp: 1 };
       if (!atCur && prevIdx >= 0 && (T[prevIdx].chem ? (matchPhrase(T[prevIdx], W, i, cfg, false) || {}).s >= 0.95 : score(T[prevIdx], W[i], cfg) >= 0.95)) { ev.push({ type: 'repeat', word: W[i], idx: prevIdx, why: 'repeated the last word' }); continue; }
       if (atCur) {
         for (let e = 0; e < atCur.exp; e++) ev.push({ type: 'match', idx: nextReq(T, p + e), word: W.slice(i, i + atCur.used).join(' '), s: atCur.s });
@@ -563,7 +574,7 @@ const Aligner = (() => {
       for (let k = 1; k <= cfg.lookahead; k++) {
         skipped.push(j); j = nextReq(T, j + 1); if (j >= T.length) break;
         const m = matchAt(T, j, W, i, cfg); if (!m) continue;
-        const allShort = skipped.every(x => FUNCTION_WORDS.has(T[x].norm) || T[x].norm.length <= 2);
+        const allShort = skipped.every(x => FUNCTION_WORDS.has(T[x].norm) || T[x].norm.length <= 2 || (cfg.helped && cfg.helped.has(x)));
         const strong = T[j].norm.length >= 5 && m.s >= cfg.strongMatch;
         const nj = nextReq(T, j + m.exp), wi = i + m.used;
         const anchored = wi < W.length && nj < T.length && !!matchAt(T, nj, W, wi, cfg);
@@ -600,7 +611,7 @@ const CONFIG = {
   AUTO_ASSIST: true,
   QUIET_MS: 1400,               // ...but only after this long with no speech results (recognition latency)
   TTS_RATE: 0.85,
-  RESUME_AFTER_TTS_MS: 350,     // gap between the voice ending and the mic coming back
+  RESUME_AFTER_TTS_MS: 150,     // gap between the voice ending and the mic coming back
   MANUAL_AFTER_ASSISTS: 2,      // "Skip this word" appears after this many helps on one word...
   MANUAL_AFTER_MS: 12000,       // ...or after this long stuck on one word
   ALIGN: { tolerance: 0.72, lookahead: 4, strongMatch: 0.85, resyncWindow: 14 },
@@ -650,7 +661,7 @@ const Session = {
     if (this.segDone.has(segKey)) { devLog('dup', `ignored repeat of finished segment "${text}"`); return; }
     if (!this.segStart.has(segKey)) this.segStart.set(segKey, this.cursor);
     const W = Aligner.speechWords(text);
-    const res = Aligner.alignSegment(this.tokens, W, this.segStart.get(segKey), CONFIG.ALIGN);
+    const res = Aligner.alignSegment(this.tokens, W, this.segStart.get(segKey), Object.assign({ helped: this.assistPending }, CONFIG.ALIGN));
     let changed = false;
     res.events.forEach(e => {
       if ((e.type === 'match' || e.type === 'bridge') && this.state[e.idx] === '') {
@@ -987,6 +998,8 @@ const UI = {
   skipBtn() {
     const S = Session, i = S.cursor, b = $('#skipBtn'); if (!b) return;
     const show = Assist.armed && !S.complete && Rec.want && i < S.tokens.length && (S.assistCount[i] >= CONFIG.MANUAL_AFTER_ASSISTS || Date.now() - S.lastProgressAt >= CONFIG.MANUAL_AFTER_MS);
+    const h = $('#helpHint'); if (h) { const on = !S.complete && Rec.want && S.assistPending.has(i);
+      h.classList.toggle('hide', !on); if (on) h.innerHTML = `💡 Say “<b>${esc(S.tokens[i].chem ? S.tokens[i].shown : S.tokens[i].display.replace(/[^\w₀-₉'’-]/g, ''))}</b>” and <b>keep reading</b>. The next words will move you on.`; }
     b.classList.toggle('hide', !show); if (show) b.textContent = `Skip “${S.tokens[i].chem ? S.tokens[i].shown : S.tokens[i].display.replace(/[^\w₀-₉'’-]/g, '')}” ▸`;
   },
   dev() {
@@ -1058,6 +1071,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const want = new URLSearchParams(location.search).get('lesson');
   LESSON = LESSONS[String(Number(want))] || null;
   if (!LESSON) { showMenu(); return; }
+  if (!new URLSearchParams(location.search).has('teacher')) $$('details.panel').forEach(d => d.remove());
   FIGS = LESSON.figs; document.title = `Read-Aloud · Lesson ${LESSON.num} · ${LESSON.title}`;
   $('#eyebrow').textContent = `PS1-2 · Lesson ${LESSON.num} · Read-Aloud`;
   $('#title').textContent = LESSON.title; $('#target').textContent = LESSON.target;
@@ -1068,22 +1082,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#passage').addEventListener('click', e => { const w = e.target.closest('.w'); if (!w || w.classList.contains('opt')) return; Assist.say(+w.dataset.i, 'clicked'); });
   $('#micBtn').onclick = micClick;
   $('#skipBtn').onclick = () => Session.manualAdvance();
-  $('#override').onclick = async () => { if (await confirmBox('<h3>Teacher / testing override</h3><p>Unlock the questions without finishing the reading? Use this for accommodations, microphone problems, or testing. It is recorded as <code>overrideUsed: true</code>.</p>', 'Unlock questions')) Unlock.finish('override'); };
+  if ($('#dev')) $('#override').onclick = async () => { if (await confirmBox('<h3>Teacher / testing override</h3><p>Unlock the questions without finishing the reading? Use this for accommodations, microphone problems, or testing. It is recorded as <code>overrideUsed: true</code>.</p>', 'Unlock questions')) Unlock.finish('override'); };
   $('#resetBtn').onclick = async () => { if (await confirmBox('<h3>Reset the activity?</h3><p>Reading progress, answers and analytics start over.</p>', 'Reset')) { DEV.log = []; DEV.errors = []; DEV.restarts = 0; startLevel(Session.level); } };
   $('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; Q.st.i = t.dataset.i === 'r' ? 'r' : +t.dataset.i; Q.render(); });
   $('#localNote').addEventListener('click', e => { if (e.target.id === 'installBtn') Rec.installLocal(); });
   $('#themeBtn').onclick = () => { const r = document.documentElement, d = r.getAttribute('data-theme') === 'dark'; r.setAttribute('data-theme', d ? 'light' : 'dark'); };
   // simulated speech: SAME Session.ingest → SAME Aligner as the microphone
   let simSeg = 0, simOpen = null;
-  $('#simFinal').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; const k = simOpen || `sim${++simSeg}`; simOpen = null; DEV.lastHeard = t; DEV.lastFinal = t; Session.ingest(k, t, true, 'sim'); devLog('sim', `final: "${t}"`); };
-  $('#simInterim').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; simOpen = simOpen || `sim${++simSeg}`; DEV.lastHeard = t; Session.ingest(simOpen, t, false, 'sim'); devLog('sim', `interim: "${t}"`); };
-  $('#simWords').onclick = async () => { const ws = $('#simText').value.split(/\s+/).filter(Boolean); for (const w of ws) { Session.ingest(`sim${++simSeg}`, w, true, 'sim'); await new Promise(r => setTimeout(r, 120)); } devLog('sim', `${ws.length} words one at a time`); };
-  $('#simDup').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; const k = `sim${++simSeg}`; Session.ingest(k, t, false, 'sim'); Session.ingest(k, t, false, 'sim'); Session.ingest(k, t, true, 'sim'); Session.ingest(k, t, true, 'sim'); devLog('sim', `same text sent as interim ×2 and final ×2: "${t}"`); };
-  $('#simNext').onclick = () => { const S = Session; const words = []; for (let i = S.cursor; i < S.tokens.length && words.length < 12; i++) if (!S.tokens[i].optional) words.push(S.tokens[i].say || S.tokens[i].display); $('#simText').value = words.join(' '); };
-  $('#copyJson').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(Session.results(), null, 2)); $('#copyJson').textContent = 'Copied ✓'; } catch (e) { $('#copyJson').textContent = 'Copy blocked: select the text'; } setTimeout(() => $('#copyJson').textContent = 'Copy results JSON', 1500); };
-  $('#dev').addEventListener('toggle', () => UI.dev());
+  if ($('#dev')) $('#simFinal').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; const k = simOpen || `sim${++simSeg}`; simOpen = null; DEV.lastHeard = t; DEV.lastFinal = t; Session.ingest(k, t, true, 'sim'); devLog('sim', `final: "${t}"`); };
+  if ($('#dev')) $('#simInterim').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; simOpen = simOpen || `sim${++simSeg}`; DEV.lastHeard = t; Session.ingest(simOpen, t, false, 'sim'); devLog('sim', `interim: "${t}"`); };
+  if ($('#dev')) $('#simWords').onclick = async () => { const ws = $('#simText').value.split(/\s+/).filter(Boolean); for (const w of ws) { Session.ingest(`sim${++simSeg}`, w, true, 'sim'); await new Promise(r => setTimeout(r, 120)); } devLog('sim', `${ws.length} words one at a time`); };
+  if ($('#dev')) $('#simDup').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; const k = `sim${++simSeg}`; Session.ingest(k, t, false, 'sim'); Session.ingest(k, t, false, 'sim'); Session.ingest(k, t, true, 'sim'); Session.ingest(k, t, true, 'sim'); devLog('sim', `same text sent as interim ×2 and final ×2: "${t}"`); };
+  if ($('#dev')) $('#simNext').onclick = () => { const S = Session; const words = []; for (let i = S.cursor; i < S.tokens.length && words.length < 12; i++) if (!S.tokens[i].optional) words.push(S.tokens[i].say || S.tokens[i].display); $('#simText').value = words.join(' '); };
+  if ($('#dev')) $('#copyJson').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(Session.results(), null, 2)); $('#copyJson').textContent = 'Copied ✓'; } catch (e) { $('#copyJson').textContent = 'Copy blocked: select the text'; } setTimeout(() => $('#copyJson').textContent = 'Copy results JSON', 1500); };
+  if ($('#dev')) $('#dev').addEventListener('toggle', () => UI.dev());
   if (window.speechSynthesis) { Assist.loadVoices(); speechSynthesis.onvoiceschanged = () => Assist.loadVoices(); }
-  UI.settings(); startLevel(2);
+  if ($('#settings')) UI.settings(); startLevel(2);
   await Rec.probePerm(); UI.mic(); devLog('init', `recognition: ${Rec.SR ? 'yes' : 'no'} · on-device: ${Rec.localStatus} · secure context: ${window.isSecureContext}`);
   setInterval(() => Assist.tick(), 250);
 });
