@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Read-Aloud · Four Ways to Hold On</title>
+<title>PS1-2 Read-Alouds</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -129,12 +129,26 @@
   #modal .box{background:var(--surface-solid); color:var(--text); border-radius:.8rem; padding:1.1rem 1.3rem; max-width:30rem; box-shadow:var(--shadow);}
   #modal h3{margin:0 0 .5rem; font-family:'Space Grotesk',sans-serif;}
   @media (max-width:760px){ .split{height:auto;} }
+
+  .w.chem{font-weight:700; letter-spacing:.01em; padding:0 .12em;}
+  .w.s-opt{color:var(--text-dim); cursor:default;}
+  #menu{display:none; max-width:760px; margin:2rem auto; padding:0 16px;}
+  body.menu-only #menu{display:block;} body.menu-only > header, body.menu-only > .bar2, body.menu-only > main, body.menu-only #modal{display:none!important;}
+  .mgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:.7rem; margin-top:1rem;}
+  .mcard{display:flex; flex-direction:column; gap:.2rem; padding:.9rem 1rem; border:1px solid var(--line); border-radius:.7rem; background:var(--surface-solid); color:var(--text); text-decoration:none;}
+  .mcard:hover{border-color:var(--accent);} .mcard span{font-size:.78rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em;}
+  .donecard{border:2px solid var(--accent-2); border-radius:.8rem; padding:.8rem 1rem; background:var(--surface-2); margin-bottom:.8rem;}
+  .donecard .dk{font-weight:800; color:var(--accent-2); font-size:1.4rem;} .donecard .dt{font-weight:700; font-size:1.05rem;}
+  .donecard .ds{margin:.2rem 0; font-size:.95rem;} .donecard .df{font-size:.85rem; color:var(--text-dim);}
+  a.btn{text-decoration:none; display:inline-flex; align-items:center;}
 </style>
 </head>
+
+<div id="menu"></div>
 <body>
 <header class="top">
-  <div><div class="eyebrow">PS1-2 · Lesson 4 · Read-Aloud (prototype)</div><h1 id="title"></h1></div>
-  <div class="grp" style="display:flex;gap:.4rem"><button class="btn ghost small" id="resetBtn" type="button">↺ Reset</button><button class="btn ghost small theme-t" id="themeBtn" type="button">◐ Theme</button></div>
+  <div><div class="eyebrow" id="eyebrow">PS1-2 · Read-Aloud</div><h1 id="title"></h1></div>
+  <div class="grp" style="display:flex;gap:.4rem"><a class="btn ghost small" href="?" id="allBtn">☰ All lessons</a><button class="btn ghost small" id="resetBtn" type="button">↺ Reset</button><button class="btn ghost small theme-t" id="themeBtn" type="button">◐ Theme</button></div>
 </header>
 <div class="bar2" role="toolbar" aria-label="Reading controls">
   <div class="grp"><span class="sg">Reading level:</span><span id="levels"></span></div>
@@ -180,8 +194,13 @@
    questions: same for every level (reading level never changes the
    science). Types: hot, choice, multi (pick N), check (grid).
    ===================================================================== */
-const LESSON = {
-  id: 'PS1-2_L4_READALOUD',
+/*   [[shown|said|said]] = chemistry tag: shows the formula, listens for any spoken phrase (12/25).
+   The page opens ?lesson=N; with no number it shows the lesson menu. */
+const LESSONS = {};
+let LESSON = null, FIGS = {};
+LESSONS['4'] = (() => {
+const L = {
+  id: 'PS1-2_L4_READALOUD', num: 4,
   unit: 'PS1-2',
   title: 'Four Ways to Hold On',
   target: 'I can tell whether a bond is ionic, covalent, metallic, or a hydrogen bond.',
@@ -254,7 +273,7 @@ function fig1(hot){
   const spots = spot('cov1','solid line inside the left molecule',-158,-6,46,40) + spot('hb','dotted line between the two molecules',-78,6,72,40) + spot('cov2','solid line inside the right molecule',36,-14,40,44);
   return `<svg viewBox="-260 -70 400 170" width="400" height="170" role="img" aria-label="Two water molecules. A dotted line joins a hydrogen of the left molecule to the oxygen of the right molecule. Oxygen atoms are marked slightly negative and hydrogen atoms slightly positive.">${s}${hot?spots:''}</svg>`;
 }
-const FIGS = {
+L.figs = {
   FIG1: hot => hot ? fig1(true) : `<div class="fig"><p class="fig-title">Figure 1. Two water molecules</p>${fig1(false)}<p class="fig-cap">Each water molecule has 2 solid lines. δ+ means slightly positive; δ− means slightly negative.</p></div>`,
   TABLE1: () => `<div class="fig"><p class="fig-title">Table 1. Boiling points of five small molecules</p>
 <table class="data"><tr><th>Substance</th><th>H bonded to</th><th>Hydrogen bonds?</th><th>Boiling point (°C)</th></tr>
@@ -262,6 +281,106 @@ const FIGS = {
 <tr><td>Ammonia (NH₃)</td><td>N</td><td>Yes</td><td>−33</td></tr><tr><td>Hydrogen sulfide (H₂S)</td><td>S</td><td>No</td><td>−60</td></tr>
 <tr><td>Methane (CH₄)</td><td>C</td><td>No</td><td>−162</td></tr></table></div>`
 };
+return L;
+})();
+LESSONS['6'] = (() => {
+/* Chemistry tags used in every level: the page SHOWS the formula and LISTENS for the words after each bar.
+   The formula read letter by letter (“M G C L 2”) is accepted automatically. */
+const MG = '[[Mg|magnesium]]', CL2 = '[[Cl₂|chlorine|chlorine gas]]', MGCL2 = '[[MgCl₂|magnesium chloride]]';
+const PLUS = '[[+|plus|and]]', ARROW = '[[→|yields|yield|makes|make|produces|forms|gives|arrow]]';
+const EQ = `${MG} ${PLUS} ${CL2} ${ARROW} ${MGCL2}`;
+const O2 = '[[O₂|O two|oxygen|oxygen gas]]', N2 = '[[N₂|N two|nitrogen|nitrogen gas]]', CL2B = '[[Cl₂|C L two|chlorine|chlorine gas]]';
+const MG2 = '[[Mg²⁺|magnesium two plus|magnesium plus two|magnesium ion|M G two plus]]';
+const CLM = '[[Cl⁻|chloride|chloride ion|chlorine minus|chlorine ion|chlorine one minus|C L minus]]';
+const L = {
+  id: 'PS1-2_L6_READALOUD', num: 6,
+  title: 'What the Arrow Says',
+  target: 'I can read a chemical equation: reactants, products, subscripts, elements and compounds.',
+  terms: ['chemical equation','chemical reaction','yield sign','reactants','products','subscript','ratio','element','compound','cation','anion'],
+  levels: [
+    { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+      `Chemists use a short way to write a reaction. It is called a chemical equation. Here is one: ${EQ}. In a chemical reaction, atoms move around. They make new substances.`,
+      `Look at the arrow. It is called the yield sign. It means “makes.” The things on the left are the reactants. They are what you start with. The things on the right are the products. They are what you end with. A plus sign means “and.” So you read it like this: “Magnesium and chlorine make magnesium chloride.”`,
+      `Some symbols have a small number after them. That number is a subscript. It tells how many atoms there are. No number means 1 atom. Look at ${MGCL2}. It has one magnesium atom. It has two chlorine atoms. That is a ratio of 1 to 2. Table 1 shows more.`,
+      {fig:'TABLE1'},
+      `Each thing in an equation is an element or a compound. An element has only one kind of atom. Its formula has one capital letter. A compound has two or more kinds of atoms bonded together. Its formula has two or more capital letters. Some elements come in pairs. Chlorine gas is ${CL2B}. Oxygen gas is ${O2}. They have two atoms, but only one kind. So they are still elements.`,
+      `Some compounds have a metal and a nonmetal. They are made of ions. In ${MGCL2}, magnesium gave away 2 electrons. It became ${MG2}. It is a cation. A cation is a positive ion. Each chlorine stole 1 electron. It became ${CLM}. It is an anion. An anion is a negative ion.`,
+      `Figure 1 shows one more reaction. Potassium metal reacts with sodium chloride.`,
+      {fig:'FIG1'} ]},
+    { name:'Level 2', note:'About 5th-grade reading', blocks:[
+      `Chemists have a short way to write about reactions. Instead of writing, “Magnesium metal reacts with chlorine gas and makes a white solid,” they write a chemical equation: ${EQ}. A chemical equation describes a chemical reaction. In a chemical reaction, atoms rearrange to make new substances.`,
+      `The arrow in the middle is called the yield sign. It means “yields” or “makes.” The substances on the left side are the reactants. They are what you start with. The substances on the right side are the products. They are what forms. A plus sign means “and.” So this equation says, “Magnesium and chlorine yield magnesium chloride.”`,
+      `Sometimes a small number is written after a symbol. This number is called a subscript. It tells how many atoms of that element are in one unit. If there is no number, there is only 1 atom. ${MGCL2} has one magnesium atom for every two chlorine atoms. That is a ratio of 1 to 2. Table 1 shows more examples.`,
+      {fig:'TABLE1'},
+      `Every substance in an equation is either an element or a compound. An element has only one kind of atom, so its formula has only one capital letter. A compound has two or more different elements bonded together, so its formula has two or more capital letters. Some elements come in pairs. Chlorine gas is ${CL2B}, oxygen gas is ${O2}, and nitrogen gas is ${N2}. Each one is a molecule, but it is still an element because it has only one kind of atom.`,
+      `Compounds made of a metal and a nonmetal are built from ions. In ${MGCL2}, magnesium gave away 2 electrons and became ${MG2}. It is a cation, which is a positive ion. Each chlorine atom stole 1 electron and became ${CLM}. It is an anion, which is a negative ion.`,
+      `Figure 1 shows another reaction, between potassium metal and sodium chloride.`,
+      {fig:'FIG1'} ]},
+    { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+      `Chemists do not write, “Magnesium metal reacts with chlorine gas and makes a white solid.” They write a chemical equation: ${EQ}. A chemical equation describes a chemical reaction, where atoms rearrange to make new substances.`,
+      `The arrow is the yield sign. It means “yields” or “makes.” The substances on the left are the reactants, what you start with. The substances on the right are the products, what forms. A plus sign means “and.” So the equation reads, “Magnesium and chlorine yield magnesium chloride.”`,
+      `A small number written after a symbol is a subscript. It tells how many atoms of that element are in one unit. No number means 1. ${MGCL2} has one magnesium atom for every two chlorine atoms, a ratio of 1 to 2 {(Table 1).}`,
+      {fig:'TABLE1'},
+      `Every substance in an equation is an element or a compound. An element has only one kind of atom, so its formula has one capital letter. A compound has two or more different elements bonded together, so its formula has two or more capital letters. Some elements come in pairs. Chlorine gas is ${CL2B}, oxygen gas is ${O2}, and nitrogen gas is ${N2}. Each is a molecule, but it is still an element.`,
+      `Compounds made of a metal and a nonmetal are built from ions. In ${MGCL2}, magnesium gave away 2 electrons and became ${MG2}, a cation, which is a positive ion. Each chlorine stole 1 electron and became ${CLM}, an anion, which is a negative ion.`,
+      `Figure 1 shows another reaction: potassium metal and sodium chloride.`,
+      {fig:'FIG1'} ]},
+    { name:'Level 4', note:'College-level reading', blocks:[
+      `Rather than writing a sentence such as “Magnesium metal reacts with chlorine gas to produce a white solid,” chemists condense the description into a chemical equation: ${EQ}. A chemical equation is a symbolic representation of a chemical reaction, a process in which atoms are rearranged to form new substances.`,
+      `The arrow, known as the yield sign, signifies “yields” or “produces.” The substances to its left are the reactants, the starting materials; the substances to its right are the products, the substances that form. A plus sign denotes “and.” Read aloud, the equation states, “Magnesium and chlorine yield magnesium chloride.”`,
+      `A small number written after a chemical symbol is a subscript. It indicates how many atoms of that element are present in one unit of the substance, and the absence of a subscript indicates a single atom. Thus ${MGCL2} contains one magnesium atom for every two chlorine atoms, a ratio of 1 to 2, as summarized in Table 1.`,
+      {fig:'TABLE1'},
+      `Every substance in an equation can be classified as either an element or a compound. An element consists of only one kind of atom, so its formula contains a single capital letter. A compound consists of two or more different elements chemically bonded together, so its formula contains two or more capital letters. Several elements exist naturally as pairs of atoms: chlorine gas is ${CL2B}, oxygen gas is ${O2}, and nitrogen gas is ${N2}. Although each of these is a molecule, it remains an element because it contains only one kind of atom.`,
+      `Compounds formed from a metal and a nonmetal are composed of ions. In ${MGCL2}, each magnesium atom gave away 2 electrons to become ${MG2}, a cation, or positively charged ion. Each chlorine atom stole 1 electron to become ${CLM}, an anion, or negatively charged ion. These opposite charges attract, holding the compound together.`,
+      `Figure 1 presents a second reaction, between potassium metal and sodium chloride.`,
+      {fig:'FIG1'} ]}
+  ],
+  questions: [
+    { type:'hot', fig:'FIG1', q:'In <b>Figure 1</b>, click the <b>product</b> that is an <b>element</b>.', ans:'na',
+      why:'Products are on the right side of the yield sign: KCl and Na. Na has one capital letter, so it is an element. KCl has two capital letters, so it is a compound. K is an element too, but it is a reactant.' },
+    { type:'choice', q:'Use <b>Table 1</b>. Chlorine gas (Cl₂) and carbon dioxide (CO₂) each have 2 atoms of one element. Which statement classifies them correctly?', ans:'a', opts:[
+      ['a','Cl₂ is an element because it has one kind of atom, and CO₂ is a compound because it has two kinds of atoms.'],
+      ['b','Cl₂ is a compound because it has two atoms, and CO₂ is a compound because it has three atoms.'],
+      ['c','Cl₂ is an element because it has one kind of atom, and CO₂ is an element because it has one carbon atom.'],
+      ['d','Cl₂ is a compound because it has two kinds of atoms, and CO₂ is a compound because it has two kinds of atoms.'] ],
+      why:'Count kinds of atoms (capital letters), not atoms. Cl₂ has two atoms but only one kind, so it is still an element. CO₂ has carbon and oxygen bonded together, so it is a compound.' },
+    { type:'check', rowHead:'Substance or ion', q:'Classify each one as an element, a compound, a cation, or an anion.', cols:['Element','Compound','Cation','Anion'],
+      rows:[ ['Oxygen gas (O₂)',[1,0,0,0]], ['Calcium oxide (CaO)',[0,1,0,0]], ['Mg²⁺',[0,0,1,0]], ['Cl⁻',[0,0,0,1]], ['Potassium chloride (KCl)',[0,1,0,0]] ],
+      why:'O₂: one kind of atom, so an element. CaO and KCl: two different elements bonded, so compounds. Mg²⁺ has a positive charge, so it is a cation. Cl⁻ has a negative charge, so it is an anion.' },
+    /* The original said “sentences from the passage”. The four levels word them differently, so the stem says “statements”. */
+    { type:'multi', pick:2, q:'A student says, “In MgCl₂, the 2 means there are two magnesium atoms.” Select <b>two</b> statements from the reading that show the student is wrong.', ans:['b','c'], opts:[
+      ['a','The arrow is the yield sign.'],
+      ['b','A small number written after a symbol is a subscript.'],
+      ['c','MgCl₂ has one magnesium atom for every two chlorine atoms, a ratio of 1 to 2.'],
+      ['d','A plus sign means “and.”'],
+      ['e','Some elements come in pairs.'] ],
+      why:'The 2 comes after Cl, so it counts chlorine atoms. Mg has no number, which means 1. One Mg for every two Cl.' }
+  ]
+};
+
+/* Figure 1: K + NaCl → KCl + Na, each substance in its own box (same as the Lesson 6 reading). */
+function fig1(hot){
+  const terms = [ ['k','K',-250,'potassium (reactant side)'], ['p1','+',-188,null], ['nacl','NaCl',-120,'sodium chloride (reactant side)'], ['ar','→',-30,null],
+                  ['kcl','KCl',58,'potassium chloride (product side)'], ['p2','+',126,null], ['na','Na',186,'sodium (product side)'] ];
+  let s = '', spots = '';
+  for (const [v, t, x, label] of terms){
+    const w = t.length > 2 ? 104 : t === '→' ? 70 : t === '+' ? 30 : 70;
+    if (label) s += `<rect x="${x - w/2}" y="-34" width="${w}" height="68" rx="10" fill="var(--surface-solid)" stroke="var(--line)" stroke-width="2"/>`;
+    s += `<text x="${x}" y="12" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="${t === '→' ? 40 : 32}" fill="var(--text)">${t}</text>`;
+    if (label) spots += `<g class="spot" data-v="${v}" tabindex="0" role="button" aria-label="${label}"><rect x="${x - w/2 - 4}" y="-38" width="${w + 8}" height="76" rx="12"/></g>`;
+  }
+  return `<svg viewBox="-300 -50 540 100" width="540" height="100" role="img" aria-label="Equation: K plus NaCl yields KCl plus Na">${s}${hot ? spots : ''}</svg>`;
+}
+L.figs = {
+  FIG1: hot => hot ? fig1(true) : `<div class="fig"><p class="fig-title">Figure 1. Potassium reacts with sodium chloride</p>${fig1(false)}</div>`,
+  TABLE1: () => `<div class="fig"><p class="fig-title">Table 1. Atoms in one unit of five substances</p>
+<table class="data"><tr><th>Substance</th><th>Formula</th><th>Atoms in one unit</th></tr>
+<tr><td>Magnesium</td><td>Mg</td><td>1 Mg</td></tr><tr><td>Chlorine gas</td><td>Cl₂</td><td>2 Cl</td></tr>
+<tr><td>Magnesium chloride</td><td>MgCl₂</td><td>1 Mg, 2 Cl</td></tr><tr><td>Carbon dioxide</td><td>CO₂</td><td>1 C, 2 O</td></tr>
+<tr><td>Calcium carbonate</td><td>CaCO₃</td><td>1 Ca, 1 C, 3 O</td></tr></table></div>`
+};
+return L;
+})();
 
 /* =====================================================================
    WORD ALIGNMENT ENGINE (pure: no DOM, no microphone, no lesson content)
@@ -294,12 +413,18 @@ const FIGS = {
      student.
    • Joined matches: "H 2 O" → h2o, "eighth grade" → eighthgrade, and
      "cannot" ↔ "can not" in either direction.
+   • Chemistry tags (12/25): [[MgCl₂|magnesium chloride|...]] SHOWS the
+     formula as one word but LISTENS for any of the spoken phrases after
+     the bar. The formula read letter by letter ("M G C L 2") also counts.
+     At the cursor, the end of a phrase alone also counts ("chloride"),
+     in case the recognizer split the phrase across two results.
    ===================================================================== */
 const Aligner = (() => {
   const NUM = { zero:'0', one:'1', two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7', eight:'8', nine:'9', ten:'10',
     eleven:'11', twelve:'12', thirteen:'13', fourteen:'14', fifteen:'15', sixteen:'16', seventeen:'17', eighteen:'18', nineteen:'19', twenty:'20',
     hundred:'100', first:'1st', second:'2nd', third:'3rd' };
-  const SUB = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9' };
+  const SUB = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9',
+    '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9' };
   const HOMO = [ ['to','too','2'], ['for','4','fore'], ['there','their','theyre'], ['its','it'], ['a','uh','the'], ['an','and','in'], ['are','our','r'],
     ['one','won','1'], ['by','buy','bye'], ['new','knew'], ['no','know'], ['so','sew'], ['which','witch'], ['then','than'], ['of','have'], ['or','our','are'] ];
   const homoKey = {}; HOMO.forEach((g, i) => g.forEach(w => { (homoKey[w] = homoKey[w] || []).push(i); }));
@@ -307,7 +432,7 @@ const Aligner = (() => {
 
   // ---- normalization (applied to BOTH the passage and the speech) ----
   function norm(w) {
-    let s = String(w).toLowerCase().replace(/[₀-₉]/g, c => SUB[c]).replace(/[’‘`]/g, "'");
+    let s = String(w).toLowerCase().replace(/[₀-₉⁰¹²³⁴-⁹]/g, c => SUB[c] || '').replace(/[⁺⁻]/g, '').replace(/[’‘`]/g, "'");
     s = s.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
     s = s.replace(/'/g, '');
     if (NUM[s]) s = NUM[s];
@@ -326,10 +451,20 @@ const Aligner = (() => {
     if (r.includes('-')) v.add(r.replace(/-/g, ''));
     return [...v].map(norm);
   }
-  // ---- passage → tokens. {text} marks shown-but-optional words ----
+  // ---- passage → tokens. {text} marks shown-but-optional words; [[shown|said|said]] marks a chemistry tag ----
+  function chemToken(body, before, after) {
+    const parts = body.split('|'), shown = parts[0];
+    const phrases = parts.slice(1).map(p => speechWords(p)).filter(p => p.length);
+    const joined = new Set(phrases.map(p => p.join('')));
+    const own = norm(shown.replace(/[^A-Za-z0-9₀-₉⁰¹²³⁴-⁹]/g, '')); if (own) joined.add(own);
+    return { display: before + shown + after, shown, norm: phrases.length ? phrases[0].join('') : own, alts: [...joined],
+      phrases, joined: [...joined], say: parts[1] || shown, chem: true, optional: !phrases.length && !own };
+  }
   function tokenize(paragraph) {
     const out = []; let optional = false;
-    paragraph.split(/(\{|\})/).forEach(part => {
+    paragraph.split(/(\S*\[\[[^\]]+\]\]\S*)/).forEach((chunk, ci) => {
+      if (ci % 2) { const m = chunk.match(/^(\S*?)\[\[([^\]]+)\]\](\S*)$/); out.push(chemToken(m[2], m[1], m[3])); return; }
+    chunk.split(/(\{|\})/).forEach(part => {
       if (part === '{') { optional = true; return; }
       if (part === '}') { optional = false; return; }
       part.split(/\s+/).filter(Boolean).forEach(display => {
@@ -337,11 +472,12 @@ const Aligner = (() => {
         out.push({ display, norm: n, alts: variants(display), optional: optional || !n });
       });
     });
+    });
     return out;
   }
   // ---- speech text → normalized word list ----
   function speechWords(text) {
-    return String(text).replace(/-/g, ' ').split(/\s+/).map(norm).filter(Boolean);
+    return String(text).replace(/\+/g, ' plus ').replace(/[→=]/g, ' yields ').replace(/-/g, ' ').split(/\s+/).map(norm).filter(Boolean);
   }
 
   // ---- similarity ----
@@ -370,8 +506,30 @@ const Aligner = (() => {
     if (e.length >= 6 && (w.startsWith(e.slice(0, Math.ceil(e.length * 0.7))) || e.startsWith(w) && w.length >= e.length * 0.75)) return cfg.tolerance;
     return 0;
   }
+  // chemistry tag: try each spoken phrase (small words may be dropped), then the formula read letter by letter
+  function matchPhrase(tok, W, i, cfg, atCursor) {
+    let best = null;
+    const keep = m => { if (m && (!best || m.s > best.s || (m.s === best.s && m.used > best.used))) best = m; };
+    for (let k = 1; k <= 6 && i + k <= W.length; k++) if (tok.joined.includes(W.slice(i, i + k).join(''))) keep({ s: 1, used: k, exp: 1 });
+    const tryPhrase = (pw, factor) => {
+      let k = i, sum = 0, hit = 0;
+      for (const w of pw) {
+        const s = k < W.length ? score({ norm: w, alts: [] }, W[k], cfg) : 0;
+        if (s) { sum += s; hit++; k++; }
+        else if (FUNCTION_WORDS.has(w) || w.length <= 2) continue;
+        else return;
+      }
+      if (hit) keep({ s: sum / hit * factor, used: k - i, exp: 1 });
+    };
+    tok.phrases.forEach(pw => {
+      tryPhrase(pw, 1);
+      if (atCursor) for (let d = 1; d < pw.length; d++) if (pw.slice(d).some(w => w.length >= 5)) tryPhrase(pw.slice(d), 0.9);
+    });
+    return best;
+  }
   // try expected token j against spoken words starting at i. Returns {s:score, used:spoken words, exp:expected words}
-  function matchAt(T, j, W, i, cfg) {
+  function matchAt(T, j, W, i, cfg, atCursor) {
+    if (T[j].chem) return matchPhrase(T[j], W, i, cfg, atCursor);
     const one = score(T[j], W[i], cfg);
     let best = one ? { s: one, used: 1, exp: 1 } : null;
     for (let k = 2; k <= 3 && i + k <= W.length; k++) {        // "h 2 o" → h2o, "eighth grade" → eighthgrade
@@ -394,8 +552,8 @@ const Aligner = (() => {
       if (p >= T.length) { ev.push({ type: 'ignore', word: W[i], why: 'passage finished' }); continue; }
       // repeat of the word just read (and not also the expected word)
       let prevIdx = p - 1; while (prevIdx >= 0 && T[prevIdx].optional) prevIdx--;
-      const atCur = matchAt(T, p, W, i, cfg);
-      if (!atCur && prevIdx >= 0 && score(T[prevIdx], W[i], cfg) >= 0.95) { ev.push({ type: 'repeat', word: W[i], idx: prevIdx, why: 'repeated the last word' }); continue; }
+      const atCur = matchAt(T, p, W, i, cfg, true);
+      if (!atCur && prevIdx >= 0 && (T[prevIdx].chem ? (matchPhrase(T[prevIdx], W, i, cfg, false) || {}).s >= 0.95 : score(T[prevIdx], W[i], cfg) >= 0.95)) { ev.push({ type: 'repeat', word: W[i], idx: prevIdx, why: 'repeated the last word' }); continue; }
       if (atCur) {
         for (let e = 0; e < atCur.exp; e++) ev.push({ type: 'match', idx: nextReq(T, p + e), word: W.slice(i, i + atCur.used).join(' '), s: atCur.s });
         p = nextReq(T, p + atCur.exp); i += atCur.used - 1; continue;
@@ -430,7 +588,7 @@ const Aligner = (() => {
     }
     return { cursor: p, events: ev };
   }
-  return { norm, tokenize, speechWords, score, alignSegment, nextReq, lev, soundKey };
+  return { norm, tokenize, speechWords, score, alignSegment, nextReq, lev, soundKey, matchPhrase };
 })();
 
 /* =====================================================================
@@ -666,7 +824,7 @@ const Assist = {
     this.voice = vs.slice().sort((a, b) => { const s = v => { const i = pref.findIndex(r => r.test(v.name)); return i < 0 ? 9 : i; }; return s(a) - s(b); })[0]; },
   say(idx, why) {
     if (!window.speechSynthesis) { devLog('tts', 'no text-to-speech on this browser'); return; }
-    const tok = Session.tokens[idx]; const word = tok.display.replace(/^[^\w₀-₉]+|[^\w₀-₉]+$/g, '').replace(/([A-Z][a-z]?)[₂]/g, '$1 2');
+    const tok = Session.tokens[idx]; const word = tok.say || tok.display.replace(/^[^\w₀-₉]+|[^\w₀-₉]+$/g, '').replace(/([A-Z][a-z]?)[₂]/g, '$1 2');
     Session.assistRequests++;
     if (idx === Session.cursor && Session.state[idx] === '') { Session.assistCount[idx]++; Session.assistPending.add(idx); }
     const wasListening = Rec.want && !Rec.paused; if (wasListening) Rec.pause();
@@ -695,7 +853,12 @@ const Unlock = {
     if (how === 'override') Session.override = true;
     Rec.stop(); UI.progress(); UI.words();
     $('#qLock').classList.add('hide'); $('#qBody').classList.remove('hide'); $('#doneMsg').classList.remove('hide');
-    $('#doneMsg').innerHTML = how === 'override' ? '🔓 Questions unlocked by the teacher/testing override.' : '⭐⭐⭐ You read the whole passage! The questions are open. Keep the reading open to look back at it.';
+    const mins = Session.startedAt ? Math.max(0, Math.round((Session.completedAt - Session.startedAt) / 1000)) : 0;
+    const when = new Date().toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    $('#doneMsg').innerHTML = how === 'override' ? '🔓 Questions unlocked by the teacher/testing override.' :
+      `<div class="donecard"><div class="dk">✓ Read aloud</div><div class="dt">Lesson ${LESSON.num} · ${esc(LESSON.title)}</div>` +
+      `<div class="ds">⭐⭐⭐ · ${esc(LESSON.levels[Session.level].name)} · ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')} reading · ${esc(when)}</div>` +
+      `<div class="df">The questions are open. Write your answers in your booklet. Show your teacher this card if asked.</div></div>`;
     devLog('unlock', how === 'override' ? 'teacher/testing override' : 'passage complete'); Q.render();
   }
 };
@@ -707,7 +870,7 @@ const SubmitAdapter = { enabled: false, send() { return false; } };
    QUESTIONS (same engine as the PS1-2 readings: hot, choice, multi, check)
    ===================================================================== */
 const Q = {
-  st: { i: 0, ans: LESSON.questions.map(() => null), checked: false },
+  st: null,
   isRight(q, a) { if (a == null) return false;
     if (q.type === 'multi') return a.length === q.ans.length && q.ans.every(x => a.includes(x));
     if (q.type === 'check') return q.rows.every((r, i) => r[1].every((v, j) => !!v === !!a[i][j]));
@@ -771,8 +934,8 @@ const UI = {
       if (b.fig) { h += FIGS[b.fig](false); return; }
       let p = '<p>';
       for (let i = b.start; i < b.start + b.n; i++) { const t = S.tokens[i];
-        const punct = !/[\w₀-₉]/.test(t.display);
-        p += `${i > b.start && !punct ? ' ' : ''}<span class="w${termWords.has(t.norm) ? ' term' : ''}${t.optional ? ' opt' : ''}" data-i="${i}">${esc(t.display)}</span>`; }
+        const punct = !t.chem && !/[\w₀-₉]/.test(t.display);
+        p += `${i > b.start && !punct ? ' ' : ''}<span class="w${termWords.has(t.norm) && !t.chem ? ' term' : ''}${t.chem ? ' chem' : ''}${t.optional ? ' opt' : ''}" data-i="${i}">${esc(t.display)}</span>`; }
       h += p + '</p>';
     });
     $('#passage').innerHTML = h; this.words(true);
@@ -780,7 +943,7 @@ const UI = {
   words(force) {
     const S = Session; const spans = $$('#passage .w');
     spans.forEach(el => { const i = +el.dataset.i, s = S.state[i];
-      const cls = 'w' + (el.classList.contains('term') ? ' term' : '') + (s ? ' s-' + s : '') + (i === S.cursor && !S.complete ? ' cur' : '') + (S.assistPending.has(i) ? ' helped' : '');
+      const cls = 'w' + (el.classList.contains('term') ? ' term' : '') + (el.classList.contains('chem') ? ' chem' : '') + (el.classList.contains('opt') ? ' opt' : '') + (s ? ' s-' + s : '') + (i === S.cursor && !S.complete ? ' cur' : '') + (S.assistPending.has(i) ? ' helped' : '');
       if (el.className !== cls) el.className = cls; });
     const cur = $('#passage .w.cur');
     if (cur) { const pane = $('#passage'), r = cur.getBoundingClientRect(), pr = pane.getBoundingClientRect();
@@ -824,7 +987,7 @@ const UI = {
   skipBtn() {
     const S = Session, i = S.cursor, b = $('#skipBtn'); if (!b) return;
     const show = Assist.armed && !S.complete && Rec.want && i < S.tokens.length && (S.assistCount[i] >= CONFIG.MANUAL_AFTER_ASSISTS || Date.now() - S.lastProgressAt >= CONFIG.MANUAL_AFTER_MS);
-    b.classList.toggle('hide', !show); if (show) b.textContent = `Skip “${S.tokens[i].display.replace(/[^\w₀-₉'’-]/g, '')}” ▸`;
+    b.classList.toggle('hide', !show); if (show) b.textContent = `Skip “${S.tokens[i].chem ? S.tokens[i].shown : S.tokens[i].display.replace(/[^\w₀-₉'’-]/g, '')}” ▸`;
   },
   dev() {
     if (!$('#dev') || !$('#dev').open) return;
@@ -886,7 +1049,17 @@ async function micClick() {
     <p>This prototype is for testing with <b>your own voice</b>, not students.</p>`, 'Use cloud recognition', 'Cancel');
   if (ok) Rec.start('cloud');
 }
+function showMenu() {
+  document.body.classList.add('menu-only');
+  $('#menu').innerHTML = `<h1>PS1-2 Read-Alouds</h1><p class="note">Pick your lesson. Read the passage out loud to open the questions.</p><div class="mgrid">` +
+    Object.keys(LESSONS).sort((a, b) => a - b).map(k => `<a class="mcard" href="?lesson=${k}"><span>Lesson ${k}</span><b>${esc(LESSONS[k].title)}</b></a>`).join('') + '</div>';
+}
 document.addEventListener('DOMContentLoaded', async () => {
+  const want = new URLSearchParams(location.search).get('lesson');
+  LESSON = LESSONS[String(Number(want))] || null;
+  if (!LESSON) { showMenu(); return; }
+  FIGS = LESSON.figs; document.title = `Read-Aloud · Lesson ${LESSON.num} · ${LESSON.title}`;
+  $('#eyebrow').textContent = `PS1-2 · Lesson ${LESSON.num} · Read-Aloud`;
   $('#title').textContent = LESSON.title; $('#target').textContent = LESSON.target;
   $('#levels').innerHTML = LESSON.levels.map((L, k) => `<button type="button" data-k="${k}" title="${esc(L.note)}">${L.name}</button>`).join('');
   $('#levels').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.k; if (k === Session.level) return;
@@ -906,7 +1079,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#simInterim').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; simOpen = simOpen || `sim${++simSeg}`; DEV.lastHeard = t; Session.ingest(simOpen, t, false, 'sim'); devLog('sim', `interim: "${t}"`); };
   $('#simWords').onclick = async () => { const ws = $('#simText').value.split(/\s+/).filter(Boolean); for (const w of ws) { Session.ingest(`sim${++simSeg}`, w, true, 'sim'); await new Promise(r => setTimeout(r, 120)); } devLog('sim', `${ws.length} words one at a time`); };
   $('#simDup').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; const k = `sim${++simSeg}`; Session.ingest(k, t, false, 'sim'); Session.ingest(k, t, false, 'sim'); Session.ingest(k, t, true, 'sim'); Session.ingest(k, t, true, 'sim'); devLog('sim', `same text sent as interim ×2 and final ×2: "${t}"`); };
-  $('#simNext').onclick = () => { const S = Session; const words = []; for (let i = S.cursor; i < S.tokens.length && words.length < 12; i++) if (!S.tokens[i].optional) words.push(S.tokens[i].display); $('#simText').value = words.join(' '); };
+  $('#simNext').onclick = () => { const S = Session; const words = []; for (let i = S.cursor; i < S.tokens.length && words.length < 12; i++) if (!S.tokens[i].optional) words.push(S.tokens[i].say || S.tokens[i].display); $('#simText').value = words.join(' '); };
   $('#copyJson').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(Session.results(), null, 2)); $('#copyJson').textContent = 'Copied ✓'; } catch (e) { $('#copyJson').textContent = 'Copy blocked: select the text'; } setTimeout(() => $('#copyJson').textContent = 'Copy results JSON', 1500); };
   $('#dev').addEventListener('toggle', () => UI.dev());
   if (window.speechSynthesis) { Assist.loadVoices(); speechSynthesis.onvoiceschanged = () => Assist.loadVoices(); }
