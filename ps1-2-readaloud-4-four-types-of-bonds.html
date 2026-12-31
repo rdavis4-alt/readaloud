@@ -1727,8 +1727,7 @@ const Unlock = {
   }
 };
 
-/* future: SubmitAdapter.send(Session.results()) will hand the object to the existing pipeline. Phase 1: nothing is sent. */
-const SubmitAdapter = { enabled: false, send() { return false; } };
+/* Nothing is ever sent from this page (decision 12/25): no submissions, no logging. Students write answers in their booklet. */
 
 /* =====================================================================
    QUESTIONS (same engine as the PS1-2 readings: hot, choice, multi, check)
@@ -1911,8 +1910,7 @@ async function micClick() {
   if (Rec.localStatus === 'downloadable' && await confirmBox('<h3>Install on-device speech?</h3><p>Chrome can download a speech pack (one time) so your voice is processed <b>on this computer</b> instead of being sent to Google.</p>', 'Install', 'Not now')) await Rec.installLocal();
   if (Rec.localStatus === 'available') return Rec.start('local');
   const ok = await confirmBox(`<h3>This will use Google’s cloud speech service</h3>
-    <p>On-device speech recognition is <b>not available</b> on this browser right now (${esc(Rec.localStatus)}). If you continue, Chrome sends the microphone audio to Google’s servers to turn it into text. This page does not record or save the audio, and it keeps only the last few words heard, in memory, for the testing panel.</p>
-    <p>This prototype is for testing with <b>your own voice</b>, not students.</p>`, 'Use cloud recognition', 'Cancel');
+    <p>On-device speech recognition is <b>not available</b> on this browser right now (${esc(Rec.localStatus)}). If you continue, Chrome sends the microphone audio to Google’s servers to turn it into text. This page does not record, save, or send the audio or the words anywhere. It keeps only the words it needs to follow your reading, and only until you close the page.</p>`, 'Use cloud recognition', 'Cancel');
   if (ok) Rec.start('cloud');
 }
 function showMenu() {
