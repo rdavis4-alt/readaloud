@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 2 Read-Alouds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root[data-theme="dark"]{
+    --bg:#0E1622; --surface-solid:#182437; --surface-2:#1D2A40; --surface-3:#22324C;
+    --line:#2B3C57; --text:#E9EFFA; --text-dim:#90A4C4;
+    --accent:#F5A623; --accent-2:#3ED9A0; --danger:#FF7A7A; --info:#6CB6FF;
+    --hl:rgba(245,166,35,.22); --shadow:0 18px 40px -20px rgba(0,0,0,.65);
+  }
+  :root[data-theme="light"]{
+    --bg:#FFFFFF; --surface-solid:#FFFFFF; --surface-2:#F5F7FB; --surface-3:#EBF0F7;
+    --line:#DCE3EE; --text:#152238; --text-dim:#5C6C88;
+    --accent:#C9740C; --accent-2:#0E8F63; --danger:#D6434B; --info:#1F6FC9;
+    --hl:rgba(201,116,12,.18); --shadow:0 18px 40px -22px rgba(30,50,90,.28);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif; line-height:1.55;}
+  .sg{font-family:'Space Grotesk',sans-serif;}
+  .top{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.7rem 1rem; border-bottom:1px solid var(--line); background:var(--surface-2);}
+  .top h1{margin:0; font-family:'Space Grotesk',sans-serif; font-size:1.05rem;}
+  .top .eyebrow{font-size:.75rem; color:var(--text-dim); font-family:'Space Grotesk',sans-serif; letter-spacing:.04em; text-transform:uppercase;}
+  .btn{font-family:'Space Grotesk',sans-serif; font-weight:700; border:none; border-radius:.5rem; padding:.55rem 1.1rem; background:var(--accent); color:#1a1205; cursor:pointer; font-size:.92rem;}
+  .btn.ghost{background:var(--surface-solid); color:var(--text); border:1px solid var(--line);}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+  .speak-btn{border:1px solid var(--line); background:var(--surface-solid); border-radius:50%; width:2rem; height:2rem; cursor:pointer; font-size:.9rem; flex-shrink:0;}
+  .speak-btn.speaking{border-color:var(--accent);}
+
+  /* ATLAS-style split: passage left, questions right; stacked on narrow screens */
+  .split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); height:calc(100vh - 58px); min-height:520px;}
+  .pane{overflow-y:auto; padding:1.1rem 1.3rem 2rem;}
+  .passage{border-right:4px solid var(--line);}
+  .passage h2{font-family:'Space Grotesk',sans-serif; font-size:1.15rem; margin:0 0 .6rem; display:flex; align-items:center; gap:.5rem;}
+  .passage p{margin:.0 0 .8rem; font-size:.97rem;}
+  .fig{margin:.4rem 0 1rem; padding:.7rem; border:1px solid var(--line); border-radius:.6rem; background:var(--surface-2);}
+  .fig-title{font-weight:700; font-size:.88rem; margin:0 0 .4rem;}
+  .fig svg{max-width:100%; height:auto; display:block; margin:0 auto;}
+  table.data{border-collapse:collapse; width:100%; font-size:.9rem; background:var(--surface-solid);}
+  table.data th, table.data td{border:1px solid var(--line); padding:.35rem .5rem; text-align:left;}
+  table.data th{background:var(--surface-3); font-family:'Space Grotesk',sans-serif; font-size:.82rem;}
+
+  .tabs{display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.9rem;}
+  .tab{min-width:2.3rem; padding:.35rem .5rem; border:1px solid var(--line); border-radius:.4rem; background:var(--surface-solid); color:var(--text); font-family:'Space Grotesk',sans-serif; font-weight:700; cursor:pointer;}
+  .tab.on{background:var(--info); border-color:var(--info); color:#fff;}
+  .tab.done:not(.on){border-color:var(--info); box-shadow:inset 0 -3px 0 var(--info);}
+  .tab.right{background:var(--accent-2); border-color:var(--accent-2); color:#fff;}
+  .tab.wrong{background:var(--danger); border-color:var(--danger); color:#fff;}
+  .qcard{border:1px solid var(--line); border-radius:.7rem; padding:1rem 1.1rem; background:var(--surface-solid); box-shadow:var(--shadow);}
+  .qnum{display:inline-block; background:var(--info); color:#fff; font-family:'Space Grotesk',sans-serif; font-weight:700; border-radius:.35rem; padding:.05rem .55rem; margin-bottom:.5rem;}
+  .qtext{display:block; font-weight:600; margin:0 0 .8rem; line-height:1.5;}
+  .option{display:flex; align-items:center; gap:.65rem; padding:.55rem .7rem; border:1px solid var(--line); border-radius:.5rem; margin-bottom:.45rem; cursor:pointer; font-size:.93rem; background:var(--surface-solid);}
+  .option:hover{border-color:var(--accent);} .option.picked{border-color:var(--accent); background:var(--surface-2);}
+  .option input{accent-color:var(--accent); width:1rem; height:1rem; flex-shrink:0;}
+  .olab{font-family:'Space Grotesk',sans-serif; font-weight:700;}
+  table.check{border-collapse:collapse; width:100%; font-size:.93rem;}
+  table.check th, table.check td{border:1px solid var(--line); padding:.45rem .55rem; text-align:center;}
+  table.check td:first-child, table.check th:first-child{text-align:left;}
+  table.check th{background:var(--surface-3); font-family:'Space Grotesk',sans-serif; font-size:.84rem;}
+  table.check input{accent-color:var(--accent); width:1.1rem; height:1.1rem; cursor:pointer;}
+  .hot svg{max-width:100%; height:auto; display:block; margin:0 auto;}
+  .hot .spot{cursor:pointer; outline:none;} .hot .spot rect{fill:transparent; stroke:transparent; stroke-width:2.5;}
+  .hot .spot:hover rect{stroke:var(--accent); stroke-dasharray:5 4;}
+  .hot .spot.on rect{fill:var(--hl); stroke:var(--accent); stroke-dasharray:none;}
+  .hot .spot:focus-visible{outline:none;} .hot .spot:focus-visible rect{stroke:var(--accent);}
+  .nav{display:flex; gap:.5rem; margin-top:1rem; flex-wrap:wrap; align-items:center;}
+  .nav .msg{font-size:.85rem; color:var(--text-dim);}
+  .fb{margin-top:.8rem; padding:.6rem .8rem; border-radius:.5rem; font-size:.9rem; border-left:4px solid;}
+  .fb.right{border-color:var(--accent-2); background:color-mix(in srgb, var(--accent-2) 10%, var(--surface-solid));}
+  .fb.wrong{border-color:var(--danger); background:color-mix(in srgb, var(--danger) 9%, var(--surface-solid));}
+  .option.key{border-color:var(--accent-2); box-shadow:inset 4px 0 0 var(--accent-2);}
+  .option.miss{border-color:var(--danger);}
+  .result{text-align:center; padding:1rem 0 .4rem;}
+  .result .big{font-family:'Space Grotesk',sans-serif; font-size:2.4rem; font-weight:700; margin:0;}
+  .result p{margin:.2rem 0 .8rem; color:var(--text-dim);}
+  .theme-t{font-size:.8rem;}
+  @media (max-width:760px){
+    .split{display:block; height:auto;}
+    .pane{overflow:visible; padding:1rem;}
+    .passage{border-right:none; border-bottom:4px solid var(--line);}
+  }
+  @media print{ .top button, .speak-btn, .nav{display:none;} .split{display:block; height:auto;} .pane{overflow:visible;} }
+  /* ---- read-aloud additions ---- */
+  :root[data-theme="light"]{ --cur:#FFE55C; --ind:#D6E8FF; --ind-t:#0B4A99; --ast:#FFD9B0; --ast-t:#8A3E00; }
+  :root[data-theme="dark"]{ --cur:#8A7400; --ind:#1C3A63; --ind-t:#BFDBFF; --ast:#6B3A0E; --ast-t:#FFD2A6; }
+  .split{height:calc(100vh - 112px);}
+  .bar2{display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .9rem; padding:.45rem 1rem; border-bottom:1px solid var(--line); background:var(--surface-solid); font-size:.85rem;}
+  .bar2 .grp{display:flex; align-items:center; gap:.35rem; flex-wrap:wrap;}
+  #levels button{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.8rem; padding:.3rem .6rem; border:1px solid var(--line); border-radius:.4rem; background:var(--surface-2); color:var(--text); cursor:pointer;}
+  #levels button[aria-pressed="true"]{background:var(--info); border-color:var(--info); color:#fff;}
+  #bar{width:9rem; height:.6rem; background:var(--surface-3); border-radius:1rem; overflow:hidden;}
+  #bar i{display:block; height:100%; width:0; background:var(--accent-2); transition:width .3s;}
+  .star{font-size:1.25rem; color:var(--line); transition:color .3s, transform .3s;}
+  .star.on{color:#F5B400; transform:scale(1.12);}
+  #micStatus{font-weight:600;}
+  .btn.small{padding:.3rem .6rem; font-size:.8rem;}
+  .hide{display:none !important;}
+  .w{border-radius:.25rem; cursor:pointer; box-decoration-break:clone; -webkit-box-decoration-break:clone; transition:background-color .15s;}
+  .w:hover{text-decoration:underline dotted;}
+  .w.term{font-weight:600;}
+  .w.opt{color:var(--text-dim); cursor:default;}
+  .w.s-read, .w.s-bridge{background:var(--ind); color:var(--ind-t);}
+  .w.s-bridge{text-decoration:underline dotted;}
+  .w.s-assist{background:var(--ast); color:var(--ast-t);}
+  .w.s-manual{background:var(--ast); color:var(--ast-t); text-decoration:line-through;}
+  .w.cur{background:var(--cur); color:#1a1205; box-shadow:0 0 0 2px var(--cur);}
+  .w.helped.cur{box-shadow:0 0 0 2px var(--ast-t);}
+  .legend{display:flex; flex-wrap:wrap; gap:.6rem; font-size:.78rem; color:var(--text-dim); margin:.2rem 0 .8rem;}
+  .legend span span{padding:0 .3rem; border-radius:.2rem;}
+  .note{font-size:.82rem; color:var(--text-dim); margin:.2rem 0 .6rem;}
+  .lock{border:2px dashed var(--line); border-radius:.7rem; padding:1.4rem; text-align:center; color:var(--text-dim);}
+  .lock .big{font-size:2rem;}
+  #doneMsg{border-left:4px solid var(--accent-2); background:color-mix(in srgb, var(--accent-2) 10%, var(--surface-solid)); padding:.6rem .8rem; border-radius:.4rem; margin-bottom:.8rem; font-weight:600;}
+  #skipBtn{position:sticky; bottom:.5rem; margin-top:.5rem;}
+  #helpHint{position:sticky; bottom:3.2rem; margin:.5rem 0 0; padding:.45rem .7rem; border-radius:.5rem; background:var(--surface-2); border:1px solid var(--accent); font-size:.9rem;}
+  details.panel{margin-top:1rem; border:1px solid var(--line); border-radius:.6rem; background:var(--surface-2); font-size:.85rem;}
+  details.panel summary{cursor:pointer; padding:.5rem .8rem; font-family:'Space Grotesk',sans-serif; font-weight:700;}
+  details.panel .in{padding:.2rem .8rem .8rem;}
+  #settings label{display:flex; align-items:center; gap:.5rem; margin:.35rem 0; flex-wrap:wrap;}
+  #settings input[type=range]{flex:1; min-width:8rem;}
+  #devState table th{width:45%;}
+  #devLog, #devJson{max-height:14rem; overflow:auto; background:var(--surface-solid); border:1px solid var(--line); border-radius:.4rem; padding:.5rem; font-size:.75rem; white-space:pre-wrap; margin:.4rem 0;}
+  #simText{width:100%; min-height:3.2rem; font:inherit; padding:.4rem; border:1px solid var(--line); border-radius:.4rem; background:var(--surface-solid); color:var(--text);}
+  .row{display:flex; gap:.35rem; flex-wrap:wrap; margin:.35rem 0;}
+  #modal{position:fixed; inset:0; background:rgba(10,15,25,.55); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px;}
+  #modal .box{background:var(--surface-solid); color:var(--text); border-radius:.8rem; padding:1.1rem 1.3rem; max-width:30rem; box-shadow:var(--shadow);}
+  #modal h3{margin:0 0 .5rem; font-family:'Space Grotesk',sans-serif;}
+  @media (max-width:760px){ .split{height:auto;} }
+
+  #passage p.step{font-weight:700; margin-bottom:.2rem;}
+  #passage p.quote{border-left:4px solid var(--line); padding:.4rem .8rem; font-style:italic;}
+  .w.chem{font-weight:700; letter-spacing:.01em; padding:0 .12em;}
+  .w.s-opt{color:var(--text-dim); cursor:default;}
+  #menu{display:none; max-width:760px; margin:2rem auto; padding:0 16px;}
+  body.menu-only #menu{display:block;} body.menu-only > header, body.menu-only > .bar2, body.menu-only > main, body.menu-only #modal{display:none!important;}
+  .mgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:.7rem; margin-top:1rem;}
+  .mcard{display:flex; flex-direction:column; gap:.2rem; padding:.9rem 1rem; border:1px solid var(--line); border-radius:.7rem; background:var(--surface-solid); color:var(--text); text-decoration:none;}
+  .mcard:hover{border-color:var(--accent);} .mcard span{font-size:.78rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em;}
+  .donecard{border:2px solid var(--accent-2); border-radius:.8rem; padding:.8rem 1rem; background:var(--surface-2); margin-bottom:.8rem;}
+  .donecard .dk{font-weight:800; color:var(--accent-2); font-size:1.4rem;} .donecard .dt{font-weight:700; font-size:1.05rem;}
+  .donecard .ds{margin:.2rem 0; font-size:.95rem;} .donecard .df{font-size:.85rem; color:var(--text-dim);}
+  a.btn{text-decoration:none; display:inline-flex; align-items:center;}
+.fig svg{max-width:100%;height:auto}
+</style>
+</head>
+
+<div id="menu"></div>
+<body>
+<header class="top">
+  <div><div class="eyebrow" id="eyebrow">Topic 2 · Read-Aloud</div><h1 id="title"></h1></div>
+  <div class="grp" style="display:flex;gap:.4rem"><a class="btn ghost small" href="?" id="allBtn">☰ All lessons</a><button class="btn ghost small" id="resetBtn" type="button">↺ Reset</button><button class="btn ghost small theme-t" id="themeBtn" type="button">◐ Theme</button></div>
+</header>
+<div class="bar2" role="toolbar" aria-label="Reading controls">
+  <div class="grp"><span class="sg">Reading level:</span><span id="levels"></span></div>
+  <div class="grp"><button class="btn small" id="micBtn" type="button">🎤 Start reading</button><span id="micStatus" aria-live="polite">⚪ Mic off</span></div>
+  <div class="grp"><div id="bar" aria-hidden="true"><i></i></div><span id="pctTxt" aria-live="polite"></span>
+    <span id="stars" aria-label="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span></span><span id="lvlTxt" class="note" style="margin:0"></span></div>
+</div>
+<main class="split">
+  <section class="pane passage" aria-label="Reading passage">
+    <div class="note" id="localNote"></div>
+    <div class="legend"><span><span style="background:var(--cur)">yellow</span> read this word next</span><span><span style="background:var(--ind)">blue</span> you read it</span><span><span style="background:var(--ast)">orange</span> read with help</span><span>Tap any word to hear it.</span></div>
+    <div id="passage"></div>
+    <p class="hide" id="helpHint"></p>
+    <button class="btn hide" id="skipBtn" type="button">Skip ▸</button>
+  </section>
+  <section class="pane" aria-label="Questions">
+    <p class="note" id="target"></p>
+    <div id="doneMsg" class="hide"></div>
+    <div id="qLock" class="lock"><div class="big">🔒</div><p><b>Read the whole passage out loud to open the questions.</b><br>Pick any reading level. Every level has the same science and the same questions, and the level never changes your score.</p></div>
+    <div id="qBody" class="hide"><div class="tabs" id="tabs"></div><div id="qArea"></div></div>
+    <details class="panel"><summary>⚙ Reading settings</summary><div class="in" id="settings"></div></details>
+    <details class="panel" id="dev"><summary>🛠 Teacher &amp; testing panel</summary><div class="in">
+      <div class="row"><button class="btn ghost small" id="override" type="button">🔓 Teacher override: unlock questions</button></div>
+      <h4 class="sg" style="margin:.6rem 0 .2rem">Simulated speech (uses the same matching engine as the mic)</h4>
+      <textarea id="simText" aria-label="Simulated speech text" placeholder="Type what a student says…"></textarea>
+      <div class="row"><button class="btn ghost small" id="simNext" type="button">Fill next 12 words</button><button class="btn ghost small" id="simFinal" type="button">Send as final</button><button class="btn ghost small" id="simInterim" type="button">Send as interim</button><button class="btn ghost small" id="simWords" type="button">Send word by word</button><button class="btn ghost small" id="simDup" type="button">Send interim+final duplicates</button></div>
+      <h4 class="sg" style="margin:.6rem 0 .2rem">Status</h4><div id="devState"></div>
+      <h4 class="sg" style="margin:.6rem 0 .2rem">Matching decisions</h4><pre id="devLog"></pre>
+      <h4 class="sg" style="margin:.6rem 0 .2rem">Session results (memory only)</h4><div class="row"><button class="btn small" id="copyJson" type="button">Copy results JSON</button></div><pre id="devJson"></pre>
+    </div></details>
+  </section>
+</main>
+<div id="modal" class="hide" role="dialog" aria-modal="true"><div class="box"><div id="modalBody"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="modalNo" type="button">Cancel</button><button class="btn" id="modalYes" type="button">OK</button></div></div></div>
+<script>
+/* =====================================================================
+   LESSON CONTENT — the only part that changes from lesson to lesson.
+   ---------------------------------------------------------------------
+   levels[]: four versions of the SAME reading. Each level is a list of
+   blocks: a paragraph string (read aloud) or {fig:'KEY'} (shown, not read).
+   Markup inside a paragraph:
+     {text}  = shown but NOT required to be read (symbols, formulas)
+   terms[]: words shown in bold in every level (matched by normalized form).
+   figures: KEY -> function(hot) returning HTML/SVG (hot = clickable spots).
+   questions: same for every level (reading level never changes the
+   science). Types: hot, choice, multi (pick N), check (grid).
+   ===================================================================== */
+/*   [[shown|said|said]] = chemistry tag: shows the formula, listens for any spoken phrase (12/25).
+   The page opens ?lesson=N; with no number it shows the lesson menu. */
+const LESSONS = {};
+let LESSON = null, FIGS = {};
+const FIGLIB = (() => {
+/* LS1-7 drawings: one source for races, tests, slides, videos, booklet and infographics. Every function returns an SVG string. */
+const FP = {
+  web:{ ink:'var(--text)', line:'var(--line)', dim:'var(--text-dim)', box:'var(--surface-2, transparent)', blue:'#2F72D6', org:'#D9571B', grn:'#1C8F4A', hot:'rgba(217,87,27,.16)' },
+  color:{ ink:'#14213D', line:'#C9D3E3', dim:'#3D4A5C', box:'#FFFDF8', blue:'#1F5FBF', org:'#C2410C', grn:'#15803D', hot:'#FDEFE6' },
+  slide:{ ink:'#14213D', line:'#C9D3E3', dim:'#3D4A5C', box:'#FFFDF8', blue:'#1F5FBF', org:'#C2410C', grn:'#15803D', hot:'#FDEFE6', fs:1.22 },
+  bw:{ ink:'#111', line:'#999', dim:'#333', box:'#fff', blue:'#555', org:'#bbb', grn:'#111', hot:'#eee', bw:1 } };
+const ATC = { H:['#fff','#7A8699',12], C:['#C9CED6','#4A5568',16], O:['#F9C9BE','#C2410C',16], N:['#C7D9F7','#1F5FBF',16], Cl:['#C9EBCF','#15803D',17], F:['#C9EBCF','#15803D',15], Br:['#EBCFB8','#8A4B1F',18], S:['#F7E7A6','#9A7400',17] };
+const MOL = (()=>{ const M={
+  H2:[[['H',-20,0],['H',20,0]],[[0,1,1]]], O2:[[['O',-24,0],['O',24,0]],[[0,1,2]]], N2:[[['N',-24,0],['N',24,0]],[[0,1,3]]], Cl2:[[['Cl',-25,0],['Cl',25,0]],[[0,1,1]]], F2:[[['F',-23,0],['F',23,0]],[[0,1,1]]], Br2:[[['Br',-26,0],['Br',26,0]],[[0,1,1]]],
+  HCl:[[['H',-22,0],['Cl',22,0]],[[0,1,1]]], HF:[[['H',-21,0],['F',21,0]],[[0,1,1]]], HBr:[[['H',-23,0],['Br',23,0]],[[0,1,1]]], NO:[[['N',-24,0],['O',24,0]],[[0,1,2]]], CO:[[['C',-24,0],['O',24,0]],[[0,1,3]]],
+  CO2:[[['O',-48,0],['C',0,0],['O',48,0]],[[0,1,2],[1,2,2]]], H2O:[[['O',0,-9],['H',-30,14],['H',30,14]],[[0,1,1],[0,2,1]]],
+  CH4:[[['C',0,0],['H',0,-40],['H',40,0],['H',0,40],['H',-40,0]],[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]], NH3:[[['N',0,-8],['H',-36,6],['H',0,31],['H',36,6]],[[0,1,1],[0,2,1],[0,3,1]]] };
+  const a=[],b=[]; for(let i=0;i<6;i++) a.push(['C',-120+48*i,0]); for(let i=0;i<5;i++) b.push([i,i+1,1]);
+  const add=(s,x,y,to,o=1)=>{ a.push([s,x,y]); b.push([to,a.length-1,o]); return a.length-1; };
+  add('O',-120,-44,0,2); add('H',-120,40,0); for(let i=1;i<6;i++){ const x=-120+48*i; add('H',x,-40,i); const o=add('O',x,44,i); add('H',x,82,o); } add('H',162,0,5);
+  M.C6H12O6=[a,b]; return M; })();
+/* Ring glucose (24 atoms, 24 bonds) and the four-stage loop for C1 */
+const RING=(()=>{ const a=[],b=[],P=(x,y,d,t)=>[x+d*Math.cos(t*Math.PI/180),y+d*Math.sin(t*Math.PI/180)], add=(s,q,to)=>{ a.push([s,...q]); if(to!==undefined) b.push([to,a.length-1,1]); return a.length-1; };
+  const T=[0,60,120,180,240,300]; T.forEach((t,i)=>add(i===5?'O':'C',P(0,0,58,t))); T.forEach((t,i)=>b.push([i,(i+1)%6,1]));
+  T.slice(0,4).forEach((t,i)=>{ const [,x,y]=a[i]; const o=add('O',P(x,y,44,t+28),i); add('H',P(a[o][1],a[o][2],36,t+10),o); add('H',P(x,y,38,t-48),i); });
+  { const [,x,y]=a[4]; add('H',P(x,y,38,188),4); const c=add('C',P(x,y,48,262),4),[,u,v]=a[c]; add('H',P(u,v,38,175),c); add('H',P(u,v,38,262),c); const o=add('O',P(u,v,44,345),c); add('H',P(a[o][1],a[o][2],36,345),o); } return [a,b]; })();
+MOL.C6H12O6=RING; MOL.ring=RING;
+const subs = f => String(f).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[+d]);
+function atomG(s,x,y,k=1,p=FP.web){ const [f,c,r]=ATC[s], F=p.bw?(s==='H'?'#fff':s==='O'?'#cfcfcf':s==='C'?'#8f8f8f':'#e6e6e6'):f; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*k).toFixed(1)}" fill="${F}" stroke="${p.bw?'#111':c}" stroke-width="${(2*k).toFixed(1)}"/><text x="${x.toFixed(1)}" y="${(y+4.7*k).toFixed(1)}" text-anchor="middle" data-atom="1" font-family="Inter,Arial" font-size="${((s.length>1?12:13.5)*k).toFixed(2)}" font-weight="800" fill="#14213D">${s}</text>`; }
+/* one molecule with its bonds drawn as lines */
+function molG(f,x,y,k=1,p=FP.web){ const [A,B]=MOL[f]; let s=''; for(const [i,j,o] of B){ const [,x1,y1]=A[i],[,x2,y2]=A[j],L=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/L,ny=(x2-x1)/L; for(let q=0;q<o;q++){ const d=(q-(o-1)/2)*6; s+=`<line x1="${(x+(x1+nx*d)*k).toFixed(1)}" y1="${(y+(y1+ny*d)*k).toFixed(1)}" x2="${(x+(x2+nx*d)*k).toFixed(1)}" y2="${(y+(y2+ny*d)*k).toFixed(1)}" stroke="${p.ink}" stroke-width="${(3.2*k).toFixed(1)}"/>`; } }
+  return `<g data-mol="${f}">${s}${A.map(([a,ax,ay])=>atomG(a,x+ax*k,y+ay*k,k,p)).join('')}</g>`; }
+const EXT = f => { const A=MOL[f][0]; const e=(i,g)=>A.map(a=>a[i]+g*ATC[a[0]][2]); return {l:Math.min(...e(1,-1)),r:Math.max(...e(1,1)),t:Math.min(...e(2,-1)),b:Math.max(...e(2,1))}; };
+const svgBox = (w,h,l,s,st='') => `<svg viewBox="0 0 ${Math.round(w)} ${Math.round(h)}" width="${Math.round(w)}" height="${Math.round(h)}" role="img" aria-label="${l}" style="max-width:100%;height:auto;${st}">${s}</svg>`;
+const T_ = (x,y,t,z,p,o={}) => `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-family="Inter,Arial" font-size="${+(z*(p.fs||1)).toFixed(1)}" font-weight="${o.w||700}" fill="${o.c||p.ink}">${t}</text>`;
+/* a row of molecules: rowG(['CH4','O2','O2'],...) with + between different kinds */
+function rowG(list,x,y,k,p,gap=16){ let s='',prev=null; for(const f of list){ const e=EXT(f); if(prev&&prev!==f){ s+=T_(x+9*k+4,y+7*k,'+',22*k+2,p,{w:800}); x+=18*k+16; } else if(prev) x+=gap*k; s+=molG(f,x-e.l*k,y,k,p); x+=(e.r-e.l)*k; prev=f; } return [s,x]; }
+/* before -> after, molecules only */
+function rxSVG(L,R,{k=1,p=FP.web}={}){ const hs=[...L,...R].map(EXT), t=Math.min(...hs.map(e=>e.t)), b=Math.max(...hs.map(e=>e.b)), y=-t*k+8, H=(b-t)*k+16; const [a,x1]=rowG(L,8,y,k,p); const ar=`<path d="M${x1+14} ${y}h${40}m-10 -7l10 7l-10 7" fill="none" stroke="${p.ink}" stroke-width="3"/>`; const [c,x2]=rowG(R,x1+70,y,k,p); return svgBox(x2+8,H,`Before: ${L.map(subs).join(', ')}. After: ${R.map(subs).join(', ')}.`,a+ar+c); }
+const one = (f,o={}) => rowSVG([f],o);
+function rowSVG(L,{k=1,p=FP.web}={}){ const hs=L.map(EXT), t=Math.min(...hs.map(e=>e.t)), b=Math.max(...hs.map(e=>e.b)); const [a,x]=rowG(L,6,-t*k+6,k,p); return svgBox(x+6,(b-t)*k+12,L.map(subs).join(', '),a); }
+/* a bond breaking or forming. dir: 'break' | 'form' */
+const PART={ 'H2':['H','H'], 'O2':['O','O'], 'N2':['N','N'], 'Cl2':['Cl','Cl'], 'F2':['F','F'], 'Br2':['Br','Br'], 'HCl':['H','Cl'], 'HF':['H','F'], 'HBr':['H','Br'], 'NO':['N','O'], 'CO2':['O','C','O'], 'H2O':['H','O','H'], 'CH4':['H','H','C','H','H'] };
+function bondSVG(f,dir,{k=1.15,p=FP.web}={}){ const e=EXT(f), w=(e.r-e.l)*k, P=PART[f], ap=P.length*44*k, H=Math.max(58,(e.b-e.t)*k+18), y=H/2, my=y-(e.t+e.b)/2*k;
+  const m=x=>molG(f,x-e.l*k,my,k,p), at=x=>P.map((s,i)=>atomG(s,x+(22+44*i)*k,y,k,p)).join(''), W1=dir==='break'?w:ap, W2=dir==='break'?ap:w;
+  return svgBox(W1+W2+110,H,dir==='break'?`${subs(f)} splits into separate atoms`:`Separate atoms join to make ${subs(f)}`,(dir==='break'?m(8):at(8))+`<path d="M${W1+28} ${y}h44m-11 -8l11 8l-11 8" fill="none" stroke="${p.ink}" stroke-width="3.4"/>`+(dir==='break'?at(W1+96):m(W1+96))); }
+/* energy bars. show: which values are printed; hide with '?' */
+function ebars({i,o,net,max,show='ion',W=330,H=230,p=FP.web,step,names}){ const n=net===undefined?o-i:net, M=max||Math.ceil(Math.max(i,o,Math.abs(n))/5)*5, st=step||(M>40?20:M>20?10:5), L=40,B=48,Tt=22, y=v=>H-B-(H-B-Tt)*v/M, bw=(W-L-10)/3; let s='';
+  for(let v=0;v<=M;v+=st) s+=`<line x1="${L}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}" stroke="${p.line}"/>`+T_(L-6,y(v)+4,v,11,p,{a:'end',c:p.dim,w:600});
+  const nm=names||[['Needed','to break bonds'],['Released','as bonds form'],['Net','energy']];
+  [[i,p.blue,'i'],[o,p.org,'o'],[Math.abs(n),p.grn,'n']].forEach(([v,c,key],j)=>{ const x=L+j*bw+bw*.19, w=bw*.62, hid=!show.includes(key); s+= hid?`<rect x="${x}" y="${y(M*.55)}" width="${w}" height="${H-B-y(M*.55)}" fill="${p.hot}" stroke="${p.org}" stroke-width="2" stroke-dasharray="6 4"/>`+T_(x+w/2,y(M*.2),'?',26,p,{w:800}):`<rect x="${x}" y="${y(v)}" width="${w}" height="${H-B-y(v)}" fill="${c}" ${p.bw?'stroke="#111" stroke-width="1.5"':''}/>`+T_(x+w/2,y(v)-5,v,14,p,{w:800}); s+=T_(x+w/2,H-B+17,nm[j][0],12.5,p,{w:800})+T_(x+w/2,H-B+32,nm[j][1],10.5,p,{c:p.dim,w:600}); });
+  return svgBox(W,H,`Bar graph in energy units. ${nm.map((t,j)=>`${t.join(' ')}: ${show.includes('ion'[j])?[i,o,Math.abs(n)][j]:'unknown'}`).join('. ')}.`,s); }
+/* hill-shaped energy curve. kind: exo | endo | flat | dip. lab: 'rp' letters or names */
+function hill(kind,{W=330,H=210,p=FP.web,lab=['Reactants','Products'],marks=''}={}){ const q=(H-26)/184, a=q*(kind==='exo'||kind==='flat'?98:kind==='dip'?98:138), b=q*(kind==='exo'?138:kind==='flat'?98:kind==='dip'?56:76), pk=q*(kind==='dip'?160:30), L=34, B=H-26, x1=L+(W-L)*.37,xm=L+(W-L)*.5,x2=L+(W-L)*.7;
+  let s=`<path d="M${L} 12V${B}H${W-6}" fill="none" stroke="${p.ink}" stroke-width="2.4"/><path d="M${L} ${a}H${x1-14}C${x1+8} ${a} ${xm-24} ${pk} ${xm} ${pk}S${x2-16} ${b} ${x2+10} ${b}H${W-10}" fill="none" stroke="${p.bw?'#111':p.blue}" stroke-width="4"/>`+T_(14,(B+12)/2,'Energy',12,p,{}).replace('<text ',`<text transform="rotate(-90 14 ${(B+12)/2})" `)+T_((L+W)/2,H-7,'Reaction over time →',11.5,p,{c:p.dim,w:600})+T_(L+37*(p.fs||1),a-9,lab[0],12,p,{w:800})+T_(W-40*(p.fs||1),b+(kind==='exo'?17:-9),lab[1],12,p,{w:800});
+  if(marks==='net'){ const [u,v]=[Math.min(a,b),Math.max(a,b)]; s+=`<path d="M${L} ${a}H${W-10}" stroke="${p.dim}" stroke-width="1.4" stroke-dasharray="5 4"/><path d="M${x2+30} ${kind==='exo'?u+3:v-3}V${kind==='exo'?v-5:u+5}m-6 ${kind==='exo'?-8:8}l6 ${kind==='exo'?8:-8}l6 ${kind==='exo'?-8:8}" fill="none" stroke="${p.bw?'#111':p.org}" stroke-width="3"/>`+T_(x2+24,(u+v)/2+4,'net',12,p,{a:'end',w:800,c:p.bw?'#111':p.org}); }
+  return svgBox(W,H,`Energy curve. It starts at ${lab[0]}, ${kind==='dip'?'dips down to a low point':'rises to a peak'}, and ends at ${lab[1]}, which is ${b===a?'at the same level as':b>a?'lower than':'higher than'} ${lab[0]}.`,s); }
+/* inputs -> box -> outputs. '?' items are highlighted */
+function io({ins,outs,energy,ein,name='Muscle cell',W=520,p=FP.web}){ const up=ein?50:0, H=Math.max(ins.length,outs.length)*52+(energy?64:14)+up, bx=W*.35,bw=W*.3,by=8+up,bh=Math.max(ins.length,outs.length)*52; let s=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="26" fill="${p.hot}" stroke="${p.ink}" stroke-width="2.6"/>`; name.split('|').forEach((t,i,A)=>s+=T_(bx+bw/2,by+bh/2+6+(i-(A.length-1)/2)*20,t,16,p,{w:800}));
+  const pill=(t,x,y,w)=>{ const q=t==='?'||/^[W-Z]$/.test(t); return `<rect x="${x}" y="${y-17}" width="${w}" height="34" rx="9" fill="${q?p.hot:p.box}" stroke="${q?p.org:p.line}" stroke-width="${q?2.6:2}" ${q?'stroke-dasharray="6 4"':''}/>`+T_(x+w/2,y+5.5,t,q?18:14.5,p,{w:800}); }, w=Math.max(W*.235,116*(p.fs?1.17:1)), ar=(x,y,l)=>`<path d="M${x} ${y}h${l}m-9 -6l9 6l-9 6" fill="none" stroke="${p.ink}" stroke-width="2.8"/>`;
+  ins.forEach((t,i)=>{ const y=by+bh*(i+.5)/ins.length; s+=pill(t,2,y,w)+ar(2+w+5,y,bx-w-12); }); outs.forEach((t,i)=>{ const y=by+bh*(i+.5)/outs.length; s+=ar(bx+bw+4,y,W-w-bx-bw-10); s+=pill(t,W-w-2,y,w); });
+  if(ein) s+=T_(W/2,17,ein,14.5,p,{w:800,c:p.bw?'#111':'#9A6A00'})+`<path d="M${W/2} 25v24m-7 -8l7 8l7 -8" fill="none" stroke="${p.bw?'#111':'#F5B731'}" stroke-width="5"/>`;
+  if(energy) s+=`<path d="M${W/2} ${by+bh+2}v22m-7 -8l7 8l7 -8" fill="none" stroke="${p.bw?'#111':p.org}" stroke-width="4"/>`+T_(W/2,by+bh+43,energy,14.5,p,{w:800,c:p.bw?'#111':p.org});
+  return svgBox(W,H,`Model of a ${name.replace('|',' ')}. In: ${ins.join(', ')}${ein?', '+ein:''}. Out: ${outs.join(', ')}.${energy?' '+energy+'.':''}`,s); }
+/* energy account: one bar split into parts */
+function split({total,parts,W=460,p=FP.web,unit='units',top='Energy transferred by the reaction'}){ const cols=[p.org,p.blue,p.grn]; let x=6, s=T_(W/2,16,top,13,p,{w:700,c:p.dim})+`<rect x="6" y="24" width="${W-12}" height="38" rx="6" fill="${p.bw?'#ddd':p.grn}" ${p.bw?'stroke="#111"':''}/>`+T_(W/2,49,total==='?'?'?':`${total} ${unit}`,17,p,{w:800,c:p.bw?'#111':'#fff'}); const S=parts.reduce((a,q)=>a+q[1],0);
+  parts.forEach(([n,v,hid],i)=>{ const w=(W-12)*Math.max(.2,Math.min(.8,v/S)); s+=`<rect x="${x+1}" y="70" width="${w-2}" height="38" rx="6" fill="${hid?p.hot:p.bw?['#fff','#bbb','#eee'][i]:cols[i]}" stroke="${hid?p.org:p.bw?'#111':'none'}" stroke-width="2" ${hid?'stroke-dasharray="6 4"':''}/>`+T_(x+w/2,95,hid?'?':v,17,p,{w:800,c:hid||p.bw?p.ink:'#fff'})+T_(x+w/2,127,n,13.5,p,{w:800}); x+=w; });
+  return svgBox(W,134,`${total} ${unit} in total. ${parts.map(q=>`${q[0]}: ${q[2]?'unknown':q[1]}`).join('. ')}.`,s); }
+/* three-stage bond model. eq: 'CH4' or 'C6H12O6'. l1,l2: text over the arrows; caps under the stages */
+function stages(f,{p=FP.web,l1=['',''],l2=['',''],caps=['1 · Reactants','2 · Separate atoms','3 · Products'],only}={}){ const G=f==='C6H12O6', W=G?1010:760, H=G?330:240, bw=G?270:196, g=(W-3*bw)/2; let s='';
+  const bx=i=>i*(bw+g); [0,1,2].forEach(i=>s+=`<rect x="${bx(i)+2}" y="2" width="${bw-4}" height="${H-34}" rx="16" fill="${p.box}" stroke="${p.line}" stroke-width="2.4"/>`+T_(bx(i)+bw/2,H-10,caps[i],G?17:15,p,{w:800}));
+  const cy=(H-34)/2, col=(sym,n,x,y,cols,dx,k)=>{ for(let i=0;i<n;i++) s+=atomG(sym,x+(i%cols)*dx,y+Math.floor(i/cols)*dx,k,p); };
+  if(G){ s+=molG('C6H12O6',bw/2,100,.66,p); for(let i=0;i<6;i++) s+=molG('O2',50+(i%3)*85,212+Math.floor(i/3)*42,.74,p); const X=bx(1); col('C',6,X+38,38,6,39,.8); col('H',12,X+38,80,6,39,.8); col('O',18,X+38,160,6,39,.8); const Y=bx(2); for(let i=0;i<6;i++){ s+=molG('CO2',Y+72+(i%2)*126,36+Math.floor(i/2)*42,.76,p); s+=molG('H2O',Y+52+(i%3)*84,190+Math.floor(i/3)*50,.76,p); } }
+  else { s+=molG('CH4',56,cy,.92,p)+molG('O2',146,cy-32,.85,p)+molG('O2',146,cy+32,.85,p); const X=bx(1); s+=atomG('C',X+98,cy-52,1,p); [36,77,119,160].forEach(x=>s+=atomG('H',X+x,cy,1,p)); [36,77,119,160].forEach(x=>s+=atomG('O',X+x,cy+50,1,p)); const Y=bx(2); s+=molG('CO2',Y+98,cy-52,.95,p)+molG('H2O',Y+52,cy+30,.85,p)+molG('H2O',Y+144,cy+30,.85,p); }
+  [[0,l1],[1,l2]].forEach(([i,l])=>{ const x=bx(i)+bw+4,m=x+(g-8)/2; s+=`<path d="M${x+4} ${cy}H${x+g-14}m-12 -9l12 9l-12 9" fill="none" stroke="${p.ink}" stroke-width="4"/>`; l[0].split('|').forEach((t,j,A)=>s+=T_(m,cy-20-(A.length-1-j)*18,t,14.5,p,{w:800})); l[1].split('|').forEach((t,j)=>s+=T_(m,cy+30+j*18,t,14.5,p,{w:800,c:p.bw?'#111':i?p.org:p.blue})); });
+  return svgBox(W,H,`Three-stage model. Stage 1: ${G?'one glucose molecule and six oxygen molecules':'one methane molecule and two oxygen molecules'}. Stage 2: separate atoms. Stage 3: ${G?'six carbon dioxide molecules and six water molecules':'one carbon dioxide molecule and two water molecules'}.`,s); }
+/* line graph; pts = y values */
+function lineG({ys,xs,ymax,step,xl,yl,W=300,H=210,p=FP.web}){ const L=44,B=40,Tt=12,x=i=>L+16+i*((W-L-32)/(xs.length-1)),y=v=>H-B-(H-B-Tt)*v/ymax; let s=''; for(let v=0;v<=ymax;v+=step) s+=`<line x1="${L}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="${p.line}"/>`+T_(L-6,y(v)+4,v,11,p,{a:'end',c:p.dim,w:600}); s+=`<polyline points="${ys.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="${p.bw?'#111':p.blue}" stroke-width="3.4"/>`+ys.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4.6" fill="${p.bw?'#111':p.blue}"/>`+T_(x(i),H-B+16,xs[i],11.5,p,{c:p.dim,w:600})).join('')+T_((L+W)/2,H-6,xl,12,p,{})+T_(13,(H-B)/2,yl,12,p,{}).replace('<text ',`<text transform="rotate(-90 13 ${(H-B)/2})" `);
+  return svgBox(W,H,`Line graph. ${xl}: ${xs.join(', ')}. ${yl}: ${ys.join(', ')}.`,s); }
+
+/* The unit's anchor drawing. cycle({W,X,Y,Z: [lines] or nothing = lettered blank, who, org, lvl}) */
+function cycle0(o={}){ const c={ink:'#14213D',g:'#2F8F4E',gd:'#1B5E33',gl:'#CDEBD3',r:'#B4533A',rd:'#7A2F1D',rl:'#F8DDD3',y:'#F5B731',or:'#B4470B',m:'#4A5568',...(o.pal||{})};
+  const on=k=>o[k]!==false, F=(x,y,t,s,f=c.ink,w=700,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${w}" fill="${f}">${t}</text>`;
+  const lab=(x,y,w,k,L,col,ex)=>{ if(!L)return `<rect x="${x-w/2}" y="${y-29}" width="${w}" height="58" rx="10" fill="#fff" stroke="#7D8798" stroke-width="2.5" stroke-dasharray="8 6"/>`+F(x,y+10,k,30,c.ink,800);
+    const S=L.map((t,i)=>[t,i?21:27,i?500:800]); if(ex)S.push([ex,19,700]); const H=S.reduce((a,s)=>a+s[1]+8,14); let yy=y-H/2+4; return `<rect x="${x-w/2}" y="${y-H/2}" width="${w}" height="${H}" rx="12" fill="#fff" stroke="${col}" stroke-width="3"/>`+S.map((s,i)=>{yy+=s[1]+6;return F(x,yy,s[0],s[1],ex&&i===S.length-1?c.or:c.ink,s[2])}).join('')};
+  const arrow=(d,col,w=8)=>{ const n=d.match(/-?[\d.]+/g).map(Number), vert=/V[\d.]+$/.test(d), x=vert?n[0]:n[n.length-2], y=n[n.length-1], px=vert?x:n[n.length-4], py=vert?n[1]:n[n.length-3], L=Math.hypot(x-px,y-py), u=(x-px)/L, v=(y-py)/L, pt=(a,b)=>`${(x+u*a-v*b).toFixed(1)} ${(y+v*a+u*b).toFixed(1)}`; return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/><path d="M${pt(21,0)}L${pt(-9,15)}L${pt(-9,-15)}z" fill="${col}"/>`; }, mk=q=>`<marker id="m${q.slice(1)}" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10z" fill="${q}"/></marker>`;
+  const stack=(x,y,n)=>Array.from({length:n},(_,i)=>`<rect x="${x-19}" y="${y+i*10-n*5}" width="38" height="8" rx="4" fill="${c.g}" stroke="${c.gd}" stroke-width="1.5"/>`).join('');
+  const leaf=(x,y,a,s=1)=>`<path transform="translate(${x},${y}) rotate(${a}) scale(${s})" d="M0 0C10-20 40-24 58-8 42 12 14 14 0 0ZM4 0L48-6" fill="${c.g}" stroke="${c.gd}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const plant=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M0 0C-3-40 4-80 0-128" fill="none" stroke="${c.gd}" stroke-width="6" stroke-linecap="round"/>${leaf(0,-22,-12)}${leaf(0,-40,192)}${leaf(1,-64,-20,.9)}${leaf(1,-82,200,.9)}${leaf(1,-104,-38,.7)}${leaf(0,-112,218,.7)}<path d="M-34 0H34L26 38H-26Z" fill="#C97B4A" stroke="#7A4322" stroke-width="3" stroke-linejoin="round"/></g>`;
+  const dog=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})" stroke="#5B3A1E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-62-46C-84-58-88-78-80-92" fill="none" stroke-width="9" stroke="#A8713F"/><path d="M-62-54C-40-66 10-64 26-60L46-84C62-96 84-90 90-76L104-66C106-54 92-50 80-50 70-48 62-40 56-28L54 0H40L36-22H-34L-40 0H-54L-60-26Z" fill="#C98F57"/><path d="M50-86C40-74 42-58 52-54 62-62 62-78 58-90Z" fill="#8A5A2E"/><circle cx="76" cy="-74" r="3.5" fill="#2B1A0C" stroke="none"/><circle cx="102" cy="-65" r="4.5" fill="#2B1A0C" stroke="none"/></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" font-family="Inter,Verdana,sans-serif"><defs>${[c.ink,c.y,c.or].map(mk).join('')}</defs><rect width="1000" height="800" fill="#fff"/>
+  ${arrow('M650 190C815 235 815 530 672 590',c.ink)}${arrow('M352 604C185 540 185 235 334 192',c.ink)}
+  <ellipse cx="500" cy="160" rx="142" ry="72" fill="${c.gl}" stroke="${c.gd}" stroke-width="6"/><ellipse cx="500" cy="160" rx="124" ry="56" fill="none" stroke="${c.g}" stroke-width="3"/><path d="M422 160H578" stroke="${c.gd}" stroke-width="3"/>${stack(428,160,4)}${stack(476,160,7)}${stack(524,160,7)}${stack(572,160,4)}
+  ${F(500,268,'Photosynthesis',33,c.gd,800)}${on('org')?F(500,297,'in the chloroplast, only in light',21,c.ink,500):''}
+  <ellipse cx="500" cy="612" rx="148" ry="68" fill="${c.rl}" stroke="${c.rd}" stroke-width="6"/><path d="M374 612C380 562 396 562 402 606S424 660 434 609 452 560 464 609 486 664 498 611 516 558 530 609 552 664 564 611 582 562 594 607 614 658 626 614" fill="none" stroke="${c.r}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  ${F(500,on('org')?497:526,'Cellular respiration',33,c.rd,800)}${on('org')?F(500,526,'in the mitochondria, day and night',21,c.ink,500):''}
+  <g transform="translate(98,96)">${Array.from({length:12},(_,i)=>`<path d="M-8-52L0-74 8-52z" fill="${c.y}" transform="rotate(${i*30})"/>`).join('')}<circle r="47" fill="${c.y}"/></g>${arrow('M168 108C232 108 282 118 328 132',c.y,13)}
+  ${arrow('M500 684V706',c.or,13)}
+  ${on('who')?plant(812,142,.92)+F(872,104,'Who does it?',20,c.m,500,'start')+F(872,132,'plants',23,c.gd,800,'start')+F(872,160,'and algae',23,c.gd,800,'start')+plant(66,704,.72)+dog(182,732,.86)+F(150,770,'plants AND animals',23,c.rd,800):''}
+  ${lab(790,390,o.W?236:210,'W',o.W,c.ink,o.W&&on('lvl')&&'more stored energy')}${lab(205,390,o.X?256:210,'X',o.X,c.ink,o.X&&on('lvl')&&'less stored energy')}${lab(278,44,190,'Y',o.Y,c.y)}${lab(500,756,330,'Z',o.Z,c.or)}</svg>`;}
+
+const CYBW={ink:'#111',g:'#999',gd:'#111',gl:'#eee',r:'#777',rd:'#111',rl:'#eee',y:'#bbb',or:'#444',m:'#333'};
+/* the cycle, sized like every other drawing. half:'p'|'r' fades the other half. full:true prints every label */
+function cycle(o={}){ const p=o.p||{}, full=o.full?{W:['C₆H₁₂O₆ + 6O₂','glucose + oxygen'],X:['6CO₂ + 6H₂O','carbon dioxide + water'],Y:['light energy'],Z:['motion and heat energy']}:{}, ids='c'+Math.random().toString(36).slice(2,7);
+  const q=o.half==='p'?'<path d="M0 560H230V455H770V800H0Z" fill="#fff" opacity=".82"/>':o.half==='r'?'<rect x="0" y="0" width="1000" height="312" fill="#fff" opacity=".82"/>':'';
+  let s=cycle0({...full,...o,pal:p.bw?CYBW:undefined}).replace('</svg>',q+'</svg>').replace(/id="m(\w+)"/g,`id="${ids}$1"`).replace(/url\(#m(\w+)\)/g,`url(#${ids}$1)`);
+  if(o.half) s=s.replace(/<text x="([^"]+)" y="([^"]+)"([^>]*) fill="[^"]*"/g,(m,x,y,r)=>(o.half==='p'?(+y>455&&((+x>230&&+x<770)||+y>560)):+y<312)?`<text x="${x}" y="${y}"${r} fill="#C3CAD3"`:m);
+  return s.replace(/^<svg[^>]*>/,`<svg viewBox="0 0 1000 800" width="1000" height="800" role="img" aria-label="Cycle model. Photosynthesis and cellular respiration are joined by two arrows.${o.full?' Glucose and oxygen go from photosynthesis to cellular respiration. Carbon dioxide and water go back. Light energy goes in. Motion and heat energy go out.':''}" style="max-width:100%;height:auto;" font-family="Inter,Arial">`); }
+function loopM({p=FP.color,ans,half,q,crop}={}){ if(q!==undefined) ans=(ans||[]).map((x,i)=>i===q?' ':x); let s=loop0({p:{...FP.color,...(p.bw?p:{})},ans}); const g=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" opacity=".84"/>`;
+  const c=half==='r'?g(0,695,1000,300)+g(345,508,310,60):half==='p'?g(0,0,1000,297)+g(345,395,310,90):'';
+  const at=[[170,128],[830,128],[170,650],[830,650],[830,866],[170,866]][q], hi=q===undefined?'':`<rect x="${at[0]-131}" y="${at[1]-34}" width="262" height="68" rx="12" fill="#FDEFE6" stroke="#C2410C" stroke-width="5"/><text x="${at[0]}" y="${at[1]+16}" text-anchor="middle" font-family="Inter,Arial" font-size="46" font-weight="800" fill="#C2410C">?</text>`;
+  s=s.replace('</svg>',c+hi+'</svg>').replace(/^<svg xmlns="[^"]*" viewBox="0 0 1000 995" width="1000" height="995"/,'<svg viewBox="0 0 1000 995" width="1000" height="995" style="max-width:100%;height:auto;"'); if(crop){ const dy=crop==='top'?0:293; s=s.replace('viewBox="0 0 1000 995" width="1000" height="995"','viewBox="0 0 1000 702" width="1000" height="702"').replace(/<text x="([^"]+)" y="([^"]+)"([^>]*)>([^<]*)<\/text>/g,(m,x,y,a,t)=>{ const Y=y-dy; return Y<0||Y>700?'':`<text x="${x}" y="${Y.toFixed(1)}"${a}>${t}</text>`; }); if(dy) s=s.replace(/<(rect|path|circle|line|ellipse) /g,`<$1 transform="translate(0 -${dy})" `); } return p.bw?s.replace(/#8A2D16|#C2410C/g,'#111').replace(/#1F6B38/g,'#777').replace(/#1C8F4A/g,'#111').replace(/#FDEFE6/g,'#eee').replace(/#F9C9BE/g,'#cfcfcf'):s; }
+const LOOPA=['Breaking bonds|needs energy','Forming bonds|releases energy','C₆H₁₂O₆ + 6O₂','6CO₂ + 6H₂O','Breaking bonds|needs energy','Forming bonds|releases energy'];
+/* two magnets: pulled apart, then snapping together */
+function magnets({p=FP.web,cap=1}={}){ const m=(x,y)=>`<rect x="${x}" y="${y}" width="46" height="40" fill="${p.bw?'#888':'#D14A3A'}"/><rect x="${x+46}" y="${y}" width="46" height="40" fill="${p.bw?'#ddd':'#5B8BD6'}"/>`+T_(x+23,y+27,'N',18,{...p,ink:'#fff'},{w:800})+T_(x+69,y+27,'S',18,{...p,ink:p.bw?'#111':'#fff'},{w:800}), ar=(x,y,d,c)=>`<path d="M${x} ${y}h${40*d}m${-10*d} -8l${10*d} 8l${-10*d} 8" fill="none" stroke="${c}" stroke-width="4.5"/>`;
+  const A=p.bw?'#111':p.blue,B=p.bw?'#111':p.org; return svgBox(640,150,'Left: two magnets are pulled apart, which needs energy. Right: two magnets snap together, which releases energy.',`<rect x="2" y="2" width="306" height="146" rx="14" fill="${p.box}" stroke="${p.line}" stroke-width="2"/><rect x="332" y="2" width="306" height="146" rx="14" fill="${p.box}" stroke="${p.line}" stroke-width="2"/>`+m(54,46)+m(164,46)+ar(48,66,-1,A)+ar(262,66,1,A)+m(338+24,46)+m(338+190,46)+ar(462,58,1,B)+ar(520,76,-1,B)+T_(155,28,'Pull them apart',15,p)+T_(485,28,'Let them snap together',15,p)+(cap?T_(155,126,'needs energy',17,p,{w:800,c:A})+T_(485,126,'releases energy',17,p,{w:800,c:B}):'')); }
+/* a leaf in the light or in the dark. hide: list of arrows shown as ? (co2, o2, name) */
+function leafDN({light=true,hide=[],p=FP.web,title=1}={}){ const gr=p.bw?'#ddd':'#6DBB6B', gd=p.bw?'#111':'#1F6B38', sky=light?(p.bw?'#fff':'#FFF6DC'):(p.bw?'#ccc':'#2A3654'), ink=light||p.bw?'#14213D':'#fff', P={...p,ink,dim:ink};
+  const pill=(x,y,t,k)=>{ const h=hide.includes(k); return `<rect x="${x-62}" y="${y-16}" width="124" height="32" rx="9" fill="${h?'#FDEFE6':'#fff'}" stroke="${h?'#C2410C':'#55627A'}" stroke-width="2.2" ${h?'stroke-dasharray="6 4"':''}/>`+T_(x,y+5,h?'?':t,14,{...p,ink:'#14213D'},{w:800}); }, ar=(x,y,l)=>`<path d="M${x} ${y}h${l}m-9 -7l9 7l-9 7" fill="none" stroke="${ink}" stroke-width="3.6"/>`;
+  const sky2=light?`<g transform="translate(52,48)">${Array.from({length:10},(_,i)=>`<path d="M-4 -26L0 -38 4 -26z" fill="${p.bw?'#888':'#F5B731'}" transform="rotate(${i*36})"/>`).join('')}<circle r="22" fill="${p.bw?'#bbb':'#F5B731'}"/></g>`:`<path d="M62 26a24 24 0 1 0 14 38a20 20 0 0 1 -14 -38Z" fill="${p.bw?'#fff':'#F3E7B3'}"/>`;
+  return svgBox(500,210,`A leaf in the ${light?'light':'dark'}. In: ${hide.includes('in')?'unknown':light?'carbon dioxide':'oxygen'}. Out: ${hide.includes('out')?'unknown':light?'oxygen':'carbon dioxide'}.`,`<rect x="2" y="2" width="496" height="206" rx="16" fill="${sky}" stroke="${p.line}" stroke-width="2"/>${sky2}<path d="M170 118C190 62 290 52 340 112C296 160 212 168 170 118ZM150 124C200 116 270 112 322 112" fill="${gr}" stroke="${gd}" stroke-width="4" stroke-linejoin="round"/>`+pill(78,118,light?'carbon dioxide':'oxygen','in')+ar(144,118,22)+ar(346,114,22)+pill(432,114,light?'oxygen':'carbon dioxide','out')+(title?T_(250,38,light?'In the light':'In the dark',18,P,{w:800})+T_(250,190,hide.includes('name')?'?':light?'photosynthesis AND cellular respiration':'cellular respiration only',15,P,{w:700}):'')); }
+function loop0({p=FP.color,ans}={}){ let s=''; const B=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#F6F8FC" stroke="${c}" stroke-width="3"/>`, R='#8A2D16',G='#1F6B38';
+  const col=(y,n,sym,x,c,d,k)=>{ for(let i=0;i<n;i++) s+=atomG(sym,x+(i%c)*d,y+Math.floor(i/c)*d,k,p); }, atoms=(x,y)=>{ col(y+28,6,'C',x+50,6,40,.86); col(y+66,12,'H',x+50,6,40,.86); col(y+146,18,'O',x+50,6,40,.82); };
+  s+=`<path d="M170 300V150Q170 120 200 120H338m-16 -11l16 11l-16 11M655 120H800Q830 120 830 150V288m-11 -16l11 16l11 -16" fill="none" stroke="${R}" stroke-width="7"/><path d="M830 690V840Q830 870 800 870H662m16 -11l-16 11l16 11M338 870H200Q170 870 170 840V702m-11 16l11 -16l11 16" fill="none" stroke="${G}" stroke-width="7"/>`;
+  s+=B(5,300,330,390,'#9AA5B8')+B(665,300,330,390,'#9AA5B8')+B(345,5,310,290,'#9AA5B8')+B(345,700,310,290,'#9AA5B8'); atoms(350,8); atoms(350,704);
+  s+=molG('ring',162,425,.7,p); for(let i=0;i<6;i++) s+=molG('O2',62+(i%3)*102,545+Math.floor(i/3)*40,.8,p);
+  for(let i=0;i<6;i++){ s+=molG('CO2',752+(i%2)*156,332+Math.floor(i/2)*44,.84,p)+molG('H2O',722+(i%3)*108,478+Math.floor(i/3)*58,.84,p); }
+  const t=(x,y,q,z,c='#14213D')=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Inter,Arial" font-size="${z}" font-weight="800" fill="${c}">${q}</text>`;
+  s+=t(500,430,'Cellular',31,R)+t(500,466,'respiration',31,R)+`<path d="M400 495H600" stroke="#9AA5B8" stroke-width="3" stroke-dasharray="7 6"/>`+t(500,545,'Photosynthesis',31,G)+t(500,280,'Separate atoms',24)+t(500,976,'Separate atoms',24);
+  const S=(x,y,w,l,q)=>`<rect x="${x-w/2}" y="${y-34}" width="${w}" height="68" rx="12" fill="#fff" stroke="${q?'#1C8F4A':'#55627A'}" stroke-width="3" ${q?'':'stroke-dasharray="9 7"'}/>`+(q?q.split('|').map((v,i,A)=>t(x,y+9+(i-(A.length-1)/2)*29,v,27)).join(''):t(x,y+14,l,40)); const q=ans||[];
+  s+=S(170,128,262,'Arrow 1',q[0])+S(830,128,262,'Arrow 2',q[1])+S(170,650,290,'Box A',q[2])+S(830,650,290,'Box B',q[3])+S(830,866,262,'Arrow 3',q[4])+S(170,866,262,'Arrow 4',q[5]);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 995" width="1000" height="995" role="img" aria-label="Loop model. Cellular respiration: Arrow 1 goes from Box A, one ring of glucose and six oxygen molecules, to separate atoms. Arrow 2 goes from separate atoms to Box B, six carbon dioxide and six water molecules. Photosynthesis: Arrow 3 goes from Box B to separate atoms. Arrow 4 goes from separate atoms back to Box A."><rect width="1000" height="995" rx="18" fill="#fff"/>${s}</svg>`; }
+/* C2 picture choices: i = energy taken in, o = energy released (units) */
+function minibars(i,o){ const Y=v=>150-v*8, t=(x,y,q,z,w=700)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" font-weight="${w}" fill="var(--text,#14213D)">${q}</text>`, bar=(x,v,c)=>v?`<rect x="${x-34}" y="${Y(v)}" width="68" height="${v*8}" rx="3" fill="${c}"/>`+t(x,Y(v)-7,v,17,800):`<path d="M${x-34} 149H${x+34}" stroke="${c}" stroke-width="4"/>`+t(x,140,0,17,800);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200" font-family="Inter,Arial" role="img" aria-label="Breaking bonds needs ${i}. Forming bonds releases ${o}." style="max-width:100%;height:auto"><path d="M24 8V150H284" fill="none" stroke="var(--text-dim,#55627A)" stroke-width="2"/>${bar(92,i,'#2F72D6')}${bar(214,o,'#D9571B')}${t(92,170,'Breaking bonds',14)}${t(92,188,'needs',14,500)}${t(214,170,'Forming bonds',14)}${t(214,188,'releases',14,500)}</svg>`; }
+/* Cluster C picture: healthy and bleached animal side by side. kind: 'coral' | 'sea anemone' | 'giant clam' */
+function reef(kind){ const INK='#14213D';
+  const line=(d,w,c)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w+5}" stroke-linecap="round" stroke-linejoin="round"/>`, fill=(d,w,c)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const both=(L,c)=>L.map(q=>line(...q)).join('')+L.map(q=>fill(q[0],q[1],c)).join('');
+  const A={
+   coral(h){ const c=h?'#C98B45':'#F7F5EF', L=[['M150 214V150',30],['M150 176C120 160 104 140 98 104',22],['M150 168C182 154 196 134 204 98',22],['M150 152C150 120 146 96 150 62',22],['M108 142C88 134 74 122 66 100',17],['M194 136C216 130 232 116 238 94',17],['M100 112C104 92 112 80 118 66',16],['M203 104C196 86 190 74 186 60',16]]; let s=both(L,c); [[150,64],[98,106],[118,70],[66,103],[186,64],[204,100],[238,97],[150,100],[108,142],[194,138],[150,134],[150,178],[126,160],[174,160]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="4.4" fill="${h?'#F3D9A4':'#fff'}" stroke="${h?'#7A4A16':'#9AA5B8'}" stroke-width="1.6"/>`); return s; },
+   'sea anemone'(h){ const c=h?'#B7A04A':'#F7F5EF', T=[[-92,-38],[-78,-72],[-56,-98],[-30,-112],[0,-118],[30,-112],[56,-98],[78,-72],[92,-38]]; let s=both(T.map(([x,y],i)=>[`M${150+x*.42} 138C${150+x*.55} ${138+y*.45} ${150+x*.75+(i%2?10:-10)} ${138+y*.7} ${150+x} ${146+y}`,15]),c); T.forEach(([x,y])=>s+=`<circle cx="${150+x}" cy="${146+y}" r="7.5" fill="${h?'#C66BA8':'#fff'}" ${h?'':'stroke="#9AA5B8" stroke-width="1.5"'}/>`); return s+`<path d="M104 136C112 158 108 190 96 216H204C192 190 188 158 196 136C178 124 122 124 104 136Z" fill="${h?'#9C6A4E':'#ECE8DD'}" stroke="${INK}" stroke-width="2.6"/><path d="M124 146C128 170 126 194 120 214M150 144V214M176 146C172 170 174 194 180 214" fill="none" stroke="${h?'#7A4D35':'#C9C4B6'}" stroke-width="2.4"/>`; },
+   'giant clam'(h){ const up='M44 128C40 84 58 78 74 92C80 58 108 54 120 78C132 46 168 46 180 78C192 54 220 58 226 92C242 78 260 84 256 128Z', dn='M44 140C38 176 62 212 92 196C106 220 136 220 150 202C164 220 194 220 208 196C238 212 262 176 256 140Z', m='M48 134C58 112 72 118 82 128C94 106 108 108 120 124C132 104 168 104 180 124C192 108 206 106 218 128C228 118 242 112 252 134C242 158 228 152 218 142C206 164 192 160 180 146C168 166 132 166 120 146C108 160 94 164 82 142C72 152 58 158 48 134Z';
+     let s=[up,dn].map(d=>`<path d="${d}" fill="#E6DCC8" stroke="${INK}" stroke-width="2.6"/>`).join('')+`<path d="M74 94C80 104 84 112 86 122M120 80C122 94 124 104 124 114M180 80C178 94 176 104 176 114M226 94C220 104 216 112 214 122M92 194C90 182 88 170 88 156M150 200V168M208 194C210 182 212 170 212 156" fill="none" stroke="#B7A888" stroke-width="2.6"/><path d="${m}" fill="${h?'#2B8C8C':'#FBFAF6'}" stroke="${INK}" stroke-width="2.6"/><path d="M98 135C124 124 176 124 202 135C176 146 124 146 98 135Z" fill="${h?'#14525A':'#DAD5C8'}"/>`; if(h) [[64,133],[78,136],[92,124],[106,118],[132,114],[150,112],[168,114],[194,118],[208,124],[222,136],[236,133],[94,148],[110,150],[134,155],[166,155],[190,150],[206,148]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="3.3" fill="#C9E86B"/>`); return s; } };
+  const P={coral:[238,97],'sea anemone':[201,86],'giant clam':[206,148]}[kind];
+  const zoom=h=>{ const X=338,Y=112,R=58; let s=`<path d="M${P[0]} ${P[1]}L${X-20} ${Y-R+3}M${P[0]} ${P[1]}L${X-20} ${Y+R-3}" stroke="${INK}" stroke-width="2"/><circle cx="${P[0]}" cy="${P[1]}" r="7" fill="none" stroke="${INK}" stroke-width="2.6"/><circle cx="${X}" cy="${Y}" r="${R}" fill="${h?'#F6E3C8':'#FBFAF6'}" stroke="${INK}" stroke-width="3"/>`; [[-26,-24],[8,-34],[34,-10],[-36,8],[-4,0],[22,24],[-14,32]].forEach(([x,y],i)=>s+=h?`<circle cx="${X+x}" cy="${Y+y}" r="11.5" fill="#7FB84A" stroke="#3B6B1E" stroke-width="2.4"/><path d="M${X+x-6} ${Y+y+3}C${X+x-3} ${Y+y-7} ${X+x+5} ${Y+y-6} ${X+x+6} ${Y+y+2}" fill="none" stroke="#2C5416" stroke-width="3" stroke-linecap="round"/>`:`<circle cx="${X+x}" cy="${Y+y}" r="11.5" fill="none" stroke="#C3BDAE" stroke-width="2" stroke-dasharray="4 4"/>`); return s+`<text x="${X}" y="${Y+R+24}" text-anchor="middle" font-size="17" font-weight="700" fill="${INK}">${h?'algae inside':'algae gone'}</text>`; };
+  const pane=h=>`<svg viewBox="0 0 412 276" width="412" height="276" font-family="Inter,Arial" role="img" aria-label="${h?`A healthy ${kind}. It has color, and tiny algae live inside it.`:`A bleached ${kind}. It is white, and its algae are gone.`}"><rect x="2" y="2" width="408" height="238" rx="14" fill="${h?'#CDE7F3':'#DDEBF1'}"/><path d="M2 214C80 200 180 226 260 212S380 208 410 216V226Q410 240 396 240H16Q2 240 2 226Z" fill="#EAD9B0"/>${A[kind](h)}${zoom(h)}<text x="206" y="266" text-anchor="middle" font-size="20" font-weight="800" fill="var(--text,#14213D)">${h?'Healthy':'Bleached'}</text></svg>`;
+  return `<div class="reef">${pane(true)}${pane(false)}</div>`; }
+/* line graph with a green safe zone */
+function zoneG(ys,lo,hi,yl,{p=FP.web,W=340,xs=['0','10','20','30']}={}){ const s=lineG({ys,xs,ymax:1200,step:200,xl:'Day',yl,W,H:215,p}), y=v=>215-40-(215-40-12)*v/1200, c=p.bw?'#111':'#1C8F4A'; return s.replace('</svg>',`<rect x="44" y="${y(hi)}" width="${W-50}" height="${y(lo)-y(hi)}" fill="${c}" opacity=".15"/><text x="${W/2+20}" y="${y((lo+hi)/2)+4}" text-anchor="middle" font-size="12" font-weight="800" font-family="Inter,Arial" fill="${c}">SAFE ZONE</text></svg>`).replace('aria-label="',`aria-label="Safe zone ${lo} to ${hi}. `); }
+
+return {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG};
+})();
+LESSONS['1'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "A man planted a small tree in a pot. The tree weighed 5 pounds.",
+    "He gave it only water for five years.",
+    "Then the tree weighed [[169|one hundred sixty nine|169|1 hundred sixty nine]] pounds. The soil was almost the same.",
+    "So the tree did not grow out of soil.",
+    "Leaves take in a gas from the air. It is carbon dioxide.",
+    "Carbon dioxide and water go in. Glucose and oxygen come out.",
+    {fig:'FIG1'},
+    "This is called photosynthesis. Light gives the energy.",
+    "Light has no atoms. The tree is made from air and water.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "About [[400|four hundred|400|4 hundred ]] years ago, a scientist planted a small willow tree in a big pot. The tree weighed 5 pounds. The dry soil weighed [[200|two hundred|200|2 hundred ]] pounds.",
+    "For five years he gave it only water. Then the tree weighed [[169|one hundred sixty nine|169|1 hundred sixty nine]] pounds. The soil lost only about 2 ounces.",
+    "So the new matter did not come from the soil. He thought it all came from water. He was half right.",
+    "Leaves also take in carbon dioxide from the air. Carbon dioxide and water react to make glucose and oxygen. This is photosynthesis.",
+    {fig:'FIG1'},
+    "The carbon atoms in glucose come from carbon dioxide. The hydrogen atoms come from water. The tree uses glucose to build its parts.",
+    "Light gives the energy, but it has no atoms. It adds no mass.",
+    "Table 1 shows his results.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "About [[400|four hundred|400|4 hundred ]] years ago, a scientist named [[Jan van Helmont|jan van helmont|john van helmont|jan van hellmont|yan van helmont|van helmont]] planted a small willow tree in a big pot. The tree weighed 5 pounds. He weighed the dry soil too: [[200|two hundred|200|2 hundred ]] pounds.",
+    "For five years he gave the tree only water. Then he weighed everything again. The tree now weighed [[169|one hundred sixty nine|169|1 hundred sixty nine]] pounds. The soil had lost only about 2 ounces, less than a deck of cards.",
+    "So the new matter did not come from the soil. [[Van Helmont|van helmont|van hellmont|van belmont|ban helmont|van helmet|helmont]] decided that it all came from water. He was half right.",
+    "He did not know about a gas in the air called carbon dioxide. Leaves take it in through tiny holes. Inside the leaf, carbon dioxide and water react to make glucose and oxygen. This reaction is called photosynthesis.",
+    {fig:'FIG1'},
+    "Follow the atoms. The carbon atoms in glucose come from carbon dioxide. The hydrogen atoms come from water. The plant uses glucose to build its trunk, roots, and leaves.",
+    "Light gives the energy for the reaction, but light adds no mass. It has no atoms.",
+    "Most of the willow was built from the air and from water. Table 1 shows his results.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "Roughly four centuries ago, the scientist [[Jan van Helmont|jan van helmont|john van helmont|jan van hellmont|yan van helmont|van helmont]] planted a young willow in a large container. The tree weighed 5 pounds, and the dried soil weighed [[200|two hundred|200|2 hundred ]] pounds.",
+    "For five years he supplied only water. When he weighed everything again, the willow had reached [[169|one hundred sixty nine|169|1 hundred sixty nine]] pounds, yet the soil had lost a mere 2 ounces.",
+    "Clearly, the additional matter had not come from the soil. [[Van Helmont|van helmont|van hellmont|van belmont|ban helmont|van helmet|helmont]] concluded that it had come entirely from water, which was only half correct.",
+    "He was unaware of carbon dioxide, a gas that leaves absorb through microscopic openings. Inside the leaf, carbon dioxide and water react to produce glucose and oxygen in a process called photosynthesis.",
+    {fig:'FIG1'},
+    "The carbon atoms in glucose originate in carbon dioxide, while the hydrogen atoms originate in water. The plant uses glucose to construct its trunk, roots, and leaves.",
+    "Light supplies the energy for the reaction, but it contributes no mass, because it contains no atoms.",
+    "Most of the willow was therefore built from air and water. Table 1 summarizes his results.",
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=io({ins:['Carbon dioxide','Water'],outs:['Glucose','Oxygen'],ein:'Light energy',name:'Leaf cell',W:520});
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="cd" tabindex="0" role="button" aria-label="Carbon dioxide"><rect x="2" y="67" width="122" height="34" rx="7"/></g><g class="spot" data-v="wat" tabindex="0" role="button" aria-label="Water"><rect x="2" y="119" width="122" height="34" rx="7"/></g><g class="spot" data-v="glu" tabindex="0" role="button" aria-label="Glucose"><rect x="396" y="67" width="122" height="34" rx="7"/></g><g class="spot" data-v="oxy" tabindex="0" role="button" aria-label="Oxygen"><rect x="396" y="119" width="122" height="34" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Model of a willow leaf cell</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Van Helmont’s willow tree</p>
+<table class="data"><tr><th></th><th>Start</th><th>After 5 years</th></tr><tr><td>Tree</td><td>5 pounds</td><td>169 pounds</td></tr><tr><td>Dry soil</td><td>200 pounds</td><td>about 199.9 pounds</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L1_READALOUD', num: 1, title: "The Tree That Ate Almost No Dirt", target: "I can identify the reactants and products of photosynthesis and show that its atoms are rearranged into new molecules.", terms: ["photosynthesis", "glucose", "oxygen"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Click the substance in <b>Figure 1</b> that van Helmont did <b>not</b> know the tree was taking in.", "ans": "cd", "why": "He thought the tree grew only from water. He did not know that leaves take in carbon dioxide from the air."},
+    {"type": "choice", "q": "Use Table 1. What is the best evidence that the tree was not built from soil?", "ans": "c", "opts": [["a", "The tree started at 5 pounds."], ["b", "The soil started at 200 pounds."], ["c", "The tree gained 164 pounds, but the soil lost almost nothing."], ["d", "The tree gained 164 pounds, and the soil lost 164 pounds."]], "why": "If the tree were built from soil, the soil would have lost about as much as the tree gained."},
+    {"type": "check", "rowHead": "Substance", "q": "In photosynthesis, is each substance a <b>reactant</b> or a <b>product</b>? Check one box in each row.", "cols": ["Reactant", "Product"], "rows": [["Glucose", [0, 1]], ["Water", [1, 0]], ["Oxygen", [0, 1]], ["Carbon dioxide", [1, 0]]], "why": "Carbon dioxide and water go in, so they are reactants. Glucose and oxygen come out, so they are products."},
+    {"type": "multi", "pick": 2, "q": "A student says, “Light turned into part of the tree.” Select <b>two</b> statements from the reading that show the student is wrong.", "ans": ["b", "e"], "opts": [["a", "For five years he gave the tree only water."], ["b", "The carbon atoms in glucose come from carbon dioxide."], ["c", "Leaves take it in through tiny holes."], ["d", "He was half right."], ["e", "It has no atoms."]], "why": "The tree is made of atoms. Its atoms came from carbon dioxide and water. Light has no atoms to give."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['2'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "A potato grows in the dark. But it is full of energy from the sun.",
+    "How? The plant has green leaves above the ground.",
+    "The leaves take in light. They make food.",
+    "Light energy changes into stored energy.",
+    "The food goes down to the potato. It waits there.",
+    {fig:'FIG1'},
+    "Only a little of the light is stored. The rest warms the leaf and the air.",
+    "No energy is destroyed. The parts add up to the total.",
+    "When you eat a potato, you use old sunshine.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "A potato grows underground in the dark. But it is full of energy that started as sunlight.",
+    "The plant has green leaves above the ground. The leaves take in light and do photosynthesis. They change light energy into stored chemical energy.",
+    "The plant sends extra food down to the potato. It waits there, like money in a savings account.",
+    {fig:'FIG1'},
+    "Most of the light is not stored. Much of it warms the leaf and the air. But no energy is destroyed. The two parts add up to the total.",
+    "In the spring, the potato uses its stored energy to grow new stems with no light. If you eat the potato first, your body uses the energy.",
+    "Table 1 shows how energy changes form.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "A potato grows underground in the dark. It never sees the sun. But a potato is full of energy that started as sunlight. How did it get there?",
+    "Look above the ground. A potato plant has wide green leaves. The leaves take in light energy and do photosynthesis. They change light energy into stored chemical energy.",
+    "The plant sends extra food down to the potato. There it waits, like money in a savings account.",
+    {fig:'FIG1'},
+    "The leaf does not store all of the light. Look at Figure 1. Most of the light energy is not stored. Much of it warms the leaf and the air around it.",
+    "But no energy is destroyed. If you add the two parts, you get the total again.",
+    "In the spring, a potato can grow new stems with no light at all. It uses the energy it saved. And if you eat the potato first, your body uses that energy to run, think, and stay warm.",
+    "So when you eat french fries, you are running on old sunshine. Table 1 shows how energy changes form in different places.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "A potato develops underground, in complete darkness. Nevertheless, it is packed with energy that began as sunlight.",
+    "Above the surface, the potato plant has broad green leaves. Through photosynthesis, they convert light energy into stored chemical energy.",
+    "The plant transports its surplus food down to the potato, where it remains in reserve, much like money in a savings account.",
+    {fig:'FIG1'},
+    "The leaf does not store all of the light it absorbs. In fact, most of the energy is not stored, and much of it warms the leaf and the surrounding air.",
+    "Even so, no energy is destroyed. The two portions always add up to the total.",
+    "In spring, a potato can produce new stems without any light by drawing on its reserves. If you eat it first, your body uses that same energy to move, think, and stay warm.",
+    "Table 1 compares how energy changes form in several places.",
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=split({total:100,parts:[['Stored',5,0],['Not stored',95,0]],W:460,top:'Light energy taken in'});
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="tot" tabindex="0" role="button" aria-label="The top bar"><rect x="6" y="24" width="448" height="38" rx="7"/></g><g class="spot" data-v="sto" tabindex="0" role="button" aria-label="The stored bar"><rect x="7" y="70" width="88" height="38" rx="7"/></g><g class="spot" data-v="not" tabindex="0" role="button" aria-label="The bar for energy not stored"><rect x="97" y="70" width="356" height="38" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Light energy taken in by a potato leaf (model units)</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Energy changes form</p>
+<table class="data"><tr><th>Place</th><th>Energy in</th><th>Energy out</th></tr><tr><td>Leaf</td><td>light</td><td>stored chemical, heat</td></tr><tr><td>Lamp</td><td>electrical</td><td>light, heat</td></tr><tr><td>Your muscles</td><td>stored chemical</td><td>motion, heat</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L2_READALOUD', num: 2, title: "A Potato Full of Sunshine", target: "I can explain that photosynthesis changes light energy into stored chemical energy, and track where the energy goes.", terms: ["light energy", "stored chemical energy"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Click the part of <b>Figure 1</b> that shows the energy a potato could use in the spring.", "ans": "sto", "why": "The stored energy is saved in the food that the plant makes. The potato uses it to grow new stems."},
+    {"type": "choice", "q": "Another leaf takes in 400 units of light and stores 20. How much is <b>not</b> stored?", "ans": "b", "opts": [["a", "420 units"], ["b", "380 units"], ["c", "400 units"], ["d", "20 units"]], "why": "The parts add up to the total. 400 − 20 = 380 units."},
+    {"type": "check", "rowHead": "Place", "q": "Use Table 1. Does stored chemical energy go <b>in</b> or come <b>out</b>? Check one box in each row.", "cols": ["In", "Out", "Neither"], "rows": [["Leaf", [0, 1, 0]], ["Lamp", [0, 0, 1]], ["Your muscles", [1, 0, 0]]], "why": "A leaf makes stored chemical energy. Your muscles use it. A lamp changes electrical energy into light and heat."},
+    {"type": "multi", "pick": 2, "q": "A student says, “A potato has nothing to do with the sun.” Select <b>two</b> statements from the reading that show the student is wrong.", "ans": ["a", "d"], "opts": [["a", "They change light energy into stored chemical energy."], ["b", "A potato grows underground in the dark."], ["c", "There it waits, like money in a savings account."], ["d", "The plant sends extra food down to the potato."], ["e", "It never sees the sun."]], "why": "The leaves store light energy as chemical energy, and then the plant sends that food down to the potato."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['3'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "A match sits in a box. It does not burn.",
+    "You strike it. Now it burns. Why?",
+    "Atoms in a molecule are held by bonds.",
+    "It needs energy to break a bond. The strike gives that energy.",
+    {fig:'FIG1'},
+    "Then the atoms join in new ways. New bonds form.",
+    "When bonds form, energy comes out. That makes the flame hot.",
+    "Breaking needs energy. Forming releases energy.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "A match can sit in a box for years. Nothing happens. Then you strike it, and a flame jumps up. Why did it need the strike?",
+    "A chemical bond holds atoms together. Before new molecules can form, some old bonds have to break.",
+    "Bonded atoms hold on to each other like two magnets. Pulling them apart needs energy. So breaking a bond needs energy. When you strike a match, rubbing makes heat. The heat breaks the first bonds.",
+    {fig:'FIG1'},
+    "Next, the atoms join in new ways. Forming a bond releases energy. That energy makes the flame hot and bright.",
+    "The heat breaks more bonds, and the match keeps burning.",
+    "Remember the rule. Breaking bonds needs energy. Forming bonds releases energy. Table 1 lists four changes.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "A match can sit in a box for years. Oxygen is all around it, but nothing happens. Then you strike it, and a flame jumps up. Why did it need the strike?",
+    "The answer has to do with bonds. A chemical bond holds atoms together in a molecule. For new molecules to form, some of the old bonds have to break first.",
+    "Bonded atoms hold on to each other, a little like two magnets. Pulling them apart needs energy. So breaking a bond always needs energy. When you strike a match, rubbing makes heat. That heat gives the energy to break the first bonds.",
+    {fig:'FIG1'},
+    "Next, the atoms join in new ways. They form carbon dioxide, water, and other molecules. Forming a bond always releases energy. That energy makes the flame hot and bright.",
+    "The heat from the flame then breaks more bonds in the match. More new bonds form, and more energy is released. The match keeps burning until the fuel runs out.",
+    "So remember the rule. Breaking bonds needs energy. Forming bonds releases energy. Table 1 lists four changes.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "A match may remain in its box for years, surrounded by oxygen, without anything happening. Strike it, however, and a flame leaps up. Why was the strike necessary?",
+    "The explanation involves chemical bonds, the attractions that hold atoms together within molecules. Before new molecules can form, some of the existing bonds must break.",
+    "Because bonded atoms attract one another, somewhat like a pair of magnets, separating them requires energy. Breaking a bond therefore always needs energy. Friction from the strike produces heat, which supplies the energy to break the first bonds.",
+    {fig:'FIG1'},
+    "The atoms then combine in new arrangements, forming carbon dioxide, water, and other molecules. Forming a bond always releases energy, and that energy makes the flame hot and luminous.",
+    "Heat from the flame breaks additional bonds, additional bonds form, and the process sustains itself until the fuel is exhausted.",
+    "The rule is worth remembering. Breaking bonds needs energy. Forming bonds releases energy. Table 1 lists four changes.",
+    {fig:'TABLE1'} ]}
+];
+function twoBonds(){ const g=(d,y,l)=>bondSVG('O2',d,{k:1.35}).replace('<svg ',`<svg x="86" y="${y}" `).replace(/style="[^"]*"/,'')+`<text x="14" y="${y+36}" font-size="15" font-weight="800" font-family="Inter,Arial" fill="var(--text)">${l}</text>`; return `<svg viewBox="0 0 430 172" width="430" height="172" role="img" aria-label="Change 1: an oxygen molecule splits into two atoms. Change 2: two oxygen atoms join to make a molecule.">${g('break',12,'Change 1')}${g('form',100,'Change 2')}</svg>`; }
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=twoBonds();
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="brk" tabindex="0" role="button" aria-label="Change 1"><rect x="4" y="4" width="422" height="76" rx="7"/></g><g class="spot" data-v="frm" tabindex="0" role="button" aria-label="Change 2"><rect x="4" y="92" width="422" height="76" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Two changes to an oxygen molecule</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Four changes</p>
+<table class="data"><tr><th>Change</th><th>What happens</th></tr><tr><td>A</td><td>H₂ splits into two H atoms</td></tr><tr><td>B</td><td>C and O atoms join to make CO₂</td></tr><tr><td>C</td><td>CH₄ splits into C and H atoms</td></tr><tr><td>D</td><td>H and O atoms join to make H₂O</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L3_READALOUD', num: 3, title: "Why a Match Needs a Strike", target: "I can explain that breaking bonds needs energy and forming bonds releases energy.", terms: ["breaking", "forming", "bond", "bonds"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Click the change in <b>Figure 1</b> that <b>releases</b> energy.", "ans": "frm", "why": "In Change 2, two O atoms join and a bond forms. Forming a bond releases energy."},
+    {"type": "choice", "q": "According to the reading, why does a match need to be struck?", "ans": "a", "opts": [["a", "Heat from rubbing gives the energy to break the first bonds."], ["b", "Heat from rubbing gives the energy to form the first bonds."], ["c", "Heat from rubbing gives the match its oxygen."], ["d", "Heat from rubbing gives the match new atoms."]], "why": "Old bonds have to break before new ones can form, and breaking bonds needs energy."},
+    {"type": "check", "rowHead": "Change", "q": "Use Table 1. Is energy <b>needed</b> or <b>released</b>? Check one box in each row.", "cols": ["Needed", "Released"], "rows": [["A", [1, 0]], ["B", [0, 1]], ["C", [1, 0]], ["D", [0, 1]]], "why": "In A and C, molecules split, so bonds break and energy is needed. In B and D, atoms join, so bonds form and energy is released."},
+    {"type": "multi", "pick": 2, "q": "A student says, “The flame gets its energy from bonds breaking.” Select <b>two</b> statements from the reading that show the student is wrong.", "ans": ["b", "d"], "opts": [["a", "Oxygen is all around it, but nothing happens."], ["b", "Pulling them apart needs energy."], ["c", "The match keeps burning until the fuel runs out."], ["d", "Forming a bond always releases energy."], ["e", "Then you strike it, and a flame jumps up."]], "why": "Breaking bonds needs energy, so it cannot make the flame. The energy comes from new bonds forming."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['4'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "Some farms are inside. There are no windows.",
+    "Pink lamps stay on for many hours.",
+    "Why not turn them off?",
+    "A plant breaks bonds to make glucose. That needs energy.",
+    "Then new bonds form. That releases energy.",
+    "It needs [[15|fifteen|15]] units. It gets back only [[12|twelve|12]].",
+    {fig:'FIG1'},
+    "The plant is 3 units short. Light gives the 3 units.",
+    "This is called endothermic. Energy goes in.",
+    "In the dark, the plant cannot make glucose.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "In some cities, farmers grow lettuce inside old warehouses. There are no windows. The plants sit on shelves under pink lamps.",
+    "The lamps stay on for many hours. Lamps cost money. So why not turn them off?",
+    "To make glucose, a plant breaks the bonds in carbon dioxide and water. That needs energy. Then new bonds form, and that releases energy.",
+    "In our model, one glucose needs [[15|fifteen|15]] units and releases only [[12|twelve|12]].",
+    {fig:'FIG1'},
+    "The plant is 3 units short. Light makes up the difference. When more energy is needed than released, the reaction is endothermic.",
+    "In the dark, a plant cannot make glucose, even with plenty of water.",
+    "Table 1 compares four reactions.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "In some cities, farmers grow lettuce inside old warehouses. There is no soil, no rain, and not one window. The plants sit on tall shelves, and everything glows pink and purple.",
+    "The glow comes from lamps that stay on for many hours a day. Lamps cost money to run. So why not turn them off and just give the plants more water?",
+    "The answer is in the bonds. To make glucose, a plant has to break the bonds in carbon dioxide and water. That needs energy. Then new bonds form in glucose and oxygen, and that releases energy.",
+    "But the two amounts are not equal. In our model, making one glucose needs [[15|fifteen|15]] units and releases only [[12|twelve|12]].",
+    {fig:'FIG1'},
+    "The plant is 3 units short every time. Light makes up the difference. When more energy is needed than released, the reaction is endothermic.",
+    "A plant can have all the water and carbon dioxide it wants. In the dark, it still cannot make glucose, because nothing covers those 3 units.",
+    "So the farmers keep the lamps on. Table 1 compares photosynthesis with three other reactions.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "In several cities, farmers cultivate lettuce inside converted warehouses. There is no soil, no rainfall, and not a single window. Plants line tall shelves beneath lamps that glow pink and purple.",
+    "Those lamps operate for many hours each day, and electricity is expensive. Why not simply switch them off and provide extra water?",
+    "The explanation involves bonds. To produce glucose, a plant must break the bonds in carbon dioxide and water, which needs energy. New bonds then form in glucose and oxygen, which releases energy.",
+    "The two amounts are unequal, however. In our model, producing one glucose needs [[15|fifteen|15]] units but releases only [[12|twelve|12]].",
+    {fig:'FIG1'},
+    "The plant therefore falls 3 units short every time, and light makes up the difference. A reaction that needs more energy than it releases is described as endothermic.",
+    "Even with unlimited water and carbon dioxide, a plant in darkness cannot produce glucose, because nothing supplies the missing energy.",
+    "Table 1 compares photosynthesis with three other reactions.",
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=ebars({i:15,o:12,W:420,H:250});
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="nee" tabindex="0" role="button" aria-label="The energy needed"><rect x="56" y="18" width="90" height="226" rx="7"/></g><g class="spot" data-v="rel" tabindex="0" role="button" aria-label="The energy released"><rect x="176" y="18" width="90" height="226" rx="7"/></g><g class="spot" data-v="net" tabindex="0" role="button" aria-label="The net energy"><rect x="300" y="18" width="98" height="226" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Energy to make one glucose (model units)</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Energy in four reactions (units)</p>
+<table class="data"><tr><th>Reaction</th><th>Needed</th><th>Released</th></tr><tr><td>Photosynthesis</td><td>15</td><td>12</td></tr><tr><td>Baking bread</td><td>42</td><td>30</td></tr><tr><td>Burning a candle</td><td>35</td><td>51</td></tr><tr><td>Splitting water</td><td>55</td><td>33</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L4_READALOUD', num: 4, title: "The Farm With No Windows", target: "I can find the net energy of a reaction and explain why photosynthesis is endothermic.", terms: ["endothermic", "bonds"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Click the bar in <b>Figure 1</b> that shows how much energy the lamps have to add.", "ans": "net", "why": "The net bar is the difference: 15 − 12 = 3 units. Light has to cover it."},
+    {"type": "choice", "q": "Use Table 1. What is the net energy for <b>baking bread</b>?", "ans": "a", "opts": [["a", "12 units taken in"], ["b", "12 units released"], ["c", "72 units taken in"], ["d", "42 units taken in"]], "why": "42 − 30 = 12. More is needed than released, so the net energy is taken in. That is why bread needs a hot oven."},
+    {"type": "check", "rowHead": "Reaction", "q": "Use Table 1. Is each reaction <b>endothermic</b> or <b>exothermic</b>? Check one box in each row.", "cols": ["Endothermic", "Exothermic"], "rows": [["Photosynthesis", [1, 0]], ["Baking bread", [1, 0]], ["Burning a candle", [0, 1]], ["Splitting water", [1, 0]]], "why": "If more energy is needed than released, it is endothermic. Only the candle releases more than it needs."},
+    {"type": "multi", "pick": 2, "q": "A student says, “Plants can make glucose in the dark if they get enough water.” Select <b>two</b> statements from the reading that show the student is wrong.", "ans": ["c", "e"], "opts": [["a", "There is no soil, no rain, and not one window."], ["b", "Lamps cost money to run."], ["c", "Light makes up the difference."], ["d", "The plants sit on tall shelves, and everything glows pink and purple."], ["e", "In the dark, it still cannot make glucose, because nothing covers those 3 units."]], "why": "Water gives matter, not energy. The missing energy has to come from light."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['6'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "Bears eat a lot in the fall.",
+    "Then a bear sleeps in a den. It does not eat for months.",
+    "In spring, the bear is much lighter. Why?",
+    "The bear uses its food as fuel. This is called cellular respiration.",
+    "Food and oxygen go in. Carbon dioxide and water come out.",
+    {fig:'FIG1'},
+    "The bear breathes out the carbon dioxide. Its atoms float away.",
+    "The atoms are not gone. They are in new molecules.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "In the fall, a black bear eats all day. Then it goes into a den and stays there for months. It does not eat or drink. In the spring, the bear is much lighter.",
+    "Where did part of the bear go? It did not turn into energy. Atoms cannot do that.",
+    "The answer is cellular respiration. This is a chemical reaction in cells. Glucose is a sugar from food. It reacts with oxygen and makes carbon dioxide and water.",
+    {fig:'FIG1'},
+    "A resting bear still needs energy. Its heart beats, and it stays warm.",
+    "The carbon atoms from the food end up in carbon dioxide. The bear breathes them out. The hydrogen atoms end up in water.",
+    "The bear is lighter because atoms left its body. No atoms were destroyed.",
+    "Table 1 lists the four substances.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "In the fall, a black bear eats almost all the time. Then it crawls into a den and stays there for months. It does not eat or drink. In the spring, the bear walks out much lighter than before.",
+    "So where did part of the bear go? The bear did not turn into energy. Atoms cannot do that.",
+    "The answer is a chemical reaction called cellular respiration. It happens inside living cells. Glucose, a sugar from food, reacts with oxygen from the air. The products are carbon dioxide and water.",
+    {fig:'FIG1'},
+    "Even while it rests, the bear needs energy. Its heart beats, and its body stays warm. All winter, its cells use fuel from the food it ate in the fall.",
+    "Now follow the atoms. The carbon atoms from the food end up in carbon dioxide. The bear breathes that gas out into the cold air. The hydrogen atoms end up in water. Some of that water leaves too, as vapor in each breath.",
+    "So the bear got lighter because atoms left its body. No atoms were destroyed. They were rearranged into new molecules, and many of them floated away.",
+    "Table 1 lists the four substances.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "Throughout autumn, a black bear consumes food almost constantly. It then retreats to a den, where it remains for months without eating or drinking. When it emerges in spring, it has lost a substantial portion of its mass.",
+    "What became of that missing mass? It was not converted into energy, because atoms cannot become energy in a chemical reaction.",
+    "The explanation is cellular respiration, a chemical reaction that occurs inside living cells. Glucose, a sugar obtained from food, reacts with oxygen from the air, producing carbon dioxide and water.",
+    {fig:'FIG1'},
+    "Even at rest, the bear requires a steady supply of energy to keep its heart beating and to maintain its body temperature. All winter, its cells rely on fuel from the food it consumed in the fall.",
+    "Consider the path of the atoms. Carbon atoms from the food become part of carbon dioxide, which the bear exhales. Hydrogen atoms become part of water, some of which departs as vapor with every breath.",
+    "The bear became lighter because atoms left its body. None were destroyed; they were rearranged into new molecules, many of which dispersed into the atmosphere.",
+    "Table 1 summarizes the four substances involved.",
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=io({ins:['Glucose','Oxygen'],outs:['Carbon dioxide','Water'],energy:'Energy',name:'Bear cell',W:520});
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="glu" tabindex="0" role="button" aria-label="Glucose"><rect x="2" y="17" width="122" height="34" rx="7"/></g><g class="spot" data-v="oxy" tabindex="0" role="button" aria-label="Oxygen"><rect x="2" y="69" width="122" height="34" rx="7"/></g><g class="spot" data-v="cd" tabindex="0" role="button" aria-label="Carbon dioxide"><rect x="396" y="17" width="122" height="34" rx="7"/></g><g class="spot" data-v="wat" tabindex="0" role="button" aria-label="Water"><rect x="396" y="69" width="122" height="34" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Model of a bear cell</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Substances in cellular respiration</p>
+<table class="data"><tr><th>Substance</th><th>Formula</th></tr><tr><td>Glucose</td><td>C₆H₁₂O₆</td></tr><tr><td>Oxygen</td><td>O₂</td></tr><tr><td>Carbon dioxide</td><td>CO₂</td></tr><tr><td>Water</td><td>H₂O</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L6_READALOUD', num: 6, title: "The Bear That Skipped Winter", target: "I can identify the reactants and products of cellular respiration and compare them with photosynthesis.", terms: ["cellular respiration"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Click the substance in <b>Figure 1</b> that carries the <b>carbon atoms</b> out of the bear.", "ans": "cd", "why": "The carbon atoms from food end up in carbon dioxide (CO₂). The bear breathes it out."},
+    {"type": "choice", "q": "According to the reading, why was the bear lighter in the spring?", "ans": "b", "opts": [["a", "Its atoms turned into energy."], ["b", "Its atoms left as carbon dioxide and water."], ["c", "Its atoms were destroyed."], ["d", "Its cells stopped working."]], "why": "Atoms are never destroyed, and they never turn into energy. They were rearranged into new molecules that left the body."},
+    {"type": "check", "rowHead": "Substance", "q": "Is each substance a <b>reactant</b> or a <b>product</b>? Check one box in each row.", "cols": ["Reactant", "Product"], "rows": [["Glucose", [1, 0]], ["Water", [0, 1]], ["Oxygen", [1, 0]], ["Carbon dioxide", [0, 1]]], "why": "Glucose and oxygen go in, so they are reactants. Carbon dioxide and water come out, so they are products."},
+    {"type": "multi", "pick": 2, "q": "A student says, “A resting bear does not need cellular respiration.” Select <b>two</b> statements from the reading that show the student is wrong.", "ans": ["a", "d"], "opts": [["a", "Its heart beats, and its body stays warm."], ["b", "It does not eat or drink."], ["c", "Some of that water leaves too, as vapor in each breath."], ["d", "All winter, its cells use fuel from the food it ate in the fall."], ["e", "In the fall, a black bear eats almost all the time."]], "why": "A beating heart and a warm body need energy, and the cells use fuel all winter. The other sentences do not say what a resting bear needs."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['7'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "A bus goes up a hill. A bike goes up the hill too.",
+    "The bus uses fuel. The rider uses food.",
+    "Both need oxygen. Both make carbon dioxide and water.",
+    "Energy moves. Some goes to motion. Most goes to heat.",
+    {fig:'FIG1'},
+    "The bus gets hot. The rider gets hot too.",
+    "The bus makes a flame inside. The rider does not.",
+    "At the top, the energy is not gone. It moved.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "A city bus and a cyclist go up the same hill. One has an engine. The other has legs. Both do the same kind of chemistry.",
+    "The bus burns fuel. The fuel reacts with oxygen and makes carbon dioxide and water. The cyclist uses glucose from food. It reacts with oxygen and makes carbon dioxide and water too.",
+    "Both reactions transfer energy. Only part of it goes to motion.",
+    {fig:'FIG1'},
+    "Most of the energy goes to heat. That is why the engine gets hot and the cyclist sweats.",
+    "The engine makes a hot flame. Cells never do.",
+    "At the top of the hill, the energy is not gone. Energy is never created or destroyed. It moved to the bus, the bike, the road, and the air.",
+    "Table 1 shows model data.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "A city bus and a cyclist start up the same steep hill. One has an engine, and the other has legs. They seem very different, but both are doing the same kind of chemistry.",
+    "The bus burns diesel fuel. The fuel reacts with oxygen from the air and makes carbon dioxide and water. The cyclist’s cells use glucose from food. The glucose reacts with oxygen, and it also makes carbon dioxide and water.",
+    "Both reactions transfer energy. But where does that energy go? Only part of it goes to motion.",
+    {fig:'FIG1'},
+    "Most of the energy moves to the surroundings as heat. That is why the bus engine gets hot. It is also why the cyclist feels warm and starts to sweat.",
+    "There is one big difference. Fuel burns in the engine with a hot flame. Cells work at body temperature, and they never make a flame.",
+    "At the top of the hill, both riders stop. Is the energy gone? No. Energy is never created or destroyed. It moved to the bus, the bike, the road, and the air.",
+    "Table 1 shows model data for the climb.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "A city bus and a cyclist begin climbing the same steep hill. One relies on an engine and the other on muscles, yet both depend on the same kind of chemistry.",
+    "The bus burns diesel fuel, which reacts with oxygen to form carbon dioxide and water. Meanwhile, the cells of the cyclist react glucose with oxygen, and the products are identical.",
+    "Both reactions transfer energy, but only a fraction of it goes to motion.",
+    {fig:'FIG1'},
+    "Most of the energy is transferred to the surroundings as heat, which explains why the engine becomes hot and why the cyclist begins to sweat.",
+    "One difference is striking. Fuel combusts in the engine with an intense flame, whereas cells operate at body temperature and never produce one.",
+    "When both riders stop at the summit, the energy has not vanished. Energy is never created or destroyed. It has been transferred to the bus, the bicycle, the road, and the surrounding air.",
+    "Table 1 presents model data for the climb.",
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=split({total:100,parts:[['Motion',25,0],['Heat',75,0]],W:460});
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="tot" tabindex="0" role="button" aria-label="The top bar"><rect x="6" y="24" width="448" height="38" rx="7"/></g><g class="spot" data-v="mot" tabindex="0" role="button" aria-label="The motion bar"><rect x="7" y="70" width="110" height="38" rx="7"/></g><g class="spot" data-v="heat" tabindex="0" role="button" aria-label="The heat bar"><rect x="119" y="70" width="334" height="38" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Where the cyclist’s energy goes (model units)</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Energy in the climb (units)</p>
+<table class="data"><tr><th></th><th>Total</th><th>Motion</th><th>Heat</th></tr><tr><td>Bus engine</td><td>500</td><td>150</td><td>350</td></tr><tr><td>Cyclist</td><td>100</td><td>25</td><td>75</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L7_READALOUD', num: 7, title: "Two Ways Up the Hill", target: "I can track energy from cellular respiration as it moves to motion and heat.", terms: ["energy", "motion", "heat"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Click the part of <b>Figure 1</b> that explains why the cyclist starts to <b>sweat</b>.", "ans": "heat", "why": "Most of the energy moves to the body as heat. The body gets warm, so it sweats to cool off."},
+    {"type": "choice", "q": "Use Table 1. The bus makes the climb again. This time, 600 units are transferred and 180 go to motion. How much goes to heat?", "ans": "c", "opts": [["a", "180 units"], ["b", "780 units"], ["c", "420 units"], ["d", "600 units"]], "why": "The parts add up to the total. 600 − 180 = 420 units."},
+    {"type": "check", "rowHead": "Statement", "q": "Does each statement describe <b>only the bus</b>, or <b>both</b> the bus and the cyclist? Check one box in each row.", "cols": ["Only the bus", "Both"], "rows": [["Uses oxygen", [0, 1]], ["Makes a hot flame", [1, 0]], ["Makes carbon dioxide and water", [0, 1]], ["Transfers energy to motion and heat", [0, 1]]], "why": "Both reactions use oxygen, make the same products, and transfer energy. Only the engine makes a flame."},
+    {"type": "multi", "pick": 2, "q": "A student says, “At the top of the hill, the energy was used up and gone.” Select <b>two</b> statements from the reading that show the student is wrong.", "ans": ["c", "e"], "opts": [["a", "Only part of it goes to motion."], ["b", "Cells work at body temperature, and they never make a flame."], ["c", "Energy is never created or destroyed."], ["d", "The bus burns diesel fuel."], ["e", "It moved to the bus, the bike, the road, and the air."]], "why": "Sentence c gives the rule, and sentence e tells where the energy went."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['8'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "Runners eat pasta the night before a race.",
+    "Pasta turns into glucose in the body.",
+    "Some people say breaking bonds gives energy. That is not right.",
+    "Breaking bonds needs energy. It is like pulling magnets apart.",
+    {fig:'FIG1'},
+    "First, the old bonds break. That needs [[12|twelve|12]] units.",
+    "Then new bonds form. That releases [[15|fifteen|15]] units.",
+    "The runner has 3 units left over. The body uses them.",
+    "This is called exothermic.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "The night before a marathon, many runners eat pasta. The body breaks pasta down into glucose.",
+    "Some people say, “Energy is stored in the bonds, and your body breaks them.” That is not quite right. Breaking a bond needs energy, like pulling magnets apart.",
+    {fig:'FIG1'},
+    "Here is what really happens. Cells break the bonds in glucose and oxygen. That needs [[12|twelve|12]] units. Then new bonds form in carbon dioxide and water. That releases [[15|fifteen|15]] units.",
+    "The runner pays [[12|twelve|12]] and gets back [[15|fifteen|15]]. The body uses the 3 units left over. A reaction that releases more than it needs is exothermic.",
+    "Table 1 shows the same trade for more glucose.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "The night before a marathon, many runners eat a huge plate of pasta. Pasta has starch, and the body breaks starch down into glucose. The next day, that glucose helps carry them [[26|twenty six|26]] miles.",
+    "Ask a runner why pasta gives you energy. You may hear, “Energy is stored in the bonds, and your body breaks them.” Lots of people say this. It is not quite right.",
+    "Breaking a bond never gives you energy. Bonded atoms pull on each other, like magnets, so pulling them apart needs energy.",
+    {fig:'FIG1'},
+    "Here is what really happens. Cells break the bonds in glucose and oxygen. In our model, that needs [[12|twelve|12]] units. Then the atoms form new bonds in carbon dioxide and water. Those bonds are stronger, and forming them releases [[15|fifteen|15]] units.",
+    "The runner pays [[12|twelve|12]] and gets back [[15|fifteen|15]]. The 3 units left over are what the body uses. A reaction that releases more than it needs is exothermic.",
+    "Each glucose gives only a little. But a runner’s cells use a huge number of them every second.",
+    "Table 1 shows the same trade for more glucose.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "On the evening before a marathon, many runners consume an enormous plate of pasta. Pasta contains starch, which the body breaks down into glucose, and that glucose helps sustain them for [[26|twenty six|26]] miles.",
+    "Ask why pasta provides energy, and you may hear that energy is stored in the bonds and released when they break. The idea is widespread, but it is not accurate.",
+    "Breaking a bond never supplies energy. Because bonded atoms attract one another, separating them always needs energy.",
+    {fig:'FIG1'},
+    "In reality, cells first break the bonds in glucose and oxygen, which needs [[12|twelve|12]] units in our model. The atoms then form stronger bonds in carbon dioxide and water, releasing [[15|fifteen|15]] units.",
+    "The runner spends [[12|twelve|12]] and recovers [[15|fifteen|15]], leaving 3 units for the body to use. A reaction that releases more energy than it needs is described as exothermic.",
+    "A single glucose contributes very little, but cells use an immense number of them every second.",
+    "Table 1 extends the same trade to larger amounts of glucose.",
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=ebars({i:12,o:15,W:420,H:250});
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="nee" tabindex="0" role="button" aria-label="The energy needed"><rect x="56" y="18" width="90" height="226" rx="7"/></g><g class="spot" data-v="rel" tabindex="0" role="button" aria-label="The energy released"><rect x="176" y="18" width="90" height="226" rx="7"/></g><g class="spot" data-v="net" tabindex="0" role="button" aria-label="The net energy"><rect x="300" y="18" width="98" height="226" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Energy from one glucose (model units)</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. More glucose, more energy (units)</p>
+<table class="data"><tr><th>Glucose</th><th>Needed</th><th>Released</th><th>Left over</th></tr><tr><td>1</td><td>12</td><td>15</td><td>3</td></tr><tr><td>10</td><td>120</td><td>150</td><td>30</td></tr><tr><td>100</td><td>1,200</td><td>1,500</td><td>300</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L8_READALOUD', num: 8, title: "The Night-Before Pasta", target: "I can use bonds and net energy to explain why cellular respiration is exothermic.", terms: ["exothermic", "bonds"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Click the bar in <b>Figure 1</b> that shows the energy the runner’s body can use.", "ans": "net", "why": "The net bar is what is left over: 15 − 12 = 3 units."},
+    {"type": "choice", "q": "Use Table 1. How many units are left over from <b>50 glucose</b>?", "ans": "d", "opts": [["a", "53 units"], ["b", "750 units"], ["c", "600 units"], ["d", "150 units"]], "why": "Each glucose leaves 3 units. 50 × 3 = 150."},
+    {"type": "check", "rowHead": "Step", "q": "Does each step <b>need</b> energy or <b>release</b> energy? Check one box in each row.", "cols": ["Needs energy", "Releases energy"], "rows": [["Breaking the bonds in glucose", [1, 0]], ["Breaking the bonds in oxygen", [1, 0]], ["Forming carbon dioxide", [0, 1]], ["Forming water", [0, 1]]], "why": "Breaking any bond needs energy. Forming any bond releases energy."},
+    {"type": "multi", "pick": 2, "q": "A student says, “The energy comes from breaking the bonds in pasta.” Select <b>two</b> statements from the reading that show the student is wrong.", "ans": ["b", "d"], "opts": [["a", "Lots of people say this."], ["b", "Breaking a bond never gives you energy."], ["c", "Each glucose gives only a little."], ["d", "Those bonds are stronger, and forming them releases 15 units."], ["e", "Pasta has starch, and the body breaks starch down into glucose."]], "why": "Breaking needs energy. The energy is released when the new bonds form."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['10'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "A man says he put a plant in a glass bottle. He closed it.",
+    "About [[40|forty|40]] years later, the plant was still alive.",
+    "No air went in. No food went in.",
+    "How? The same atoms were used again and again.",
+    "In the light, the plant made glucose and oxygen.",
+    "Living things in the bottle used them. They made carbon dioxide and water.",
+    {fig:'FIG1'},
+    "Each one makes what the other one needs.",
+    "Light had to come in. Heat went out.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "A gardener says he put a small plant in a big glass bottle in [[1960|nineteen sixty|1960]]. In [[1972|nineteen seventy two|1972]], he added a little water and sealed it. In [[2013|twenty thirteen|2013]], the plant was still alive.",
+    "No air and no food went in. The plant and the soil used the same atoms again and again.",
+    "In the light, the plant did photosynthesis. It made glucose and oxygen. All day and all night, the plant and tiny living things did cellular respiration. They made carbon dioxide and water.",
+    {fig:'FIG1'},
+    "Each reaction makes what the other one needs. That is a cycle of matter.",
+    "Energy is different. It enters as light and leaves as heat. It does not go around.",
+    "Table 1 compares the two reactions.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "[[David Latimer|david latimer|david lattimer|david latimore|latimer]], a gardener in England, says he put a small plant in a big glass bottle in [[1960|nineteen sixty|1960]]. In [[1972|nineteen seventy two|1972]], he opened it once to add a little water. Then he sealed it. In [[2013|twenty thirteen|2013]], the plant was still alive and filled the bottle.",
+    "No air went in. No food went in. How did it live so long? The plant and the soil used the same atoms again and again.",
+    "In the light, the plant did photosynthesis. It used carbon dioxide and water and made glucose and oxygen. All day and all night, the plant and tiny living things in the soil did cellular respiration. They used glucose and oxygen and made carbon dioxide and water.",
+    {fig:'FIG1'},
+    "Each reaction makes what the other one needs. That is a cycle of matter.",
+    "But one thing did have to come in: light. Energy does not go around the cycle. It enters as light and leaves as heat. The glass could hold the atoms in, but it could not hold the heat.",
+    "Inside each reaction, the bond rule is the same. Breaking bonds needs energy, and forming bonds releases energy. Table 1 compares the two.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "According to [[David Latimer|david latimer|david lattimer|david latimore|latimer]], an English gardener, he placed a small plant inside a large glass bottle in [[1960|nineteen sixty|1960]]. He opened it once, in [[1972|nineteen seventy two|1972]], to add a little water, and then sealed it. In [[2013|twenty thirteen|2013]], the plant was still thriving.",
+    "Neither air nor food had entered. The plant and the organisms in its soil had been reusing the same atoms the entire time.",
+    "In the light, the plant carried out photosynthesis, using carbon dioxide and water to produce glucose and oxygen. Day and night, the plant and microscopic organisms carried out cellular respiration, using glucose and oxygen to produce carbon dioxide and water.",
+    {fig:'FIG1'},
+    "Each reaction supplies what the other requires, which creates a cycle of matter.",
+    "Energy behaves differently. It enters as light and departs as heat, so it must be supplied continuously. The glass could contain the atoms, but it could not contain the heat.",
+    "Within both reactions, the bond rule is identical: breaking bonds needs energy, and forming bonds releases energy. Table 1 compares the two.",
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=cycle({full:true,who:false}).replace('width="1000" height="800"','width="520" height="416"');
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="go" tabindex="0" role="button" aria-label="Glucose and oxygen"><rect x="665" y="322" width="250" height="136" rx="7"/></g><g class="spot" data-v="cw" tabindex="0" role="button" aria-label="Carbon dioxide and water"><rect x="72" y="322" width="268" height="136" rx="7"/></g><g class="spot" data-v="li" tabindex="0" role="button" aria-label="Light energy"><rect x="180" y="12" width="196" height="64" rx="7"/></g><g class="spot" data-v="he" tabindex="0" role="button" aria-label="Motion and heat energy"><rect x="332" y="722" width="336" height="68" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. The cycle inside the bottle</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. One glucose, two reactions (model units)</p>
+<table class="data"><tr><th>Reaction</th><th>Energy needed</th><th>Energy released</th></tr><tr><td>Photosynthesis</td><td>15</td><td>12</td></tr><tr><td>Cellular respiration</td><td>12</td><td>15</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L10_READALOUD', num: 10, title: "The Garden in a Bottle", target: "I can use a model to show how the bonds, matter, and energy of photosynthesis and cellular respiration are connected.", terms: ["matter", "energy"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Click the label in <b>Figure 1</b> that shows what had to keep coming <b>into</b> the sealed bottle.", "ans": "li", "why": "The atoms stayed in the bottle and were used again. Light energy had to keep coming in."},
+    {"type": "choice", "q": "In the light, the plant in the bottle makes 8 glucose. How many <b>oxygen</b> molecules does it make?", "ans": "c", "opts": [["a", "8"], ["b", "14"], ["c", "48"], ["d", "6"]], "why": "It is 6 oxygen for each glucose. 8 × 6 = 48."},
+    {"type": "check", "rowHead": "Statement", "q": "Does each statement describe <b>matter</b> or <b>energy</b> in the bottle? Check one box in each row.", "cols": ["Matter", "Energy"], "rows": [["It is used again and again.", [1, 0]], ["It enters as light.", [0, 1]], ["It leaves as heat.", [0, 1]], ["It is made of atoms.", [1, 0]]], "why": "Atoms cycle. Energy passes through: in as light and out as heat."},
+    {"type": "multi", "pick": 2, "q": "A student says, “The plant ran out of carbon dioxide after a few weeks.” Select <b>two</b> statements from the reading that show the student is wrong.", "ans": ["a", "d"], "opts": [["a", "They used glucose and oxygen and made carbon dioxide and water."], ["b", "No food went in."], ["c", "But one thing did have to come in: light."], ["d", "Each reaction makes what the other one needs."], ["e", "In 1972, he opened it once to add a little water."]], "why": "Cellular respiration keeps making the carbon dioxide that photosynthesis needs."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['11'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "There is a tall tower in a forest. It measures carbon dioxide.",
+    "In the day, carbon dioxide goes down.",
+    "The leaves use it to make food.",
+    "At night, carbon dioxide goes up. Why?",
+    {fig:'FIG1'},
+    "Trees, bugs, and mushrooms are all using food.",
+    "That makes carbon dioxide. It is called cellular respiration.",
+    "Trees do it in the day too.",
+    "Trees make more food than they use. That is how they grow.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "Scientists put sensors on a tall tower in a forest. They measure carbon dioxide all day and all night.",
+    "In the day, carbon dioxide falls. The leaves are doing photosynthesis, and they use it to make glucose.",
+    "After sunset, carbon dioxide climbs all night. Nothing is burning. Where is it coming from?",
+    {fig:'FIG1'},
+    "It comes from the forest. Trees, mushrooms, insects, and tiny living things in the soil are doing cellular respiration.",
+    "Trees do it in the daytime too. We cannot see it in the graph, because photosynthesis is faster.",
+    "A tree makes more glucose than it uses. The extra becomes wood and leaves.",
+    "Table 1 shows one tree branch.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "Scientists put sensors on a tall tower in a forest. All day and all night, the sensors measure carbon dioxide in the air between the trees. The numbers go up and down like a tide.",
+    "After the sun comes up, carbon dioxide starts to fall. The leaves are doing photosynthesis, and they use carbon dioxide to make glucose.",
+    "After sunset, the numbers turn around. Carbon dioxide climbs all night long. No cars are in the forest, and nothing is burning. So where is it coming from?",
+    {fig:'FIG1'},
+    "It is coming from the forest itself. Trees, mushrooms, insects, and tiny living things in the soil are all doing cellular respiration. Every one of them gives off carbon dioxide.",
+    "Here is the surprising part. The trees do cellular respiration in the daytime too. We just cannot see it in the graph, because photosynthesis uses carbon dioxide even faster.",
+    "A tree can live this way because it makes more glucose than it uses. The extra becomes wood, leaves, and seeds.",
+    "Table 1 shows what one tree branch does in a day.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "Atop a tall tower in a forest, sensors measure the carbon dioxide between the trees at every hour. The readings rise and fall like a tide.",
+    "After sunrise, carbon dioxide begins to decline, because the leaves are carrying out photosynthesis and using it to produce glucose.",
+    "After sunset, the pattern reverses, and carbon dioxide climbs throughout the night. There is no traffic and nothing is burning, so what is producing it?",
+    {fig:'FIG1'},
+    "The forest itself is the source. Trees, fungi, insects, and microscopic organisms in the soil are all carrying out cellular respiration, and each one releases carbon dioxide.",
+    "Surprisingly, trees also carry out cellular respiration in the daytime. It is hidden in the graph because photosynthesis uses carbon dioxide even faster.",
+    "A tree survives because it produces more glucose than it uses, and the surplus becomes wood, leaves, and seeds.",
+    "Table 1 shows what a single branch does in one day.",
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=lineG({ys:[460,420,380,380,420,460],xs:['6 am','10 am','2 pm','6 pm','10 pm','2 am'],ymax:500,step:100,xl:'Time',yl:'Carbon dioxide',W:480,H:260});
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="day" tabindex="0" role="button" aria-label="6 am to 2 pm"><rect x="54" y="20" width="176" height="196" rx="7"/></g><g class="spot" data-v="eve" tabindex="0" role="button" aria-label="2 pm to 6 pm"><rect x="232" y="20" width="70" height="196" rx="7"/></g><g class="spot" data-v="nig" tabindex="0" role="button" aria-label="6 pm to 2 am"><rect x="304" y="20" width="170" height="196" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Carbon dioxide in a forest (model data)</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. One tree branch (model units of glucose)</p>
+<table class="data"><tr><th>Time</th><th>Made</th><th>Used</th></tr><tr><td>Day</td><td>50</td><td>15</td></tr><tr><td>Night</td><td>0</td><td>15</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L11_READALOUD', num: 11, title: "The Forest at Two in the Morning", target: "I can use data to explain that plants do photosynthesis only in light, and cellular respiration day and night.", terms: ["photosynthesis", "cellular respiration"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Click the part of <b>Figure 1</b> where photosynthesis is <b>faster</b> than cellular respiration.", "ans": "day", "why": "Carbon dioxide is falling from 6 am to 2 pm, so it is being used faster than it is being made."},
+    {"type": "choice", "q": "Use Table 1. How much glucose does the branch have left over after one day and one night?", "ans": "b", "opts": [["a", "35"], ["b", "20"], ["c", "80"], ["d", "50"]], "why": "It makes 50 and uses 15 + 15 = 30. 50 − 30 = 20."},
+    {"type": "check", "rowHead": "Time and place", "q": "Which reactions are happening? Check one box in each row.", "cols": ["Both", "Only respiration"], "rows": [["A leaf at noon", [1, 0]], ["A leaf at midnight", [0, 1]], ["A root at noon", [0, 1]], ["A mushroom at noon", [0, 1]]], "why": "Photosynthesis needs light and a green plant. Cellular respiration happens in every living cell, all the time."},
+    {"type": "multi", "pick": 2, "q": "A student says, “Trees do cellular respiration only at night.” Select <b>two</b> pieces of evidence from the page that show the student is wrong.", "ans": ["a", "c"], "opts": [["a", "The trees do cellular respiration in the daytime too."], ["b", "Carbon dioxide climbs all night long."], ["c", "In Table 1, the branch used 15 glucose during the day."], ["d", "In Table 1, the branch made 0 glucose at night."], ["e", "The extra becomes wood, leaves, and seeds."]], "why": "The passage says it directly, and the table shows glucose being used in the day."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['12'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "There was a new sign about plants. Rosa read it.",
+    "She said, “This is wrong in three places.”",
+    {fig:'FIG1'},
+    "She checked three things. Matter. Bonds. Energy.",
+    "The sign said a leaf takes in oxygen in the light. That is wrong.",
+    "In the light, a leaf takes in carbon dioxide.",
+    "The sign said breaking bonds gives energy. That is wrong.",
+    "Breaking bonds needs energy.",
+    "The sign said plants rest at night. That is wrong.",
+    "Plants use food all the time.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "A science center put up a new sign about plants. A ninth grader named Rosa said, “This is wrong in three places.”",
+    "The sign had a picture and two sentences. One said, “Breaking apart carbon dioxide gives the plant energy.” The other said, “At night, plants rest and use no food.”",
+    {fig:'FIG1'},
+    "Rosa checked matter, bonds, and energy.",
+    "First, matter. The picture was backward. In the light, a leaf takes in carbon dioxide and gives off oxygen.",
+    "Next, bonds. Breaking bonds needs energy. The plant gets it from light.",
+    "Last, energy. In the dark, carbon dioxide went up in a sealed case. The leaf was still using food.",
+    "Table 1 shows the evidence.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "A science center put up a new sign about plants. On the first day, a ninth grader named Rosa stopped and frowned. “This is wrong,” she said. “In three places.”",
+    "The sign had a picture, shown in Figure 1. It also had two sentences. The first said, “Breaking apart carbon dioxide gives the plant energy.” The second said, “At night, plants rest and use no food.”",
+    {fig:'FIG1'},
+    "The manager asked her to prove it. So Rosa checked three things: matter, bonds, and energy.",
+    "First, matter. The picture showed a leaf taking in oxygen and giving off carbon dioxide in bright light. But when the staff put a leaf in a sealed, lighted case, carbon dioxide went down and oxygen went up.",
+    "Next, bonds. Breaking the bonds in carbon dioxide needs energy. The plant gets that energy from light.",
+    "Last, energy. They turned off the lights and watched the case. Carbon dioxide went up. The leaf was still using food in the dark.",
+    "The next week, the sign was fixed. Table 1 shows the evidence they used.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "When a science center installed a new sign about plants, a ninth grader named Rosa studied it and frowned. “This is wrong,” she announced, “in three places.”",
+    "The sign featured a picture along with two sentences. The first claimed that breaking apart carbon dioxide gives a plant energy. The second claimed that plants rest at night and use no food.",
+    {fig:'FIG1'},
+    "Asked to prove it, Rosa examined three things: matter, bonds, and energy.",
+    "Regarding matter, the picture showed a leaf absorbing oxygen and releasing carbon dioxide in bright light. In a sealed, lighted case, however, carbon dioxide decreased while oxygen increased.",
+    "Regarding bonds, breaking apart carbon dioxide needs energy, and the plant obtains that energy from light.",
+    "Regarding energy, when the lights were switched off, carbon dioxide rose, showing that the leaf continued to use food in the dark.",
+    "The sign was corrected the following week. Table 1 presents the evidence.",
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=io({ins:['Oxygen','Water'],outs:['Glucose','Carbon dioxide'],ein:'Light energy',name:'Leaf cell',W:520});
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="oxy" tabindex="0" role="button" aria-label="Oxygen"><rect x="2" y="67" width="122" height="34" rx="7"/></g><g class="spot" data-v="wat" tabindex="0" role="button" aria-label="Water"><rect x="2" y="119" width="122" height="34" rx="7"/></g><g class="spot" data-v="glu" tabindex="0" role="button" aria-label="Glucose"><rect x="396" y="67" width="122" height="34" rx="7"/></g><g class="spot" data-v="cd" tabindex="0" role="button" aria-label="Carbon dioxide"><rect x="396" y="119" width="122" height="34" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. The picture on the sign</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. Gases in the sealed case (units)</p>
+<table class="data"><tr><th>Time</th><th>Carbon dioxide</th><th>Oxygen</th></tr><tr><td>Start</td><td>80</td><td>200</td></tr><tr><td>After 3 hours of light</td><td>50</td><td>230</td></tr><tr><td>After 3 hours of dark</td><td>62</td><td>218</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L12_READALOUD', num: 12, title: "The Sign With Three Mistakes", target: "I can find and fix a mistake in a model of photosynthesis or cellular respiration using evidence.", terms: ["matter", "bonds", "energy"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Two labels in <b>Figure 1</b> are in the wrong place. Click the one that should be a <b>reactant</b>.", "ans": "cd", "why": "Carbon dioxide goes into photosynthesis. On the sign, it is coming out. Oxygen and carbon dioxide need to trade places."},
+    {"type": "choice", "q": "Use Table 1. What is the best evidence that the leaf used food in the dark?", "ans": "a", "opts": [["a", "Carbon dioxide went from 50 to 62."], ["b", "Carbon dioxide went from 80 to 50."], ["c", "Oxygen went from 200 to 230."], ["d", "The case was sealed."]], "why": "Cellular respiration makes carbon dioxide. In the dark, carbon dioxide went up by 12 units."},
+    {"type": "check", "rowHead": "Statement", "q": "Which check does each statement fail? Check one box in each row.", "cols": ["Matter", "Bonds", "Energy"], "rows": [["Photosynthesis makes carbon dioxide.", [1, 0, 0]], ["Breaking apart water gives a plant energy.", [0, 1, 0]], ["Plants create energy.", [0, 0, 1]], ["Glucose is a reactant in photosynthesis.", [1, 0, 0]]], "why": "Matter: the wrong substance is going in or out. Bonds: breaking needs energy. Energy: it is never created."},
+    {"type": "multi", "pick": 2, "q": "The manager says, “The leaf did photosynthesis in the light.” Select <b>two</b> pieces of evidence from the page that support this claim.", "ans": ["b", "e"], "opts": [["a", "The next week, the sign was fixed."], ["b", "In the light, carbon dioxide went from 80 to 50."], ["c", "The case was sealed."], ["d", "In the dark, oxygen went from 230 to 218."], ["e", "In the light, oxygen went from 200 to 230."]], "why": "Photosynthesis uses carbon dioxide and makes oxygen. Both changes happened in the light."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+LESSONS['13'] = (() => {
+const {FP,ATC,MOL,RING,subs,atomG,molG,EXT,svgBox,T_,rowG,rxSVG,one,rowSVG,PART,bondSVG,ebars,hill,io,split,stages,lineG,cycle0,CYBW,cycle,loopM,LOOPA,magnets,leafDN,loop0,minibars,reef,zoneG} = FIGLIB;
+const LEVELS = [
+  { name:'Level 1', note:'Beginning reader · short sentences', blocks:[
+    "In [[1991|nineteen ninety one|1991]], eight people lived inside a giant glass building.",
+    "It had plants, a farm, and animals. The doors were closed.",
+    "The plants would make oxygen. The people would use it.",
+    "But the oxygen went down. The people got very tired.",
+    {fig:'FIG1'},
+    "Why? Tiny living things in the soil used a lot of oxygen.",
+    "The walls took in some of the carbon dioxide.",
+    "So the plants could not use it to make more oxygen.",
+    "It is hard to keep two reactions in balance.",
+    "Look at the table.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 2', note:'About 5th-grade reading', blocks:[
+    "In [[1991|nineteen ninety one|1991]], eight people went into a giant glass building in Arizona. It was called [[Biosphere 2|biosphere 2|biosphere two|biosphere to|biosphere too|bio sphere 2]]. It had a farm, a tiny rain forest, and a little ocean. They planned to live inside for two years.",
+    "The plants would make oxygen and food. The people and animals would use them.",
+    "But the oxygen fell. After [[16|sixteen|16]] months, it dropped from about [[21%|twenty one percent|21 percent|21%]] to about [[14%|fourteen percent|14 percent|14%]]. The crew was tired. Oxygen had to be pumped in.",
+    {fig:'FIG1'},
+    "What went wrong? Tiny living things in the farm soil did a lot of cellular respiration. They used oxygen faster than the plants could make it.",
+    "The concrete walls soaked up some of the carbon dioxide. So the plants could not use it.",
+    "Table 1 shows what changed the oxygen.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 3', note:'About 9th-grade reading (the original)', blocks:[
+    "In [[1991|nineteen ninety one|1991]], eight people walked into a giant glass building in the Arizona desert, and the doors were sealed behind them. The building was called [[Biosphere 2|biosphere 2|biosphere two|biosphere to|biosphere too|bio sphere 2]]. It held a small farm, a tiny rain forest, and even a little ocean. The plan was to live inside for two years.",
+    "The plants would make oxygen and food. The people and animals would use them and make carbon dioxide. Everything would stay in balance.",
+    "But the oxygen started to fall. After [[16|sixteen|16]] months, it had dropped from about [[21%|twenty one percent|21 percent|21%]] to about [[14%|fourteen percent|14 percent|14%]]. The crew felt tired and could not sleep well. In the end, oxygen had to be pumped in.",
+    {fig:'FIG1'},
+    "What went wrong? The farm soil was full of tiny living things. They did so much cellular respiration that oxygen was used faster than the plants could make it.",
+    "That should have made extra carbon dioxide for the plants. But the concrete walls soaked some of it up. With that carbon stuck in the walls, the plants could not turn it back into oxygen.",
+    "The crew made it to two years. They also showed how hard it is to balance two reactions.",
+    "Engineers still think about [[Biosphere 2|biosphere 2|biosphere two|biosphere to|biosphere too|bio sphere 2]] when they plan homes for the Moon and Mars. Table 1 shows some of the changes.",
+    {fig:'TABLE1'} ]},
+  { name:'Level 4', note:'College-level reading', blocks:[
+    "In [[1991|nineteen ninety one|1991]], eight people entered an enormous glass structure in the Arizona desert, and the doors were sealed behind them. [[Biosphere 2|biosphere 2|biosphere two|biosphere to|biosphere too|bio sphere 2]] contained a farm, a miniature rain forest, and even a small ocean. Its crew intended to remain inside for two years.",
+    "Plants were expected to supply oxygen and food, while people and animals would use both and release carbon dioxide, keeping the system in balance.",
+    "Instead, the oxygen steadily declined. After [[16|sixteen|16]] months, it had dropped from about [[21%|twenty one percent|21 percent|21%]] to about [[14%|fourteen percent|14 percent|14%]], leaving the crew exhausted and unable to sleep well. Eventually, oxygen had to be pumped in.",
+    {fig:'FIG1'},
+    "The cause was unexpected. Microscopic organisms in the rich farm soil carried out so much cellular respiration that oxygen was used faster than the plants could produce it.",
+    "Meanwhile, the concrete walls absorbed some of the resulting carbon dioxide, so the plants could not convert it back into oxygen.",
+    "The crew completed the two years and demonstrated how difficult it is to balance two reactions.",
+    "Table 1 lists several influences on the oxygen.",
+    {fig:'TABLE1'} ]}
+];
+/* Figure 1 with clickable parts */
+function fig1(hot){
+  const s=lineG({ys:[21,19,17.5,15.5,14],xs:['0','4','8','12','16'],ymax:25,step:5,xl:'Months inside',yl:'Oxygen (%)',W:440,H:260});
+  return hot ? s.replace(/<\/svg>$/, `<g class="spot" data-v="sta" tabindex="0" role="button" aria-label="The start"><rect x="46" y="20" width="80" height="196" rx="7"/></g><g class="spot" data-v="mid" tabindex="0" role="button" aria-label="The middle"><rect x="128" y="20" width="210" height="196" rx="7"/></g><g class="spot" data-v="end" tabindex="0" role="button" aria-label="Month 16"><rect x="340" y="20" width="94" height="196" rx="7"/></g></svg>`) : s;
+}
+const FIGS = { FIG1: fig1 };
+const BLOCKS = {
+  FIG1: `<div class="fig"><p class="fig-title">Figure 1. Oxygen in Biosphere 2 (simplified)</p>{{FIG1}}</div>`,
+  TABLE1: `<div class="fig"><p class="fig-title">Table 1. What changed the oxygen?</p>
+<table class="data"><tr><th>Part of Biosphere 2</th><th>What it did</th></tr><tr><td>Plants in the light</td><td>made oxygen</td></tr><tr><td>Eight people</td><td>used oxygen</td></tr><tr><td>Tiny living things in the soil</td><td>used oxygen</td></tr><tr><td>Concrete walls</td><td>soaked up carbon dioxide</td></tr></table></div>`,
+};
+const L = { id: 'LS1-7_L13_READALOUD', num: 13, title: "Eight People Under Glass", target: "I can use both reactions together to predict and control oxygen, food, and carbon dioxide in a sealed habitat.", terms: ["cellular respiration", "photosynthesis"], levels: LEVELS,
+  questions: [
+    {"type": "hot", "fig": "FIG1", "q": "Click the part of <b>Figure 1</b> where the crew was in the most danger.", "ans": "end", "why": "Oxygen was lowest at month 16, about 14%. That is when the crew felt sick and tired."},
+    {"type": "choice", "q": "According to the reading, why did the oxygen fall?", "ans": "c", "opts": [["a", "Photosynthesis was faster than cellular respiration."], ["b", "Photosynthesis stopped completely."], ["c", "Cellular respiration was faster than photosynthesis."], ["d", "Oxygen leaked out through the glass."]], "why": "Tiny living things in the soil used oxygen faster than the plants could make it."},
+    {"type": "check", "rowHead": "Change", "q": "Would each change make the oxygen go <b>up</b> or <b>down</b>? Check one box in each row.", "cols": ["Up", "Down"], "rows": [["Add more plants in bright light", [1, 0]], ["Add two more people", [0, 1]], ["Have many cloudy weeks", [0, 1]], ["Use less rich farm soil", [1, 0]]], "why": "More photosynthesis raises oxygen. More cellular respiration, or less light, lowers it."},
+    {"type": "multi", "pick": 2, "q": "A student says, “The carbon dioxide from the soil should have helped the plants make more oxygen.” Select <b>two</b> statements from the reading that explain why that did not happen.", "ans": ["b", "d"], "opts": [["a", "The crew felt tired and could not sleep well."], ["b", "But the concrete walls soaked some of it up."], ["c", "The plan was to live inside for two years."], ["d", "With that carbon stuck in the walls, the plants could not turn it back into oxygen."], ["e", "It held a small farm, a tiny rain forest, and even a little ocean."]], "why": "The carbon dioxide went into the concrete, so the plants never got to use it."}
+  ] };
+L.figs = {};
+Object.keys(BLOCKS).forEach(k => { L.figs[k] = hot => hot && FIGS[k] ? FIGS[k](true) : BLOCKS[k].replace(/\{\{(FIG\d)\}\}/g, (m, f) => FIGS[f](false)); });
+return L;
+})();
+
+/* =====================================================================
+   WORD ALIGNMENT ENGINE (pure: no DOM, no microphone, no lesson content)
+   ---------------------------------------------------------------------
+   The microphone and the simulated-speech box both feed text into
+   Aligner.alignSegment(). Nothing else decides which words were read.
+
+   How it works
+   • The passage is split into tokens. Each token has a display form and
+     a normalized form (lowercase, no punctuation, number words → digits,
+     subscripts → digits, contraction variants).
+   • Speech arrives in "segments" (one recognition result that grows from
+     interim to final). Each segment is re-aligned from the cursor where
+     it started, every time it changes. Re-aligning the same text gives
+     the same answer, so interim + final copies can never double-count.
+   • For each spoken word, look for a match at the cursor, then up to
+     LOOKAHEAD words ahead. A jump ahead is only accepted if it is safe:
+     the skipped words are short function words, OR the match is a long
+     word that matches strongly, OR the next spoken word also matches the
+     next expected word (an "anchor"). Otherwise the spoken word is
+     ignored. This stops unrelated talk from racing the cursor forward.
+   • Words passed over by a safe jump are "bridged": most often the
+     recognizer dropped a small word. They count as read, and are
+     reported separately (never as pronunciation errors).
+   • A spoken word that repeats the word just read is ignored (repeats,
+     self-corrections).
+   • Fuzzy match: short words must match exactly (or as a homophone);
+     longer words allow small spelling differences (edit distance) or a
+     matching sound key, because the recognizer may mishear, not the
+     student.
+   • Joined matches: "H 2 O" → h2o, "eighth grade" → eighthgrade, and
+     "cannot" ↔ "can not" in either direction.
+   • Chemistry tags (12/25): [[MgCl₂|magnesium chloride|...]] SHOWS the
+     formula as one word but LISTENS for any of the spoken phrases after
+     the bar. The formula read letter by letter ("M G C L 2") also counts.
+     At the cursor, the end of a phrase alone also counts ("chloride"),
+     in case the recognizer split the phrase across two results.
+   ===================================================================== */
+const Aligner = (() => {
+  const NUM = { zero:'0', one:'1', two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7', eight:'8', nine:'9', ten:'10',
+    eleven:'11', twelve:'12', thirteen:'13', fourteen:'14', fifteen:'15', sixteen:'16', seventeen:'17', eighteen:'18', nineteen:'19', twenty:'20',
+    hundred:'100', first:'1st', second:'2nd', third:'3rd' };
+  const SUB = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9',
+    '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9' };
+  const HOMO = [ ['to','too','2'], ['for','4','fore'], ['there','their','theyre'], ['its','it'], ['a','uh','the'], ['an','and','in'], ['are','our','r'],
+    ['one','won','1'], ['by','buy','bye'], ['new','knew'], ['no','know'], ['so','sew'], ['which','witch'], ['then','than'], ['of','have'], ['or','our','are'] ];
+  const LETTER = { to:'2', too:'2', for:'4', fore:'4', won:'1', ate:'8', oh:'o', see:'c', sea:'c' };   // letters and numbers the recognizer writes as words
+  const homoKey = {}; HOMO.forEach((g, i) => g.forEach(w => { (homoKey[w] = homoKey[w] || []).push(i); }));
+  const FUNCTION_WORDS = new Set('a an the of to in on at by for and or but is are was be it its as so that this these those with from into than then'.split(' '));
+
+  // ---- normalization (applied to BOTH the passage and the speech) ----
+  function norm(w) {
+    let s = String(w).toLowerCase().replace(/[₀-₉⁰¹²³⁴-⁹]/g, c => SUB[c] || '').replace(/[⁺⁻]/g, '').replace(/[’‘`]/g, "'");
+    s = s.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+    s = s.replace(/'/g, '');
+    if (NUM[s]) s = NUM[s];
+    return s;
+  }
+  function variants(raw) {           // extra accepted forms for one passage word
+    const r = String(raw).toLowerCase().replace(/[’‘`]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+    const v = new Set();
+    if (/n't$/.test(r)) v.add(r.replace(/n't$/, 'not').replace(/'/g, ''));
+    if (/'s$/.test(r)) v.add(r.replace(/'s$/, 'is'));
+    if (/'re$/.test(r)) v.add(r.replace(/'re$/, 'are'));
+    if (/'ll$/.test(r)) v.add(r.replace(/'ll$/, 'will'));
+    if (/'ve$/.test(r)) v.add(r.replace(/'ve$/, 'have'));
+    if (/'m$/.test(r)) v.add(r.replace(/'m$/, 'am'));
+    if (r === 'cannot') v.add('cant');
+    if (r.includes('-')) v.add(r.replace(/-/g, ''));
+    return [...v].map(norm);
+  }
+  // ---- passage → tokens. {text} marks shown-but-optional words; [[shown|said|said]] marks a chemistry tag ----
+  function chemToken(body, before, after) {
+    const parts = body.split('|'), shown = parts[0].split('~')[0], voice = parts[0].split('~')[1];
+    const phrases = parts.slice(1).map(p => speechWords(p)).filter(p => p.length);
+    const joined = new Set(phrases.map(p => p.join('')));
+    const own = norm(shown.replace(/[^A-Za-z0-9₀-₉⁰¹²³⁴-⁹]/g, '')); if (own) joined.add(own);
+    return { display: before + shown + after, shown, norm: phrases.length ? phrases[0].join('') : own, alts: [...joined],
+      phrases, joined: [...joined], say: voice || parts[1] || shown, chem: true, optional: !phrases.length && !own };
+  }
+  function tokenize(paragraph) {
+    const out = []; let optional = false;
+    paragraph.split(/(\S*\[\[[^\]]+\]\]\S*)/).forEach((chunk, ci) => {
+      if (ci % 2) { const m = chunk.match(/^(\S*?)\[\[([^\]]+)\]\](\S*)$/); out.push(chemToken(m[2], m[1], m[3])); return; }
+    chunk.split(/(\{|\})/).forEach(part => {
+      if (part === '{') { optional = true; return; }
+      if (part === '}') { optional = false; return; }
+      part.split(/\s+/).filter(Boolean).forEach(display => {
+        const n = norm(display.replace(/-/g, ''));
+        out.push({ display, norm: n, alts: variants(display), optional: optional || !n });
+      });
+    });
+    });
+    return out;
+  }
+  // ---- speech text → normalized word list ----
+  function speechWords(text) {
+    return String(text).replace(/(\d)\s*[x×*]\s*(\d)/gi, '$1 times $2').replace(/[×*]/g, ' times ').replace(/÷|(\d)\s*\/\s*(?=\d)/g, (m, d) => (d || '') + ' divided by ').replace(/−|\s-\s/g, ' minus ').replace(/\+/g, ' plus ').replace(/→/g, ' yields ').replace(/=/g, ' equals ').replace(/-/g, ' ').split(/\s+/).map(norm).filter(Boolean);
+  }
+
+  // ---- similarity ----
+  function lev(a, b) {
+    if (a === b) return 0; const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) { const cur = [i];
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur; }
+    return prev[n];
+  }
+  function soundKey(w) {             // a small sound-alike key (not a full phonetic algorithm)
+    return w.replace(/ph/g, 'f').replace(/ck|q/g, 'k').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/x/g, 'ks')
+      .replace(/z/g, 's').replace(/(.)(?=\1)/g, '').replace(/(?!^)[aeiouyhw]/g, '').replace(/(.)(?=\1)/g, '');
+  }
+  // score 0..1 for an expected token vs one spoken word
+  function score(tok, w, cfg) {
+    const forms = [tok.norm, ...tok.alts];
+    if (forms.includes(w)) return 1;
+    const e = tok.norm;
+    if (homoKey[e] && homoKey[w] && homoKey[e].some(g => homoKey[w].includes(g))) return 0.95;
+    if (e.length <= 3 || w.length <= 2) return 0;
+    const ratio = 1 - lev(e, w) / Math.max(e.length, w.length);
+    if (ratio >= cfg.tolerance) return ratio;
+    if (e.length >= 5 && soundKey(e) === soundKey(w)) return Math.max(ratio, cfg.tolerance);
+    if (e.length >= 6 && (w.startsWith(e.slice(0, Math.ceil(e.length * 0.7))) || e.startsWith(w) && w.length >= e.length * 0.75)) return cfg.tolerance;
+    return 0;
+  }
+  // chemistry tag: try each spoken phrase (small words may be dropped), then the formula read letter by letter
+  function matchPhrase(tok, W, i, cfg, atCursor) {
+    let best = null;
+    const keep = m => { if (m && (!best || m.s > best.s || (m.s === best.s && m.used > best.used))) best = m; };
+    for (let k = 1; k <= 6 && i + k <= W.length; k++) { const w = W.slice(i, i + k); if (tok.joined.includes(w.join('')) || tok.joined.includes(w.map(x => LETTER[x] || x).join(''))) keep({ s: 1, used: k, exp: 1 }); }
+    const tryPhrase = (pw, factor) => {
+      let k = i, sum = 0, hit = 0;
+      for (const w of pw) {
+        const s = k < W.length ? score({ norm: w, alts: [] }, W[k], cfg) : 0;
+        if (s) { sum += s; hit++; k++; }
+        else if (FUNCTION_WORDS.has(w) || w.length <= 2) continue;
+        else return;
+      }
+      if (hit) keep({ s: sum / hit * factor, used: k - i, exp: 1 });
+    };
+    tok.phrases.forEach(pw => {
+      tryPhrase(pw, 1);
+      if (atCursor) for (let d = 1; d < pw.length; d++) if (pw.slice(d).some(w => w.length >= 5)) tryPhrase(pw.slice(d), 0.9);
+    });
+    return best;
+  }
+  // try expected token j against spoken words starting at i. Returns {s:score, used:spoken words, exp:expected words}
+  function matchAt(T, j, W, i, cfg, atCursor) {
+    if (T[j].chem) return matchPhrase(T[j], W, i, cfg, atCursor);
+    const one = score(T[j], W[i], cfg);
+    let best = one ? { s: one, used: 1, exp: 1 } : null;
+    for (let k = 2; k <= 3 && i + k <= W.length; k++) {        // "h 2 o" → h2o, "eighth grade" → eighthgrade
+      const joined = W.slice(i, i + k).join('');
+      const s = [T[j].norm, ...T[j].alts].includes(joined) ? 1 : 0;
+      if (s && (!best || s > best.s)) best = { s, used: k, exp: 1 };
+    }
+    if (j + 1 < T.length && !T[j + 1].optional) {              // "cannot" said for "can not"
+      if (T[j].norm + T[j + 1].norm === W[i] && (!best || best.s < 1)) best = { s: 1, used: 1, exp: 2 };
+    }
+    return best;
+  }
+  const nextReq = (T, j) => { while (j < T.length && T[j].optional) j++; return j; };
+  // After the voice helped with a word, accept a close attempt at it (short words and formulas are hard
+  // for the recognizer when said alone): same sound key, one letter off, or any key word of a formula phrase.
+  function looseHelped(tok, w) {
+    if (tok.chem) return tok.phrases.some(pw => pw.some(x => x.length >= 4 && (x === w || lev(x, w) <= 1))) || tok.joined.some(j => j.length >= 2 && (j.startsWith(w) || w.startsWith(j)));
+    let e = tok.norm; if (!e || !w) return false;
+    const spelled = Object.keys(NUM).find(k => NUM[k] === e); if (spelled) e = spelled;     // "2" → "two", so "tu" counts
+    return lev(e, w) <= 1 || (e.length >= 3 && soundKey(e) === soundKey(w)) || (e.length >= 5 && w.slice(0, 4) === e.slice(0, 4));
+  }
+
+  /* Align spoken words W against tokens T starting at cursor `start`.
+     Returns { cursor, events:[{type:'match'|'bridge'|'ignore'|'repeat', idx?, word?, why}] } */
+  function alignSegment(T, W, start, cfg) {
+    let p = nextReq(T, start); const ev = [];
+    for (let i = 0; i < W.length; i++) {
+      if (p >= T.length) { ev.push({ type: 'ignore', word: W[i], why: 'passage finished' }); continue; }
+      // repeat of the word just read (and not also the expected word)
+      let prevIdx = p - 1; while (prevIdx >= 0 && T[prevIdx].optional) prevIdx--;
+      let atCur = matchAt(T, p, W, i, cfg, true);
+      if (!atCur && cfg.helped && cfg.helped.has(p) && looseHelped(T[p], W[i])) atCur = { s: 0.8, used: 1, exp: 1 };
+      if (!atCur && prevIdx >= 0 && (T[prevIdx].chem ? (matchPhrase(T[prevIdx], W, i, cfg, false) || {}).s >= 0.95 : score(T[prevIdx], W[i], cfg) >= 0.95)) { ev.push({ type: 'repeat', word: W[i], idx: prevIdx, why: 'repeated the last word' }); continue; }
+      if (atCur) {
+        for (let e = 0; e < atCur.exp; e++) ev.push({ type: 'match', idx: nextReq(T, p + e), word: W.slice(i, i + atCur.used).join(' '), s: atCur.s });
+        p = nextReq(T, p + atCur.exp); i += atCur.used - 1; continue;
+      }
+      // look ahead
+      let found = null, j = p, skipped = [];
+      for (let k = 1; k <= cfg.lookahead; k++) {
+        skipped.push(j); j = nextReq(T, j + 1); if (j >= T.length) break;
+        const m = matchAt(T, j, W, i, cfg); if (!m) continue;
+        const allShort = skipped.every(x => FUNCTION_WORDS.has(T[x].norm) || T[x].norm.length <= 2 || (cfg.helped && cfg.helped.has(x)));
+        const strong = T[j].norm.length >= 5 && m.s >= cfg.strongMatch;
+        const nj = nextReq(T, j + m.exp), wi = i + m.used;
+        const anchored = wi < W.length && nj < T.length && !!matchAt(T, nj, W, wi, cfg);
+        if ((allShort && T[j].norm.length >= 3) || strong || anchored) { found = { j, m, why: allShort ? 'skipped small word(s)' : strong ? 'strong match ahead' : 'next word also matches' }; break; }
+      }
+      if (!found && cfg.resyncWindow > cfg.lookahead && i + 2 < W.length) {
+        // resync: the reader is further ahead than the look-ahead window (the recognizer dropped
+        // several words). Only jump if THREE spoken words in a row match three passage words in a row.
+        let jj = j;
+        for (let k = cfg.lookahead + 1; k <= cfg.resyncWindow && jj < T.length; k++) {
+          skipped.push(jj); jj = nextReq(T, jj + 1); if (jj >= T.length) break;
+          const a1 = matchAt(T, jj, W, i, cfg); if (!a1 || a1.exp !== 1) continue;
+          const j2 = nextReq(T, jj + 1), j3 = nextReq(T, j2 + 1);
+          const a2 = j2 < T.length && matchAt(T, j2, W, i + a1.used, cfg), a3 = a2 && j3 < T.length && i + a1.used + a2.used < W.length && matchAt(T, j3, W, i + a1.used + a2.used, cfg);
+          if (a2 && a3 && a1.s >= 0.9 && a2.s >= 0.9 && a3.s >= 0.9) { found = { j: jj, m: a1, why: 'resync: 3 words in a row matched further ahead' }; break; }
+        }
+      }
+      if (!found) { ev.push({ type: 'ignore', word: W[i], why: 'no safe match near the cursor' }); continue; }
+      skipped.forEach(x => ev.push({ type: 'bridge', idx: x, why: found.why }));
+      for (let e = 0; e < found.m.exp; e++) ev.push({ type: 'match', idx: nextReq(T, found.j + e), word: W.slice(i, i + found.m.used).join(' '), s: found.m.s });
+      p = nextReq(T, found.j + found.m.exp); i += found.m.used - 1;
+    }
+    return { cursor: p, events: ev };
+  }
+  return { norm, tokenize, speechWords, score, alignSegment, nextReq, lev, soundKey, matchPhrase };
+})();
+
+/* =====================================================================
+   SETTINGS (one place for every tunable number)
+   ===================================================================== */
+const CONFIG = {
+  LANG: 'en-US',
+  ASSIST_DELAY_MS: 5000,        // stuck this long on one word → say it
+  AUTO_ASSIST: true,
+  QUIET_MS: 1400,               // ...but only after this long with no speech results (recognition latency)
+  TTS_RATE: 0.85,
+  RESUME_AFTER_TTS_MS: 150,     // gap between the voice ending and the mic coming back
+  MANUAL_AFTER_ASSISTS: 2,      // "Skip this word" appears after this many helps on one word...
+  MANUAL_AFTER_MS: 12000,       // ...or after this long stuck on one word
+  ALIGN: { tolerance: 0.72, lookahead: 4, strongMatch: 0.85, resyncWindow: 14 },
+  RETRY: { maxInRow: 8, baseMs: 300, maxMs: 3000 },
+  STARS: [1/3, 2/3, 1],         // completion needed for star 1, 2, 3
+  COMPLETE_AT: 1.0,             // fraction of required words needed to unlock the questions
+  SCHEMA: 'ls1-7-readaloud-results/0.1'
+};
+
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const DEV = { log: [], errors: [], restarts: 0, lastHeard: '', lastFinal: '' };
+function devLog(kind, msg) { DEV.log.unshift(`${new Date().toLocaleTimeString()} · ${kind} · ${msg}`); DEV.log.length = Math.min(DEV.log.length, 60); UI.dev(); }
+
+/* =====================================================================
+   READING SESSION: tokens, word states, cursor, analytics (no DOM)
+   Word states: '' unread · 'read' independent · 'bridge' passed over by a
+   safe jump (counted as read) · 'assist' read after help · 'manual' skipped
+   with the button · 'opt' optional symbol
+   ===================================================================== */
+const Session = {
+  reset(level) {
+    const blocks = LESSON.levels[level].blocks;
+    this.level = level; this.tokens = []; this.blocks = [];
+    blocks.forEach(b => {
+      if (typeof b === 'string' || b.text) { const t = Aligner.tokenize(b.text || b); this.blocks.push({ start: this.tokens.length, n: t.length, cls: b.cls || '' }); this.tokens.push(...t); }
+      else this.blocks.push({ fig: b.fig });
+    });
+    this.state = this.tokens.map(t => t.optional ? 'opt' : '');
+    this.cursor = Aligner.nextReq(this.tokens, 0);
+    this.required = this.tokens.filter(t => !t.optional).length;
+    this.assistCount = this.tokens.map(() => 0);    // help given on each word
+    this.assistPending = new Set();                  // helped, not yet read
+    this.assistRequests = 0; this.override = false; this.complete = false; this.readDone = false;
+    this.startedAt = null; this.completedAt = null; this.readingMs = 0; this.lastProgressAt = Date.now();
+    this.segStart = new Map();                       // recognition segment key -> cursor when it began
+    this.segDone = new Set(); this.score = null; this.answered = false;
+  },
+  counts() {
+    const c = { read: 0, bridge: 0, assist: 0, manual: 0 };
+    this.state.forEach(s => { if (c[s] !== undefined) c[s]++; });
+    c.done = c.read + c.bridge + c.assist + c.manual; return c;
+  },
+  /* every piece of speech — microphone or simulated — comes through here */
+  ingest(segKey, text, isFinal, source) {
+    if (this.complete) return;
+    if (this.segDone.has(segKey)) { devLog('dup', `ignored repeat of finished segment "${text}"`); return; }
+    if (!this.segStart.has(segKey)) this.segStart.set(segKey, this.cursor);
+    const W = Aligner.speechWords(text);
+    const res = Aligner.alignSegment(this.tokens, W, this.segStart.get(segKey), Object.assign({ helped: this.assistPending }, CONFIG.ALIGN));
+    let changed = false;
+    res.events.forEach(e => {
+      if ((e.type === 'match' || e.type === 'bridge') && this.state[e.idx] === '') {
+        const helped = this.assistPending.has(e.idx);
+        this.state[e.idx] = helped ? 'assist' : (e.type === 'match' ? 'read' : 'bridge');
+        this.assistPending.delete(e.idx); changed = true;
+        devLog(e.type, `"${this.tokens[e.idx].display}" ← ${e.type === 'match' ? `"${e.word}"${e.s < 1 ? ` (close match ${Math.round(e.s * 100)}%)` : ''}` : e.why}${helped ? ' · after help' : ''}`);
+      }
+      if (e.type === 'ignore' && isFinal) devLog('ignore', `"${e.word}": ${e.why}`);
+      if (e.type === 'repeat' && isFinal) devLog('repeat', `"${e.word}": ${e.why}`);
+    });
+    if (res.cursor > this.cursor) { this.cursor = res.cursor; changed = true; }
+    if (isFinal) { this.segDone.add(segKey); this.segStart.delete(segKey); }
+    if (changed) this.progressed(source);
+    return res;
+  },
+  progressed(source) {
+    if (!this.startedAt) this.startedAt = Date.now();
+    if (!Assist.armed && source !== 'manual') { Assist.armed = true; devLog('help', 'first word read: automatic help is on'); UI.mic(); }
+    this.lastProgressAt = Date.now(); this.cursor = Aligner.nextReq(this.tokens, this.cursor);
+    UI.words(); UI.progress();
+    if (this.counts().done / this.required >= CONFIG.COMPLETE_AT && this.cursor >= this.tokens.length) Unlock.finish('read');
+  },
+  manualAdvance() {
+    const i = this.cursor; if (i >= this.tokens.length) return;
+    this.state[i] = 'manual'; this.assistPending.delete(i); this.cursor = Aligner.nextReq(this.tokens, i + 1);
+    this.segStart.forEach((v, k) => this.segStart.set(k, this.cursor));   // open segments continue from here
+    devLog('manual', `skipped "${this.tokens[i].display}" with the button`); this.progressed('manual');
+  },
+  results() {
+    const c = this.counts(), mins = (this.readingMs || ((this.completedAt || Date.now()) - (this.startedAt || Date.now()))) / 60000;
+    const needed = [...new Set(this.tokens.filter((t, i) => this.assistCount[i] > 0 || this.state[i] === 'manual').map(t => Aligner.norm(t.display)))];
+    return {
+      schemaVersion: CONFIG.SCHEMA,
+      lessonId: LESSON.id,
+      readingLevel: this.level + 1,
+      readingComplete: this.readDone,
+      questionsUnlocked: this.complete,
+      totalWords: this.required,
+      independentWords: c.read + c.bridge,
+      directlyRecognizedWords: c.read,
+      bridgedWords: c.bridge,
+      assistedWords: c.assist,
+      manuallyAdvancedWords: c.manual,
+      independentPct: this.required ? Math.round((c.read + c.bridge) / this.required * 1000) / 10 : 0,
+      completionPct: this.required ? Math.round(c.done / this.required * 1000) / 10 : 0,
+      readingDurationSec: this.startedAt ? Math.round(mins * 60) : 0,
+      wordsPerMinute: this.startedAt && mins > 0 ? Math.round(c.done / mins) : null,
+      wordsNeedingAssistance: needed,
+      assistanceRequests: this.assistRequests,
+      assessmentComplete: this.answered,
+      assessmentScore: this.score,
+      overrideUsed: this.override
+    };
+  }
+};
+
+/* =====================================================================
+   SPEECH RECOGNITION (Web Speech API). Never falls back silently:
+   on-device first; cloud only after the person agrees.
+   ===================================================================== */
+const Rec = {
+  SR: window.SpeechRecognition || window.webkitSpeechRecognition || null,
+  mode: null,            // 'local' | 'cloud' | null
+  localStatus: 'unknown',
+  want: false, paused: false, rec: null, session: 0, inRow: 0, perm: 'unknown',
+  /* Checking for on-device recognition can crash the tab on some Chromium builds (it did in our headless
+     test browser). So: check only when the student presses Start, and remember (this tab only) if the
+     last check never finished, so a reload skips it instead of crashing again. */
+  async probePerm() {
+    try { this.framed = window.self !== window.top; } catch (e) { this.framed = true; }
+    try { const pol = document.permissionsPolicy || document.featurePolicy; this.frameBlocks = pol ? !pol.allowsFeature('microphone') : false; } catch (e) { this.frameBlocks = false; }
+    if (this.frameBlocks) devLog('mic', 'this page is inside a frame that does not allow the microphone');
+    if (!this.SR) { this.localStatus = 'unsupported'; return; }
+    let flag = null; try { flag = sessionStorage.getItem('ra_probe'); sessionStorage.removeItem('ra_probe'); } catch (e) {}
+    if (flag === 'pending') { this.localStatus = 'skipped (the check crashed last time)'; devLog('local', 'skipped the on-device check: it did not finish last time'); }
+    else if (typeof this.SR.available !== 'function') this.localStatus = 'not offered by this browser';
+    try { const p = await navigator.permissions.query({ name: 'microphone' }); this.perm = p.state; p.onchange = () => { this.perm = p.state; UI.dev(); }; } catch (e) {}
+  },
+  async probeLocal() {
+    if (this.localStatus !== 'unknown') return;
+    try { sessionStorage.setItem('ra_probe', 'pending'); } catch (e) {}
+    try { this.localStatus = await this.SR.available({ langs: [CONFIG.LANG], processLocally: true }); }
+    catch (e) { this.localStatus = 'error: ' + e.message; }
+    try { sessionStorage.removeItem('ra_probe'); } catch (e) {}
+    devLog('local', 'on-device check: ' + this.localStatus); UI.mic();
+  },
+  async installLocal() {
+    try { devLog('local', 'asking Chrome to download the on-device speech pack…');
+      const ok = await this.SR.install({ langs: [CONFIG.LANG], processLocally: true });
+      this.localStatus = ok ? 'available' : 'install failed'; devLog('local', ok ? 'on-device pack installed' : 'install failed');
+    } catch (e) { this.localStatus = 'install error: ' + e.message; DEV.errors.push(e.message); }
+    UI.mic();
+  },
+  /* Ask for the microphone ONCE per Start press and hand that same audio track to every recognizer.
+     Without this, each restart (after the help voice, or when Chrome ends a session) can make Chrome ask
+     for permission again, especially for a file opened from the computer. Echo cancellation also helps
+     keep the help voice out of the mic. */
+  async start(mode) {
+    UI.blockedWhy = null; this.mode = mode; this.want = true; this.paused = false; this.inRow = 0;
+    Assist.armed = false;   // no automatic help (or Skip button) until the student reads a word after pressing Start/Resume
+    this.track = null; this.trackMode = 'browser mic';
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        this.track = this.stream.getAudioTracks()[0]; this.trackMode = 'shared audio track';
+        this.track.onended = () => { devLog('mic', 'the microphone was disconnected'); this.track = null; };
+      } catch (e) {
+        devLog('mic', 'could not open the microphone: ' + e.name);
+        if (e.name === 'NotAllowedError' || e.name === 'SecurityError') { this.want = false; UI.mic('error', 'not-allowed'); UI.blocked(this.framed ? 'frame' : 'chrome'); return; }
+        if (e.name === 'NotFoundError') { this.want = false; UI.mic('error', 'no microphone found'); return; }
+      }
+    }
+    if (!this.want) return;
+    this.spawn();
+  },
+  spawn() {
+    if (!this.want || this.paused) return;
+    const r = new this.SR(); this.rec = r; const sid = ++this.session;
+    r.lang = CONFIG.LANG; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    if (this.mode === 'local') r.processLocally = true;          // never set to false silently; cloud only when chosen
+    r.onstart = () => { UI.mic('listening'); devLog('mic', `listening (${this.mode === 'local' ? 'on-device' : 'cloud'})`); };
+    r.onresult = e => {
+      this.inRow = 0; DEV.heardAt = Date.now();
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i], text = res[0].transcript;
+        DEV.lastHeard = text; if (res.isFinal) DEV.lastFinal = text;
+        Session.ingest(`mic${sid}:${i}`, text, res.isFinal, 'mic');
+      }
+      UI.dev();
+    };
+    r.onspeechstart = () => { DEV.heardAt = Date.now(); };
+    r.onerror = e => {
+      if (e.error === 'aborted' && (this.paused || !this.want)) return;
+      if (e.error === 'no-speech') { devLog('mic', 'no speech heard (normal during pauses)'); return; }
+      DEV.errors.unshift(`${new Date().toLocaleTimeString()} ${e.error}${e.message ? ': ' + e.message : ''}`); devLog('error', e.error);
+      if (['not-allowed', 'service-not-allowed', 'language-not-supported', 'audio-capture'].includes(e.error)) {
+        this.want = false; UI.mic('error', e.error);
+        if (e.error === 'not-allowed') UI.blocked(this.framed ? 'frame' : 'chrome');
+      } else if (e.error === 'network') { UI.mic('error', 'network'); }
+    };
+    r.onend = () => {
+      if (sid !== this.session) return;
+      if (!this.want || this.paused) { if (UI.micState !== 'error') UI.mic(this.paused ? 'paused' : 'off'); return; }
+      this.inRow++; DEV.restarts++;
+      if (this.inRow > CONFIG.RETRY.maxInRow) { this.want = false; UI.mic('error', 'stopped restarting'); devLog('mic', 'gave up after repeated stops'); return; }
+      const wait = Math.min(CONFIG.RETRY.maxMs, CONFIG.RETRY.baseMs * this.inRow);
+      devLog('restart', `recognition ended; restarting in ${wait} ms (#${DEV.restarts})`); UI.mic('restarting');
+      setTimeout(() => this.spawn(), wait);
+    };
+    try {
+      if (this.track && this.track.readyState === 'live' && this.trackOK !== false) {
+        try { r.start(this.track); this.trackOK = true; }
+        catch (e) { this.trackOK = false; this.trackMode = 'browser mic (track not supported)'; devLog('mic', 'this Chrome cannot take a shared track; using its own mic capture'); r.start(); }
+      } else r.start();
+    } catch (e) { DEV.errors.unshift(e.message); devLog('error', e.message); }
+  },
+  pause() { this.paused = true; try { this.rec && this.rec.abort(); } catch (e) {} UI.mic('paused'); },
+  resume() { if (!this.want) return; this.paused = false; this.inRow = 0; this.spawn(); },
+  stop() { this.want = false; this.paused = false; try { this.rec && this.rec.abort(); } catch (e) {} try { this.stream && this.stream.getTracks().forEach(t => t.stop()); } catch (e) {} this.stream = null; this.track = null; UI.mic('off'); }
+};
+
+/* =====================================================================
+   PRONUNCIATION HELP (browser text-to-speech). The mic is paused while
+   the voice speaks so it never "hears" itself.
+   ===================================================================== */
+const Assist = {
+  voice: null, speaking: false,
+  loadVoices() { const vs = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en/i.test(v.lang)); if (!vs.length) return;
+    const pref = [/^Google UK English Female/i, /Sonia.*Natural|Libby.*Natural/i, /^Samantha/i, /^Google US English/i, /Aria.*Natural|Jenny.*Natural/i];
+    this.voice = vs.slice().sort((a, b) => { const s = v => { const i = pref.findIndex(r => r.test(v.name)); return i < 0 ? 9 : i; }; return s(a) - s(b); })[0]; },
+  say(idx, why) {
+    if (!window.speechSynthesis) { devLog('tts', 'no text-to-speech on this browser'); return; }
+    const tok = Session.tokens[idx]; const word = tok.say || tok.display.replace(/^[^\w₀-₉]+|[^\w₀-₉]+$/g, '').replace(/([A-Z][a-z]?)[₂]/g, '$1 2');
+    Session.assistRequests++;
+    if (idx === Session.cursor && Session.state[idx] === '') { Session.assistCount[idx]++; Session.assistPending.add(idx); }
+    const wasListening = Rec.want && !Rec.paused; if (wasListening) Rec.pause();
+    speechSynthesis.cancel(); this.speaking = true; DEV.tts = `speaking "${word}" (${why})`; UI.dev(); UI.words();
+    const u = new SpeechSynthesisUtterance(word); if (this.voice) u.voice = this.voice; u.rate = CONFIG.TTS_RATE;
+    const done = () => { this.speaking = false; DEV.tts = 'idle'; Session.lastProgressAt = Date.now();
+      if (wasListening) setTimeout(() => Rec.resume(), CONFIG.RESUME_AFTER_TTS_MS); UI.dev(); UI.progress(); };
+    u.onend = done; u.onerror = done; speechSynthesis.speak(u);
+    devLog('help', `said "${word}" (${why})`);
+  },
+  tick() {   // runs 4x a second
+    if (!this.armed || Session.complete || this.speaking || !Rec.want || Rec.paused || Session.cursor >= Session.tokens.length) { UI.skipBtn(); return; }
+    const now = Date.now(), stuck = now - Session.lastProgressAt, quiet = now - (DEV.heardAt || 0);
+    if (CONFIG.AUTO_ASSIST && stuck >= CONFIG.ASSIST_DELAY_MS && quiet >= CONFIG.QUIET_MS) this.say(Session.cursor, 'automatic help after ' + Math.round(stuck / 1000) + ' s');
+    UI.skipBtn();
+  }
+};
+
+/* =====================================================================
+   UNLOCKING THE QUESTIONS
+   ===================================================================== */
+const Unlock = {
+  finish(how) {
+    if (Session.complete) return;
+    Session.complete = true; Session.completedAt = Date.now(); if (how === 'read') Session.readDone = true;
+    if (how === 'override') Session.override = true;
+    Rec.stop(); UI.progress(); UI.words();
+    $('#qLock').classList.add('hide'); $('#qBody').classList.remove('hide'); $('#doneMsg').classList.remove('hide');
+    const mins = Session.startedAt ? Math.max(0, Math.round((Session.completedAt - Session.startedAt) / 1000)) : 0;
+    const when = new Date().toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    $('#doneMsg').innerHTML = how === 'override' ? '🔓 Questions unlocked by the teacher/testing override.' :
+      `<div class="donecard"><div class="dk">✓ Read aloud</div><div class="dt">Lesson ${LESSON.num} · ${esc(LESSON.title)}</div>` +
+      `<div class="ds">⭐⭐⭐ · ${esc(LESSON.levels[Session.level].name)} · ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')} reading · ${esc(when)}</div>` +
+      `<div class="df">The questions are open. Write your answers in your booklet. Show your teacher this card if asked.</div></div>`;
+    devLog('unlock', how === 'override' ? 'teacher/testing override' : 'passage complete'); Q.render();
+  }
+};
+
+/* Nothing is ever sent from this page (decision 12/25): no submissions, no logging. Students write answers in their booklet. */
+
+/* =====================================================================
+   QUESTIONS (same engine as the readings: hot, choice, multi, check)
+   ===================================================================== */
+const Q = {
+  st: null,
+  isRight(q, a) { if (a == null) return false;
+    if (q.type === 'multi') return a.length === q.ans.length && q.ans.every(x => a.includes(x));
+    if (q.type === 'check') return q.rows.every((r, i) => r[1].every((v, j) => !!v === !!a[i][j]));
+    return a === q.ans; },
+  answered(q, a) { return q.type === 'multi' ? a && a.length === q.pick : q.type === 'check' ? !!a : a != null; },
+  tabs() { const st = this.st;
+    $('#tabs').innerHTML = LESSON.questions.map((q, i) => `<button type="button" class="tab ${i === st.i ? 'on' : ''} ${this.answered(q, st.ans[i]) ? 'done' : ''} ${st.checked ? (this.isRight(q, st.ans[i]) ? 'right' : 'wrong') : ''}" data-i="${i}">${i + 1}</button>`).join('')
+      + (st.checked ? '<button type="button" class="tab" data-i="r">★</button>' : ''); },
+  render() {
+    const st = this.st; this.tabs();
+    if (st.i === 'r') return this.result();
+    const q = LESSON.questions[st.i], a = st.ans[st.i], n = LESSON.questions.length, lock = st.checked; let body = '';
+    if (q.type === 'choice' || q.type === 'multi') { const t = q.type === 'multi' ? 'checkbox' : 'radio', sel = q.type === 'multi' ? (a || []) : [a];
+      body = q.opts.map(([v, txt], k) => { const key = [].concat(q.ans).includes(v), mine = sel.includes(v);
+        return `<label class="option ${mine ? 'picked' : ''} ${lock && key ? 'key' : ''} ${lock && mine && !key ? 'miss' : ''}"><input type="${t}" name="q" value="${v}" ${mine ? 'checked' : ''} ${lock ? 'disabled' : ''}><span class="olab">${String.fromCharCode(65 + k)}.</span> <span>${txt}</span></label>`; }).join('');
+    } else if (q.type === 'check') { const cur = a || q.rows.map(r => r[1].map(() => 0));
+      body = `<table class="check"><tr><th>${q.rowHead || ''}</th>${q.cols.map(c => `<th>${c}</th>`).join('')}</tr>${q.rows.map((r, i) => `<tr><td>${r[0]}</td>${q.cols.map((c, j) => {
+        const ok = !!r[1][j] === !!cur[i][j]; return `<td style="${lock ? `background:color-mix(in srgb, var(${ok ? '--accent-2' : '--danger'}) 12%, transparent)` : ''}"><input type="checkbox" data-r="${i}" data-c="${j}" ${cur[i][j] ? 'checked' : ''} ${lock ? 'disabled' : ''} aria-label="${r[0]} ${c}">${lock && r[1][j] ? ' ✓' : ''}</td>`; }).join('')}</tr>`).join('')}</table>`;
+    } else if (q.type === 'hot') body = `<div class="hot">${FIGS[q.fig](true)}</div>`;
+    const fb = lock ? `<div class="fb ${this.isRight(q, a) ? 'right' : 'wrong'}"><b>${this.isRight(q, a) ? 'Correct!' : 'Not quite.'}</b> ${q.why}</div>` : '';
+    $('#qArea').innerHTML = `<div class="qcard"><span class="qnum">${st.i + 1}</span><p class="qtext">${q.q}</p>${body}${fb}
+      <div class="nav"><button class="btn ghost" type="button" id="prev" ${st.i === 0 ? 'disabled' : ''}>◀ Back</button>
+      ${st.i < n - 1 ? '<button class="btn ghost" type="button" id="next">Next ▶</button>' : ''}
+      ${!lock && st.i === n - 1 ? '<button class="btn" type="button" id="checkAll">Check my answers</button>' : ''}
+      ${lock && st.i === n - 1 ? '<button class="btn" type="button" id="toResult">See my score</button>' : ''}<span class="msg" id="msg"></span></div></div>`;
+    if (q.type === 'hot') { const hl = () => $$('#qArea .spot').forEach(s => s.classList.toggle('on', s.dataset.v === st.ans[st.i]));
+      if (lock) $$('#qArea .spot').forEach(s => { if (s.dataset.v === q.ans) s.querySelector('rect').style.stroke = 'var(--accent-2)'; });
+      hl(); if (!lock) $$('#qArea .spot').forEach(s => { const pick = () => { st.ans[st.i] = s.dataset.v; hl(); this.tabs(); };
+        s.addEventListener('click', pick); s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }); }); }
+    $('#qArea').onchange = lock ? null : e => {
+      if (q.type === 'choice') st.ans[st.i] = e.target.value;
+      if (q.type === 'multi') { let c = $$('#qArea input:checked').map(x => x.value); if (c.length > q.pick) { e.target.checked = false; c = c.filter(v => v !== e.target.value); $('#msg').textContent = `Choose only ${q.pick}.`; } st.ans[st.i] = c; }
+      if (q.type === 'check') { const cur = st.ans[st.i] || q.rows.map(r => r[1].map(() => 0)); cur[+e.target.dataset.r][+e.target.dataset.c] = e.target.checked ? 1 : 0; st.ans[st.i] = cur; }
+      $$('#qArea .option').forEach(o => o.classList.toggle('picked', $('input', o).checked)); this.tabs(); };
+    const go = i => { st.i = i; this.render(); };
+    if ($('#prev')) $('#prev').onclick = () => go(st.i - 1);
+    if ($('#next')) $('#next').onclick = () => go(st.i + 1);
+    if ($('#toResult')) $('#toResult').onclick = () => go('r');
+    if ($('#checkAll')) $('#checkAll').onclick = () => {
+      const open = LESSON.questions.map((q, i) => this.answered(q, st.ans[i]) ? 0 : i + 1).filter(Boolean);
+      if (open.length) { $('#msg').textContent = `Answer question${open.length > 1 ? 's' : ''} ${open.join(', ')} first.`; return; }
+      st.checked = true; Session.answered = true;
+      Session.score = { correct: LESSON.questions.filter((q, i) => this.isRight(q, st.ans[i])).length, total: LESSON.questions.length };
+      UI.dev(); go('r'); };
+  },
+  result() { const n = LESSON.questions.length, right = LESSON.questions.filter((q, i) => this.isRight(q, this.st.ans[i])).length;
+    $('#qArea').innerHTML = `<div class="qcard result"><p class="sg" style="margin:0;color:var(--text-dim)">Science score</p><p class="big">${right} / ${n}</p>
+      <p>Your reading level does not change this score. Tap a red number to see the right answer and why.</p>
+      <div class="nav" style="justify-content:center"><button class="btn ghost" type="button" id="review">Review question 1</button></div></div>`;
+    $('#review').onclick = () => { this.st.i = 0; this.render(); }; }
+};
+
+/* =====================================================================
+   USER INTERFACE
+   ===================================================================== */
+const UI = {
+  passage() {
+    const S = Session; let h = `<h2>${esc(LESSON.title)}</h2>`;
+    const termWords = new Set(LESSON.terms.flatMap(t => t.split(' ').map(Aligner.norm)).filter(w => w.length > 3));
+    S.blocks.forEach(b => {
+      if (b.fig) { h += FIGS[b.fig](false); return; }
+      let p = b.cls ? `<p class="${b.cls}">` : '<p>';
+      for (let i = b.start; i < b.start + b.n; i++) { const t = S.tokens[i];
+        const closing = !t.chem && /^[.,;:!?)\]”’]+$/.test(t.display), opening = i > b.start && /^[(*“‘\[]+$/.test(S.tokens[i - 1].display);
+        p += `${i > b.start && !closing && !opening ? ' ' : ''}<span class="w${termWords.has(t.norm) && !t.chem ? ' term' : ''}${t.chem ? ' chem' : ''}${t.optional ? ' opt' : ''}" data-i="${i}">${esc(t.display)}</span>`; }
+      h += p + '</p>';
+    });
+    $('#passage').innerHTML = h; this.words(true);
+  },
+  words(force) {
+    const S = Session; const spans = $$('#passage .w');
+    spans.forEach(el => { const i = +el.dataset.i, s = S.state[i];
+      const cls = 'w' + (el.classList.contains('term') ? ' term' : '') + (el.classList.contains('chem') ? ' chem' : '') + (el.classList.contains('opt') ? ' opt' : '') + (s ? ' s-' + s : '') + (i === S.cursor && !S.complete ? ' cur' : '') + (S.assistPending.has(i) ? ' helped' : '');
+      if (el.className !== cls) el.className = cls; });
+    const cur = $('#passage .w.cur');
+    if (cur) { const pane = $('#passage'), r = cur.getBoundingClientRect(), pr = pane.getBoundingClientRect();
+      if (r.top < pr.top + 60 || r.bottom > pr.bottom - 80) pane.scrollTo({ top: pane.scrollTop + (r.top - pr.top) - pr.height * 0.35, behavior: force ? 'auto' : 'smooth' }); }
+  },
+  progress() {
+    const c = Session.counts(), pct = Session.required ? c.done / Session.required : 0;
+    $('#bar i').style.width = Math.round(pct * 100) + '%';
+    $('#pctTxt').textContent = `${Math.round(pct * 100)}% · ${c.done} of ${Session.required} words`;
+    $$('#stars .star').forEach((s, k) => s.classList.toggle('on', pct >= CONFIG.STARS[k] - 1e-9 || (k === 2 && Session.complete)));
+    $('#lvlTxt').textContent = LESSON.levels[Session.level].name;
+    this.dev();
+  },
+  mic(state, detail) {
+    if (state) this.micState = state;
+    if (state === 'error') this.micDetail = detail; if (!detail) detail = this.micDetail;
+    const s = this.micState || 'off', m = { off: '⚪ Mic off', listening: '🔴 Listening', paused: '⏸ Paused (voice helping)', restarting: '🟡 Restarting…', error: '⚠ Mic problem' };
+    if (s === 'listening' && !Assist.armed) m.listening = '🔴 Listening: start with the yellow word';
+    $('#micStatus').textContent = (m[s] || s) + (s === 'error' && detail ? ` (${detail})` : '');
+    $('#micBtn').textContent = Session.complete ? '✓ Reading done' : Rec.want ? '⏹ Stop reading' : (Session.cursor > 0 ? '🎤 Resume reading' : '🎤 Start reading');
+    $('#micBtn').disabled = Session.complete || !Rec.SR;
+    $('#localNote').innerHTML = this.localNote(); this.dev();
+  },
+  blockedHtml(why) {
+    return why === 'frame'
+      ? '<h3>The microphone is blocked here</h3><p>This page is showing <b>inside another page</b> (a preview window or an embed), and that outer page does not let it use the microphone, so Chrome says no without asking.</p><p><b>Fix:</b> download the file and open it in its own Chrome tab (or open it from a link instead of an embed).</p>'
+      : '<h3>Chrome blocked the microphone</h3><p>Click the 🎤 or 🔒 icon at the left end of the address bar, set <b>Microphone</b> to <b>Allow</b>, then press <b>Start reading</b> again. On a school Chromebook, the district may have the microphone turned off.</p>';
+  },
+  blocked(why) { this.blockedWhy = why; $('#localNote').innerHTML = this.localNote(); },
+  localNote() {
+    if (Rec.frameBlocks || this.blockedWhy === 'frame') return '🚫 The microphone is blocked because this page is inside another page (a preview or embed). Open the file in its own Chrome tab.';
+    if (this.blockedWhy === 'chrome') return '🚫 Chrome blocked the microphone. Click the icon at the left of the address bar → Microphone → Allow, then press Start reading.';
+    const L = Rec.localStatus;
+    if (!Rec.SR) return '⚠ This browser has no speech recognition. Use Chrome, or use the simulated speech box in the testing panel.';
+    if (L === 'unknown') return '🔎 Press <b>Start reading</b>: the page will first check whether speech can be recognized on this computer.';
+    if (L === 'available') return '🔒 On-device speech recognition is ready: your voice is processed on this computer.';
+    if (L === 'downloadable') return '⬇ On-device recognition can be installed (one-time download). <button class="btn ghost small" id="installBtn" type="button">Install on-device speech</button>';
+    if (L === 'downloading') return '⬇ The on-device speech pack is downloading…';
+    return `☁ On-device recognition is not available here (${esc(L)}). Starting the mic will ask before using Google’s cloud service.`;
+  },
+  skipBtn() {
+    const S = Session, i = S.cursor, b = $('#skipBtn'); if (!b) return;
+    const show = Assist.armed && !S.complete && Rec.want && i < S.tokens.length && (S.assistCount[i] >= CONFIG.MANUAL_AFTER_ASSISTS || Date.now() - S.lastProgressAt >= CONFIG.MANUAL_AFTER_MS);
+    const h = $('#helpHint'); if (h) { const on = !S.complete && Rec.want && S.assistPending.has(i);
+      h.classList.toggle('hide', !on); if (on) h.innerHTML = `💡 Say “<b>${esc(S.tokens[i].chem ? S.tokens[i].shown : S.tokens[i].display.replace(/[^\w₀-₉'’-]/g, ''))}</b>” and <b>keep reading</b>. The next words will move you on.`; }
+    b.classList.toggle('hide', !show); if (show) b.textContent = `Skip “${S.tokens[i].chem ? S.tokens[i].shown : S.tokens[i].display.replace(/[^\w₀-₉'’-]/g, '')}” ▸`;
+  },
+  dev() {
+    if (!$('#dev') || !$('#dev').open) return;
+    const S = Session, r = S.results ? S.results() : {};
+    $('#devState').innerHTML = `<table class="data">${[
+      ['Speech recognition', Rec.SR ? (window.SpeechRecognition ? 'SpeechRecognition' : 'webkitSpeechRecognition') : 'not available'],
+      ['On-device status (available())', esc(Rec.localStatus)],
+      ['Processing in use', Rec.mode === 'local' ? 'on-device (processLocally = true)' : Rec.mode === 'cloud' ? 'CLOUD (Google servers), chosen by you' : '—'],
+      ['Microphone permission', esc(Rec.perm)], ['Audio source', esc(Rec.trackMode || '—')], ['Mic state', esc(UI.micState || 'off')], ['Restart events', DEV.restarts],
+      ['Text-to-speech', esc(DEV.tts || 'idle')], ['Expected word', S.cursor < S.tokens.length ? `“${esc(S.tokens[S.cursor].display)}” (#${S.cursor + 1})` : '— (end)'],
+      ['Last heard (temporary)', esc(DEV.lastHeard || '—')], ['Last final (temporary)', esc(DEV.lastFinal || '—')],
+      ['Recognition errors', esc(DEV.errors.slice(0, 4).join(' · ') || 'none')]
+    ].map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`;
+    $('#devLog').textContent = DEV.log.join('\n');
+    $('#devJson').textContent = JSON.stringify(r, null, 2);
+  },
+  settings() {
+    const box = $('#settings');
+    box.innerHTML = `<label>Help after <b id="sDelayV">${CONFIG.ASSIST_DELAY_MS / 1000}</b> s stuck <input type="range" id="sDelay" min="2" max="12" step="1" value="${CONFIG.ASSIST_DELAY_MS / 1000}"></label>
+      <label><input type="checkbox" id="sAuto" ${CONFIG.AUTO_ASSIST ? 'checked' : ''}> Automatic pronunciation help</label>
+      <label>Voice speed <b id="sRateV">${CONFIG.TTS_RATE}</b> <input type="range" id="sRate" min="0.5" max="1.3" step="0.05" value="${CONFIG.TTS_RATE}"></label>
+      <label>Matching tolerance <b id="sTolV">${CONFIG.ALIGN.tolerance}</b> <input type="range" id="sTol" min="0.55" max="0.95" step="0.01" value="${CONFIG.ALIGN.tolerance}"></label>
+      <label>Look-ahead window <b id="sLookV">${CONFIG.ALIGN.lookahead}</b> words <input type="range" id="sLook" min="1" max="8" step="1" value="${CONFIG.ALIGN.lookahead}"></label>
+      <label>Skip button after <b id="sManV">${CONFIG.MANUAL_AFTER_ASSISTS}</b> helps <input type="range" id="sMan" min="1" max="5" step="1" value="${CONFIG.MANUAL_AFTER_ASSISTS}"></label>`;
+    box.oninput = e => { const v = +e.target.value;
+      if (e.target.id === 'sDelay') { CONFIG.ASSIST_DELAY_MS = v * 1000; $('#sDelayV').textContent = v; }
+      if (e.target.id === 'sAuto') CONFIG.AUTO_ASSIST = e.target.checked;
+      if (e.target.id === 'sRate') { CONFIG.TTS_RATE = v; $('#sRateV').textContent = v; }
+      if (e.target.id === 'sTol') { CONFIG.ALIGN.tolerance = v; $('#sTolV').textContent = v; }
+      if (e.target.id === 'sLook') { CONFIG.ALIGN.lookahead = v; $('#sLookV').textContent = v; }
+      if (e.target.id === 'sMan') { CONFIG.MANUAL_AFTER_ASSISTS = v; $('#sManV').textContent = v; } };
+  }
+};
+
+/* =====================================================================
+   WIRING
+   ===================================================================== */
+function startLevel(level) {
+  Rec.stop(); Session.reset(level);
+  Q.st = { i: 0, ans: LESSON.questions.map(() => null), checked: false };
+  $('#qLock').classList.remove('hide'); $('#qBody').classList.add('hide'); $('#doneMsg').classList.add('hide');
+  $$('#levels button').forEach((b, k) => b.setAttribute('aria-pressed', k === level));
+  UI.passage(); UI.progress(); UI.mic('off'); devLog('level', `${LESSON.levels[level].name} (${Session.required} words)`);
+}
+function confirmBox(html, yes, no) {
+  const d = $('#modal'); $('#modalBody').innerHTML = html; d.classList.remove('hide');
+  $('#modalYes').textContent = yes; $('#modalNo').textContent = no || 'Cancel';
+  return new Promise(res => { $('#modalYes').onclick = () => { d.classList.add('hide'); res(true); }; $('#modalNo').onclick = () => { d.classList.add('hide'); res(false); }; });
+}
+async function micClick() {
+  if (Rec.want) { Rec.stop(); return; }
+  if (!Rec.SR) return;
+  if (Rec.frameBlocks) { UI.blocked('frame'); await confirmBox(UI.blockedHtml('frame'), 'OK', 'Close'); return; }
+  $('#micBtn').disabled = true; await Rec.probeLocal(); $('#micBtn').disabled = false;
+  if (Rec.localStatus === 'downloadable' && await confirmBox('<h3>Install on-device speech?</h3><p>Chrome can download a speech pack (one time) so your voice is processed <b>on this computer</b> instead of being sent to Google.</p>', 'Install', 'Not now')) await Rec.installLocal();
+  if (Rec.localStatus === 'available') return Rec.start('local');
+  const ok = await confirmBox(`<h3>This will use Google’s cloud speech service</h3>
+    <p>On-device speech recognition is <b>not available</b> on this browser right now (${esc(Rec.localStatus)}). If you continue, Chrome sends the microphone audio to Google’s servers to turn it into text. This page does not record, save, or send the audio or the words anywhere. It keeps only the words it needs to follow your reading, and only until you close the page.</p>`, 'Use cloud recognition', 'Cancel');
+  if (ok) Rec.start('cloud');
+}
+function showMenu() {
+  document.body.classList.add('menu-only');
+  $('#menu').innerHTML = `<h1>Topic 2 Read-Alouds</h1><p class="note">Pick your lesson. Read the passage out loud to open the questions.</p><div class="mgrid">` +
+    Object.keys(LESSONS).sort((a, b) => a - b).map(k => `<a class="mcard" href="?lesson=${k}"><span>Lesson ${k}</span><b>${esc(LESSONS[k].title)}</b></a>`).join('') + '</div>';
+}
+document.addEventListener('DOMContentLoaded', async () => {
+  const want = new URLSearchParams(location.search).get('lesson');
+  LESSON = LESSONS[String(Number(want))] || null;
+  if (!LESSON) { showMenu(); return; }
+  if (!new URLSearchParams(location.search).has('teacher')) $$('details.panel').forEach(d => d.remove());
+  FIGS = LESSON.figs; document.title = `Read-Aloud · Lesson ${LESSON.num} · ${LESSON.title}`;
+  $('#eyebrow').textContent = `Topic 2 · Lesson ${LESSON.num} · Read-Aloud`;
+  $('#title').textContent = LESSON.title; $('#target').textContent = LESSON.target;
+  $('#levels').innerHTML = LESSON.levels.map((L, k) => `<button type="button" data-k="${k}" title="${esc(L.note)}">${L.name}</button>`).join('');
+  $('#levels').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.k; if (k === Session.level) return;
+    if (Session.counts().done > 0 || Session.complete) { if (!await confirmBox(`<h3>Switch to ${LESSON.levels[k].name}?</h3><p>Your reading progress on this level will start over. Your questions stay locked until you finish the new level.</p>`, 'Switch level', 'Keep reading')) return; }
+    startLevel(k); };
+  $('#passage').addEventListener('click', e => { const w = e.target.closest('.w'); if (!w || w.classList.contains('opt')) return; Assist.say(+w.dataset.i, 'clicked'); });
+  $('#micBtn').onclick = micClick;
+  $('#skipBtn').onclick = () => Session.manualAdvance();
+  if ($('#dev')) $('#override').onclick = async () => { if (await confirmBox('<h3>Teacher / testing override</h3><p>Unlock the questions without finishing the reading? Use this for accommodations, microphone problems, or testing. It is recorded as <code>overrideUsed: true</code>.</p>', 'Unlock questions')) Unlock.finish('override'); };
+  $('#resetBtn').onclick = async () => { if (await confirmBox('<h3>Reset the activity?</h3><p>Reading progress, answers and analytics start over.</p>', 'Reset')) { DEV.log = []; DEV.errors = []; DEV.restarts = 0; startLevel(Session.level); } };
+  $('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; Q.st.i = t.dataset.i === 'r' ? 'r' : +t.dataset.i; Q.render(); });
+  $('#localNote').addEventListener('click', e => { if (e.target.id === 'installBtn') Rec.installLocal(); });
+  $('#themeBtn').onclick = () => { const r = document.documentElement, d = r.getAttribute('data-theme') === 'dark'; r.setAttribute('data-theme', d ? 'light' : 'dark'); };
+  // simulated speech: SAME Session.ingest → SAME Aligner as the microphone
+  let simSeg = 0, simOpen = null;
+  if ($('#dev')) $('#simFinal').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; const k = simOpen || `sim${++simSeg}`; simOpen = null; DEV.lastHeard = t; DEV.lastFinal = t; Session.ingest(k, t, true, 'sim'); devLog('sim', `final: "${t}"`); };
+  if ($('#dev')) $('#simInterim').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; simOpen = simOpen || `sim${++simSeg}`; DEV.lastHeard = t; Session.ingest(simOpen, t, false, 'sim'); devLog('sim', `interim: "${t}"`); };
+  if ($('#dev')) $('#simWords').onclick = async () => { const ws = $('#simText').value.split(/\s+/).filter(Boolean); for (const w of ws) { Session.ingest(`sim${++simSeg}`, w, true, 'sim'); await new Promise(r => setTimeout(r, 120)); } devLog('sim', `${ws.length} words one at a time`); };
+  if ($('#dev')) $('#simDup').onclick = () => { const t = $('#simText').value; if (!t.trim()) return; const k = `sim${++simSeg}`; Session.ingest(k, t, false, 'sim'); Session.ingest(k, t, false, 'sim'); Session.ingest(k, t, true, 'sim'); Session.ingest(k, t, true, 'sim'); devLog('sim', `same text sent as interim ×2 and final ×2: "${t}"`); };
+  if ($('#dev')) $('#simNext').onclick = () => { const S = Session; const words = []; for (let i = S.cursor; i < S.tokens.length && words.length < 12; i++) if (!S.tokens[i].optional) words.push(S.tokens[i].say || S.tokens[i].display); $('#simText').value = words.join(' '); };
+  if ($('#dev')) $('#copyJson').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(Session.results(), null, 2)); $('#copyJson').textContent = 'Copied ✓'; } catch (e) { $('#copyJson').textContent = 'Copy blocked: select the text'; } setTimeout(() => $('#copyJson').textContent = 'Copy results JSON', 1500); };
+  if ($('#dev')) $('#dev').addEventListener('toggle', () => UI.dev());
+  if (window.speechSynthesis) { Assist.loadVoices(); speechSynthesis.onvoiceschanged = () => Assist.loadVoices(); }
+  if ($('#settings')) UI.settings(); startLevel(2);
+  await Rec.probePerm(); UI.mic(); devLog('init', `recognition: ${Rec.SR ? 'yes' : 'no'} · on-device: ${Rec.localStatus} · secure context: ${window.isSecureContext}`);
+  setInterval(() => Assist.tick(), 250);
+});
+</script>
+</body></html>
